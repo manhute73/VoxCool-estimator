@@ -4160,6 +4160,67 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncFreeBackNext, 300);
 })();
 </script>
+<!-- ===== CHỈNH PHÔNG CHỮ / MÀU CHỮ 1 MỤC TRONG CỘT MENU TRÁI -> CẢ CỘT CHẠY THEO ===== -->
+<script>
+(() => {
+  const sidebar = document.querySelector('#view-customer aside');
+  if (!sidebar) return;
 
+  const items = Array.from(sidebar.querySelectorAll('.step-nav'));
+  if (!items.length) return;
+
+  let lastFont = '';
+  let lastColor = '';
+
+  function syncSidebarColumn() {
+    // 1. Tìm xem mục nào vừa được chỉnh phông chữ hoặc màu chữ khác với lần trước
+    for (const el of items) {
+      const f = el.style.fontFamily;
+      const c = el.style.color;
+      if (f && f !== lastFont) {
+        lastFont = f;
+        break;
+      }
+      if (c && c !== lastColor) {
+        lastColor = c;
+        break;
+      }
+    }
+
+    // Fallback: lấy giá trị style inline đầu tiên có mặt trên bất kỳ mục nào trong cột
+    if (!lastFont) {
+      const found = items.find(el => el.style.fontFamily);
+      if (found) lastFont = found.style.fontFamily;
+    }
+    if (!lastColor) {
+      const found = items.find(el => el.style.color);
+      if (found) lastColor = found.style.color;
+    }
+
+    // 2. Áp đồng loạt phông chữ & màu chữ cho toàn bộ các mục và icon trong cột aside
+    items.forEach(el => {
+      if (lastFont) {
+        el.style.setProperty('font-family', lastFont, 'important');
+        el.querySelectorAll('*').forEach(child => {
+          child.style.setProperty('font-family', 'inherit', 'important');
+        });
+      }
+      if (lastColor) {
+        el.style.setProperty('color', lastColor, 'important');
+        el.querySelectorAll('span, div, svg, path, circle, rect, line, polygon').forEach(child => {
+          child.style.setProperty('color', 'inherit', 'important');
+        });
+      }
+    });
+  }
+
+  // Bắt mọi thao tác chọn phông chữ, đổi màu chữ, kéo thả hoặc chuyển bước
+  ['input', 'change', 'click', 'pointerup', 'mouseup'].forEach(ev => {
+    document.addEventListener(ev, () => setTimeout(syncSidebarColumn, 25), true);
+  });
+
+  setTimeout(syncSidebarColumn, 350);
+})();
+</script>
 </body>
 </html>
