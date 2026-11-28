@@ -171,6 +171,12 @@
     background: transparent; border: 0; padding: 0;
     width: 100%; max-width: 17rem;
   }
+     /* Bước 6 (Kết quả): luôn ẩn hẳn ... */
+  body.vox-step6 #wizard-footer,
+  body.vox-step6 #wizard-footer * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
     @media print {
       header, #wizard-footer, #admin-modal, #toast-banner, .no-print { display: none !important; }
       body { background-color: #fff !important; }
@@ -2499,6 +2505,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
       }
       document.getElementById('step-title').textContent = stepTitles[step] || '';
       document.getElementById('wizard-footer').classList.toggle('hidden', step === 6);
+      document.body.classList.toggle('vox-step6', step === 6);
       document.getElementById('btn-next').textContent = (step === 5) ? 'CALCULATE SAVINGS' : 'NEXT';
     }
 
