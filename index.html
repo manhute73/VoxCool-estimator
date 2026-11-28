@@ -4022,5 +4022,51 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setInterval(pullLatestFromCloud, 5000);
 })();
 </script>
+
+  <!-- ===== FIX TAB 2: CHỈ HIỆN BIỂU ĐỒ DÒNG TIỀN 10 NĂM & BẢNG ĐỘ NHẠY ===== -->
+<script>
+(() => {
+  const origSwitchAdminTab = window.switchAdminTab;
+  window.switchAdminTab = function (tab) {
+    if (typeof origSwitchAdminTab === 'function') {
+      origSwitchAdminTab.apply(this, arguments);
+    }
+    const calcPanel = document.getElementById('admin-panel-calc');
+    const cfPanel = document.getElementById('admin-panel-cashflow');
+    const leadsPanel = document.getElementById('admin-panel-leads');
+
+    if (tab === 'cashflow') {
+      if (calcPanel) {
+        calcPanel.classList.add('hidden');
+        calcPanel.style.display = 'none';
+      }
+      if (cfPanel) {
+        cfPanel.classList.remove('hidden');
+        cfPanel.style.display = 'block';
+        // Ẩn các thẻ Phần 1/2/3/4 nếu lỡ nằm lồng bên trong cfPanel
+        cfPanel.querySelectorAll(':scope > div').forEach(box => {
+          const txt = box.textContent || '';
+          if (txt.includes('Phần 1:') || txt.includes('Phần 2:') || txt.includes('Phần 3:') || txt.includes('Phần 4:') || txt.includes('Bảng Quy Định Riêng')) {
+            box.style.display = 'none';
+          }
+        });
+      }
+    } else if (tab === 'calc') {
+      if (calcPanel) {
+        calcPanel.classList.remove('hidden');
+        calcPanel.style.display = '';
+      }
+    } else if (tab === 'leads') {
+      if (calcPanel) {
+        calcPanel.classList.add('hidden');
+        calcPanel.style.display = 'none';
+      }
+    }
+  };
+})();
+</script>
+
+
+  
 </body>
 </html>
