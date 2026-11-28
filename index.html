@@ -4222,18 +4222,16 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
-<!-- ===== FIX DỨT ĐIỂM NỀN XANH BĂNG & XÓA KHUNG TRẮNG QUANH PIN ===== -->
-<style id="vox-theme-v2-match">
-  /* 1. Ép nền xanh băng chuyển sắc dịu cho toàn bộ lớp nền ngoài */
+<!-- ===== ÉP NỀN XANH BĂNG & XÓA KHUNG TRẮNG QUANH ẢNH PIN (MỌI LỚP) ===== -->
+<style id="vox-ice-bg-final">
   html, body, #view-customer, #view-customer > .grid {
-    background-color: #dcecf3 !important;
-    background-image: radial-gradient(circle at 22% 50%, #eef7fa 0%, #dcecf3 48%, #d4e7ef 100%) !important;
+    background: radial-gradient(circle at 22% 50%, #eef7fa 0%, #dcecf3 48%, #d4e7ef 100%) !important;
     background-attachment: fixed !important;
   }
 
-  /* 2. Xóa sạch nền trắng, viền, bóng đổ của mọi thẻ bọc quanh ảnh pin bên trái */
+  /* Xóa sạch nền trắng, viền, bóng đổ của MỌI thẻ lồng bên trong cột trái chứa ảnh pin */
   #view-customer .lg\:col-span-3,
-  #view-customer .lg\:col-span-3 > div,
+  #view-customer .lg\:col-span-3 div,
   #view-customer .lg\:col-span-3 figure {
     background: transparent !important;
     background-color: transparent !important;
@@ -4242,38 +4240,37 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     border: none !important;
   }
 
-  /* Hòa tan nền trắng của file ảnh pin vào nền xanh băng + đổ bóng chân pin */
+  /* Hòa tan nền trắng của ảnh pin vào nền xanh băng + đổ bóng chân pin */
   #view-customer .lg\:col-span-3 img {
     background: transparent !important;
+    box-shadow: none !important;
     mix-blend-mode: multiply !important;
     filter: drop-shadow(0 18px 20px rgba(15, 23, 42, 0.16)) !important;
-  }
-
-  /* 3. Giữ nguyên thẻ bảng tính bên phải nền trắng nổi khối */
-  #view-customer .lg\:col-span-7 > div {
-    background: #ffffff !important;
-    border-radius: 16px !important;
-    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.12) !important;
   }
 </style>
 
 <script>
 (() => {
-  // Gỡ inline style background trắng do dữ liệu theme cũ (Supabase/localStorage) áp đè lên body & khung pin
-  function applyCleanIceBg() {
-    const bg = 'radial-gradient(circle at 22% 50%, #eef7fa 0%, #dcecf3 48%, #d4e7ef 100%)';
+  const iceBg = 'radial-gradient(circle at 22% 50%, #eef7fa 0%, #dcecf3 48%, #d4e7ef 100%)';
+  const forceIceTheme = () => {
     [document.documentElement, document.body, document.getElementById('view-customer')].forEach(el => {
-      if (!el) return;
-      el.style.setProperty('background', bg, 'important');
+      if (el) el.style.setProperty('background', iceBg, 'important');
     });
-    document.querySelectorAll('#view-customer .lg\\:col-span-3, #view-customer .lg\\:col-span-3 > div').forEach(el => {
-      el.style.setProperty('background', 'transparent', 'important');
-      el.style.setProperty('box-shadow', 'none', 'important');
-      el.style.setProperty('border', 'none', 'important');
-    });
-  }
-  applyCleanIceBg();
-  setInterval(applyCleanIceBg, 800);
+    const leftCol = document.querySelector('#view-customer .lg\\:col-span-3');
+    if (leftCol) {
+      [leftCol, ...leftCol.querySelectorAll('div, figure')].forEach(box => {
+        box.style.setProperty('background', 'transparent', 'important');
+        box.style.setProperty('box-shadow', 'none', 'important');
+        box.style.setProperty('border', 'none', 'important');
+      });
+    }
+  };
+  forceIceTheme();
+  new MutationObserver(forceIceTheme).observe(document.body, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['style', 'class']
+  });
 })();
 </script>
 </body>
