@@ -4068,5 +4068,90 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(lockBackNextAcrossAllSteps, 300);
 })();
 </script>  
+
+<!-- ===== GIẢI PHÓNG NÚT BACK / NEXT KHỎI Ô CHIA ĐÔI & ĐỒNG BỘ 1 -> 5 ===== -->
+<style id="vox-free-back-next">
+  /* Phá bỏ lưới grid-cols-2 và chiều cao cố định h-14 của khung bao ngoài để 2 nút tự do hoàn toàn */
+  #view-customer #wizard-footer {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+  #view-customer #wizard-footer #btn-prev,
+  #view-customer #wizard-footer #btn-next {
+    flex: none !important;
+    position: relative !important;
+  }
+</style>
+
+<script>
+(() => {
+  const footer = document.getElementById('wizard-footer');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  if (!footer || !btnPrev || !btnNext) return;
+
+  const ALL_PROPS = [
+    'width', 'max-width', 'min-width', 'height', 'min-height',
+    'translate', 'transform', 'left', 'top', 'right', 'bottom',
+    'margin', 'padding', 'gap', 'justify-content', 'align-items',
+    'background', 'background-color', 'color', '-webkit-text-fill-color',
+    'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
+    'border', 'border-radius', 'border-top-left-radius', 'border-top-right-radius',
+    'border-bottom-left-radius', 'border-bottom-right-radius', 'box-shadow', 'box-sizing'
+  ];
+
+  function readInlineMap(el) {
+    const map = {};
+    ALL_PROPS.forEach(p => {
+      const val = el.style.getPropertyValue(p);
+      if (val) map[p] = val;
+    });
+    return map;
+  }
+
+  function writeInlineMap(el, map) {
+    Object.entries(map).forEach(([p, val]) => {
+      el.style.setProperty(p, val, 'important');
+    });
+  }
+
+  let savedFooter = {}, savedPrev = {}, savedNext = {};
+
+  function syncFreeBackNext() {
+    const step1 = document.getElementById('step-1');
+    const isStep1 = step1 && !step1.classList.contains('hidden');
+
+    if (isStep1) {
+      savedFooter = readInlineMap(footer);
+      savedPrev = readInlineMap(btnPrev);
+      savedNext = readInlineMap(btnNext);
+    }
+
+    writeInlineMap(footer, savedFooter);
+    writeInlineMap(btnPrev, savedPrev);
+    writeInlineMap(btnNext, savedNext);
+
+    btnNext.style.setProperty('white-space', 'nowrap', 'important');
+    btnNext.style.setProperty('overflow', 'hidden', 'important');
+    btnNext.style.setProperty('text-overflow', 'ellipsis', 'important');
+  }
+
+  ['input', 'change', 'pointerup', 'mouseup'].forEach(ev => {
+    document.addEventListener(ev, () => setTimeout(syncFreeBackNext, 20), true);
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#btn-prev, #btn-next, .step-nav, [data-a="save"], [data-a="undo"]')) {
+      setTimeout(syncFreeBackNext, 20);
+    }
+  }, true);
+
+  setTimeout(syncFreeBackNext, 300);
+})();
+</script>  
 </body>
 </html>
