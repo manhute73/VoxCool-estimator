@@ -4023,46 +4023,65 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 })();
 </script>
 
-  <!-- ===== FIX TAB 2: CHỈ HIỆN BIỂU ĐỒ DÒNG TIỀN 10 NĂM & BẢNG ĐỘ NHẠY ===== -->
+<!-- ===== FIX DỨT ĐIỂM TAB 2: ÉP ẨN TOÀN BỘ TAB 1 ===== -->
+<style>
+  body.vox-tab-cashflow #admin-panel-calc,
+  body.vox-tab-leads #admin-panel-calc {
+    display: none !important;
+  }
+</style>
+
 <script>
 (() => {
-  const origSwitchAdminTab = window.switchAdminTab;
-  window.switchAdminTab = function (tab) {
-    if (typeof origSwitchAdminTab === 'function') {
-      origSwitchAdminTab.apply(this, arguments);
-    }
-    const calcPanel = document.getElementById('admin-panel-calc');
+  function enforceAdminTabClean() {
     const cfPanel = document.getElementById('admin-panel-cashflow');
     const leadsPanel = document.getElementById('admin-panel-leads');
+    const calcPanel = document.getElementById('admin-panel-calc');
 
-    if (tab === 'cashflow') {
+    const isCfActive = cfPanel && !cfPanel.classList.contains('hidden');
+    const isLeadsActive = leadsPanel && !leadsPanel.classList.contains('hidden');
+
+    document.body.classList.toggle('vox-tab-cashflow', !!isCfActive);
+    document.body.classList.toggle('vox-tab-leads', !!isLeadsActive);
+
+    if (isCfActive || isLeadsActive) {
       if (calcPanel) {
         calcPanel.classList.add('hidden');
-        calcPanel.style.display = 'none';
+        calcPanel.style.setProperty('display', 'none', 'important');
       }
-      if (cfPanel) {
-        cfPanel.classList.remove('hidden');
-        cfPanel.style.display = 'block';
-        // Ẩn các thẻ Phần 1/2/3/4 nếu lỡ nằm lồng bên trong cfPanel
-        cfPanel.querySelectorAll(':scope > div').forEach(box => {
-          const txt = box.textContent || '';
-          if (txt.includes('Phần 1:') || txt.includes('Phần 2:') || txt.includes('Phần 3:') || txt.includes('Phần 4:') || txt.includes('Bảng Quy Định Riêng')) {
-            box.style.display = 'none';
-          }
-        });
-      }
-    } else if (tab === 'calc') {
-      if (calcPanel) {
-        calcPanel.classList.remove('hidden');
-        calcPanel.style.display = '';
-      }
-    } else if (tab === 'leads') {
-      if (calcPanel) {
-        calcPanel.classList.add('hidden');
-        calcPanel.style.display = 'none';
-      }
+      // Quét luôn nếu có khối tính toán nào lỡ nằm ngoài #admin-panel-calc
+      document.querySelectorAll('#view-admin > div, #admin-panel-cashflow > div').forEach(el => {
+        if (el.id === 'admin-bg-panel' || el.id === 'admin-panel-cashflow' || el.id === 'admin-panel-leads') return;
+        const txt = el.textContent || '';
+        if (
+          txt.includes('Phần 1: Thông số Hình học') ||
+          txt.includes('Bảng Quy Định Riêng') ||
+          txt.includes('Phần 2: Tính toán Phụ tải') ||
+          txt.includes('Phần 3:') ||
+          txt.includes('Phần 4:')
+        ) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      });
+    } else if (calcPanel) {
+      calcPanel.style.removeProperty('display');
     }
-  };
+  }
+
+  // Chạy ngay khi bấm bất kỳ nút chuyển tab nào và theo dõi liên tục
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('#admin-tab-calc, #admin-tab-cashflow, #admin-tab-leads')) {
+      setTimeout(enforceAdminTabClean, 0);
+      setTimeout(enforceAdminTabClean, 50);
+    }
+  }, true);
+
+  const obs = new MutationObserver(enforceAdminTabClean);
+  const adminView = document.getElementById('view-admin');
+  if (adminView) {
+    obs.observe(adminView, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  enforceAdminTabClean();
 })();
 </script>
 
