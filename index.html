@@ -4222,7 +4222,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
-<!-- ===== VOX COOL ICE-BLUE BACKGROUND & BLENDED BATTERY IMAGE ===== -->
+<!-- ===== VOX COOL ICE-BLUE BACKGROUND & BLENDED BATTERY IMAGE (FIXED) ===== -->
 <style id="vox-ice-bg-style">
   :root {
     --vox-ice-grad: linear-gradient(135deg, #dcecf3 0%, #eef7fa 50%, #dcecf3 100%);
@@ -4230,13 +4230,14 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
   html,
   body,
-  #view-customer {
+  #view-customer,
+  #view-customer > .grid {
     background: var(--vox-ice-grad) !important;
     background-color: #dcecf3 !important;
     background-attachment: fixed !important;
   }
 
-  /* Xóa nền trắng/khung bao quanh ảnh pin bên trái để hòa vào nền xanh băng */
+  /* Xóa mọi nền trắng / khung / bóng đổ quanh cột và ảnh pin bên trái */
   #view-customer .lg\:col-span-3,
   #view-customer .lg\:col-span-3 > div,
   #view-customer .lg\:col-span-3 figure {
@@ -4260,28 +4261,38 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   const iceBg = 'linear-gradient(135deg, #dcecf3 0%, #eef7fa 50%, #dcecf3 100%)';
 
   function applyVoxIceBackground() {
-    const targets = [
-      document.documentElement,
-      document.body,
-      document.getElementById('view-customer')
-    ].filter(Boolean);
-
-    targets.forEach((el) => {
+    [document.documentElement, document.body, document.getElementById('view-customer')].forEach((el) => {
+      if (!el) return;
       el.style.setProperty('background', iceBg, 'important');
       el.style.setProperty('background-color', '#dcecf3', 'important');
+      el.style.setProperty('background-attachment', 'fixed', 'important');
     });
 
     document.querySelectorAll('#view-customer .lg\\:col-span-3, #view-customer .lg\\:col-span-3 > div').forEach((box) => {
       box.style.setProperty('background', 'transparent', 'important');
       box.style.setProperty('background-color', 'transparent', 'important');
+      box.style.setProperty('background-image', 'none', 'important');
       box.style.setProperty('box-shadow', 'none', 'important');
       box.style.setProperty('border', 'none', 'important');
     });
+
+    const pinImg = document.querySelector('#view-customer .lg\\:col-span-3 img');
+    if (pinImg) {
+      pinImg.style.setProperty('background', 'transparent', 'important');
+      pinImg.style.setProperty('box-shadow', 'none', 'important');
+      pinImg.style.setProperty('mix-blend-mode', 'multiply', 'important');
+      pinImg.style.setProperty('filter', 'drop-shadow(0 16px 20px rgba(15, 23, 42, 0.14))', 'important');
+    }
   }
 
   applyVoxIceBackground();
-  setTimeout(applyVoxIceBackground, 300);
-  setTimeout(applyVoxIceBackground, 1200);
+  [300, 1200, 5500].forEach((ms) => setTimeout(applyVoxIceBackground, ms));
+
+  new MutationObserver(applyVoxIceBackground).observe(document.body, {
+    attributes: true,
+    subtree: true,
+    attributeFilter: ['style', 'class']
+  });
 })();
 </script>
 </body>
