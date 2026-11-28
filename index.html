@@ -4154,7 +4154,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 })();
 </script>
 
-  <!-- ===== FIX CỨNG VỪA KHÍT 100% KHUNG HÌNH TRÊN MỌI KÍCH CỠ MÀN HÌNH MÁY TÍNH ===== -->
+<!-- ===== FIX CỨNG GIAO DIỆN KHÁCH CÂN ĐỐI & VỪA KHÍT MỌI MÀN HÌNH ===== -->
 <style id="vox-fit-viewport-lock">
   html, body {
     margin: 0 !important;
@@ -4164,7 +4164,13 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     overflow-x: hidden !important;
   }
 
-  /* Áp dụng cho mọi màn hình Desktop/Laptop (từ 1024px trở lên) */
+  /* Xóa sạch các tọa độ/kích thước kéo thả lỗi cũ gây xô lệch trên trang Khách hàng thực tế */
+  body:not(.vox-editing) #view-customer,
+  body:not(.vox-editing) #view-customer * {
+    translate: none !important;
+    transform: none !important;
+  }
+
   @media (min-width: 1024px) {
     body:not(.vox-editing):has(#view-customer:not(.hidden)) {
       height: 100dvh !important;
@@ -4190,15 +4196,31 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     body:not(.vox-editing) #view-customer > .grid {
       display: grid !important;
       grid-template-columns: 3fr 7fr !important;
+      align-items: stretch !important;
       width: 100% !important;
       height: 100% !important;
       max-height: 100% !important;
       overflow: hidden !important;
     }
 
-    body:not(.vox-editing) #view-customer .lg\:col-span-3,
+    /* Khối trái (3/10): Ảnh pin lạnh căn giữa gọn gàng */
+    body:not(.vox-editing) #view-customer .lg\:col-span-3 {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      width: auto !important;
+      height: 100% !important;
+      max-height: 100% !important;
+      padding: clamp(0.75rem, 2vh, 2rem) !important;
+      overflow: hidden !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Khối phải (7/10): Bảng tính vừa khít chiều cao, không bị lòi thanh cuộn */
     body:not(.vox-editing) #view-customer .lg\:col-span-7 {
       display: flex !important;
+      flex-direction: column !important;
       width: auto !important;
       height: 100% !important;
       max-height: 100% !important;
@@ -4207,7 +4229,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       box-sizing: border-box !important;
     }
 
-    /* Thẻ bảng tính trắng tự co giãn 100% theo chiều cao từng máy */
     body:not(.vox-editing) #view-customer .lg\:col-span-7 > div {
       width: 100% !important;
       height: 100% !important;
@@ -4216,16 +4237,18 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       overflow: hidden !important;
     }
 
-    /* Các vùng đệm bên trong tự co gọn trên màn hình laptop thấp (720p/768p) để không mất nút BACK/NEXT */
+    /* Tự co giãn khoảng đệm bên trong thẻ trắng để vừa mọi màn hình laptop thấp */
     body:not(.vox-editing) #view-customer .p-8 {
-      padding: clamp(0.75rem, 2vh, 2rem) !important;
+      padding: clamp(0.75rem, 2vh, 1.75rem) !important;
     }
     body:not(.vox-editing) #view-customer .pt-6.pb-4 {
-      padding-top: clamp(0.5rem, 1.4vh, 1.5rem) !important;
-      padding-bottom: clamp(0.4rem, 1vh, 1rem) !important;
+      padding-top: clamp(0.5rem, 1.4vh, 1.25rem) !important;
+      padding-bottom: clamp(0.4rem, 1vh, 0.875rem) !important;
     }
     body:not(.vox-editing) #view-customer img[src*="vox-battery"] {
-      max-height: 48vh !important;
+      max-height: 46vh !important;
+      width: auto !important;
+      object-fit: contain !important;
     }
   }
 </style>
