@@ -4093,5 +4093,347 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(cloneStep1DesignToSteps2to5, 300);
 })();
 </script>  
+
+  <!-- ===== VOX COOL: CHẾ ĐỘ CHỈNH TỰ DO KIỂU CANVA (KÉO THẢ + 8 NÚT KÉO GIÃN + LƯU CLOUD) ===== -->
+<style id="vox-canva-freeform-style">
+  /* Bỏ mọi giới hạn khóa kích thước & tràn khung khi chỉnh tự do */
+  body.vox-canva-on #view-customer,
+  body.vox-canva-on #view-customer * {
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+  body.vox-canva-on #view-customer .lg\:col-span-3,
+  body.vox-canva-on #view-customer .lg\:col-span-7,
+  body.vox-canva-on #view-customer .rounded-2xl {
+    overflow: visible !important;
+  }
+  body.vox-canva-on #view-customer [data-canva-item]:hover {
+    outline: 1.5px dashed #3b82f6 !important;
+    outline-offset: 2px;
+  }
+
+  /* Khung chọn kiểu Canva với 8 chấm nắm kéo giãn */
+  #vox-canva-box {
+    position: fixed;
+    border: 2px solid #2563eb;
+    pointer-events: none;
+    z-index: 99990;
+    display: none;
+    box-sizing: border-box;
+  }
+  #vox-canva-box .vc-handle {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    background: #ffffff;
+    border: 2px solid #2563eb;
+    border-radius: 50%;
+    pointer-events: auto;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+  }
+  #vox-canva-box .vc-handle[data-dir="nw"] { top: -6px; left: -6px; cursor: nwse-resize; }
+  #vox-canva-box .vc-handle[data-dir="n"]  { top: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize; border-radius: 3px; width: 16px; height: 8px; }
+  #vox-canva-box .vc-handle[data-dir="ne"] { top: -6px; right: -6px; cursor: nesw-resize; }
+  #vox-canva-box .vc-handle[data-dir="e"]  { top: 50%; right: -6px; transform: translateY(-50%); cursor: ew-resize; border-radius: 3px; width: 8px; height: 16px; }
+  #vox-canva-box .vc-handle[data-dir="se"] { bottom: -6px; right: -6px; cursor: nwse-resize; }
+  #vox-canva-box .vc-handle[data-dir="s"]  { bottom: -6px; left: 50%; transform: translateX(-50%); cursor: ns-resize; border-radius: 3px; width: 16px; height: 8px; }
+  #vox-canva-box .vc-handle[data-dir="sw"] { bottom: -6px; left: -6px; cursor: nesw-resize; }
+  #vox-canva-box .vc-handle[data-dir="w"]  { top: 50%; left: -6px; transform: translateY(-50%); cursor: ew-resize; border-radius: 3px; width: 8px; height: 16px; }
+
+  #vox-canva-badge {
+    position: absolute;
+    top: -24px;
+    left: 0;
+    background: #2563eb;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: auto;
+    cursor: move;
+  }
+</style>
+
+<script>
+(() => {
+  const LAYOUT_KEY = 'voxcool_canva_freeform_v1';
+  let selectedEl = null;
+  let action = null; // 'move' | 'resize'
+  let resizeDir = '';
+  let startX = 0, startY = 0;
+  let startTx = 0, startTy = 0, startW = 0, startH = 0;
+
+  // Tạo khung chọn 8 nút nắm kiểu Canva
+  const box = document.createElement('div');
+  box.id = 'vox-canva-box';
+  box.innerHTML = `
+    <div id="vox-canva-badge">Kéo để di chuyển</div>
+    <div class="vc-handle" data-dir="nw"></div>
+    <div class="vc-handle" data-dir="n"></div>
+    <div class="vc-handle" data-dir="ne"></div>
+    <div class="vc-handle" data-dir="e"></div>
+    <div class="vc-handle" data-dir="se"></div>
+    <div class="vc-handle" data-dir="s"></div>
+    <div class="vc-handle" data-dir="sw"></div>
+    <div class="vc-handle" data-dir="w"></div>
+  `;
+  document.body.appendChild(box);
+  const badge = document.getElementById('vox-canva-badge');
+
+  // Gắn mã định danh ổn định cho từng khối/ô trong #view-customer để lưu vị trí & kích thước
+  function tagElements() {
+    const vc = document.getElementById('view-customer');
+    if (!vc) return;
+    let idx = 0;
+    vc.querySelectorAll('div, img, button, label, input, select, h1, h2, h3, p, span, aside').forEach(el => {
+      if (el.id === 'vox-canva-box' || el.closest('#vox-canva-box')) return;
+      if (!el.dataset.canvaId) {
+        el.dataset.canvaId = el.id ? ('id_' + el.id) : ('el_' + idx);
+      }
+      el.dataset.canvaItem = '1';
+      idx++;
+    });
+  }
+
+  function isCanvaModeOn() {
+    const chk = Array.from(document.querySelectorAll('input[type="checkbox"]')).find(
+      c => c.offsetParent !== null && c.parentElement && c.parentElement.textContent.includes('Chế độ chỉnh')
+    );
+    const on = !!(chk && chk.checked);
+    document.body.classList.toggle('vox-canva-on', on);
+    if (!on) {
+      box.style.display = 'none';
+      selectedEl = null;
+    }
+    return on;
+  }
+
+  function parseTransform(el) {
+    const m = (el.style.transform || '').match(/translate\(\s*([-\d.]+)px\s*,\s*([-\d.]+)px\s*\)/);
+    return m ? [parseFloat(m[1]), parseFloat(m[2])] : [0, 0];
+  }
+
+  function updateBoxPosition() {
+    if (!selectedEl || !isCanvaModeOn() || selectedEl.offsetParent === null) {
+      box.style.display = 'none';
+      return;
+    }
+    const r = selectedEl.getBoundingClientRect();
+    box.style.display = 'block';
+    box.style.left = r.left + 'px';
+    box.style.top = r.top + 'px';
+    box.style.width = r.width + 'px';
+    box.style.height = r.height + 'px';
+    badge.textContent = `${Math.round(r.width)} × ${Math.round(r.height)} px (Nắm kéo tự do)`;
+
+    // Đồng bộ số Rộng / Cao sang bảng bên trái nếu có
+    const numInputs = Array.from(document.querySelectorAll('input[type="number"]')).filter(i => i.offsetParent !== null);
+    numInputs.forEach(inp => {
+      const lbl = (inp.closest('div')?.textContent || '');
+      if (lbl.includes('Rộng (px)')) inp.value = Math.round(r.width);
+      if (lbl.includes('Cao (px)')) inp.value = Math.round(r.height);
+    });
+  }
+
+  function selectElement(el) {
+    const vc = document.getElementById('view-customer');
+    if (!el || !vc || !vc.contains(el) || el === vc) return;
+    selectedEl = el;
+    updateBoxPosition();
+  }
+
+  // Bấm vào bất kỳ ô/khối nào để chọn & kéo di chuyển
+  document.addEventListener('mousedown', (e) => {
+    if (!isCanvaModeOn()) return;
+
+    // 1. Nếu bấm vào 1 trong 8 chấm tròn kéo giãn
+    const handle = e.target.closest('.vc-handle');
+    if (handle && selectedEl) {
+      e.preventDefault();
+      e.stopPropagation();
+      action = 'resize';
+      resizeDir = handle.dataset.dir;
+      startX = e.clientX;
+      startY = e.clientY;
+      const r = selectedEl.getBoundingClientRect();
+      startW = r.width;
+      startH = r.height;
+      [startTx, startTy] = parseTransform(selectedEl);
+      return;
+    }
+
+    // 2. Nếu bấm vào thanh tiêu đề xanh hoặc trực tiếp vào khối bên trong #view-customer
+    const vc = document.getElementById('view-customer');
+    if (e.target === badge && selectedEl) {
+      e.preventDefault();
+      e.stopPropagation();
+      action = 'move';
+      startX = e.clientX;
+      startY = e.clientY;
+      [startTx, startTy] = parseTransform(selectedEl);
+      return;
+    }
+
+    if (vc && vc.contains(e.target)) {
+      tagElements();
+      // Bỏ qua các lớp grid bọc vô hình nếu bấm trúng phần tử con cụ thể
+      let target = e.target;
+      if (target === vc || target.parentElement === vc) {
+        const col = e.target.closest('.lg\\:col-span-3, .lg\\:col-span-7');
+        if (col) target = col;
+      }
+      selectElement(target);
+      if (selectedEl) {
+        if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) {
+          e.preventDefault();
+        }
+        action = 'move';
+        startX = e.clientX;
+        startY = e.clientY;
+        [startTx, startTy] = parseTransform(selectedEl);
+      }
+    }
+  }, true);
+
+  document.addEventListener('mousemove', (e) => {
+    if (!action || !selectedEl) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if (action === 'move') {
+      selectedEl.style.setProperty('transform', `translate(${startTx + dx}px, ${startTy + dy}px)`, 'important');
+      selectedEl.style.setProperty('z-index', '60', 'important');
+      updateBoxPosition();
+    } else if (action === 'resize') {
+      let newW = startW;
+      let newH = startH;
+      let newTx = startTx;
+      let newTy = startTy;
+
+      if (resizeDir.includes('e')) newW = Math.max(24, startW + dx);
+      if (resizeDir.includes('s')) newH = Math.max(20, startH + dy);
+      if (resizeDir.includes('w')) {
+        newW = Math.max(24, startW - dx);
+        newTx = startTx + (startW - newW);
+      }
+      if (resizeDir.includes('n')) {
+        newH = Math.max(20, startH - dy);
+        newTy = startTy + (startH - newH);
+      }
+
+      selectedEl.style.setProperty('width', newW + 'px', 'important');
+      selectedEl.style.setProperty('height', newH + 'px', 'important');
+      selectedEl.style.setProperty('flex', 'none', 'important');
+      selectedEl.style.setProperty('transform', `translate(${newTx}px, ${newTy}px)`, 'important');
+      updateBoxPosition();
+    }
+  }, true);
+
+  document.addEventListener('mouseup', () => {
+    if (action && selectedEl) {
+      saveFreeformLayout();
+    }
+    action = null;
+  }, true);
+
+  // Nút "Chọn ô lớn hơn" ở bảng bên trái sẽ nhảy lên khối cha và cập nhật khung xanh 8 nút
+  document.addEventListener('click', (e) => {
+    if (!isCanvaModeOn()) return;
+    const btnText = (e.target.textContent || '').trim();
+    if (btnText.includes('Chọn ô lớn hơn') && selectedEl && selectedEl.parentElement) {
+      const vc = document.getElementById('view-customer');
+      if (vc && vc.contains(selectedEl.parentElement) && selectedEl.parentElement !== vc) {
+        selectElement(selectedEl.parentElement);
+      }
+    }
+    if (btnText.includes('Bỏ chỉnh ô này') && selectedEl) {
+      selectedEl.style.removeProperty('transform');
+      selectedEl.style.removeProperty('width');
+      selectedEl.style.removeProperty('height');
+      selectedEl.style.removeProperty('flex');
+      selectedEl.style.removeProperty('z-index');
+      saveFreeformLayout();
+      updateBoxPosition();
+    }
+    if (btnText.includes('Về mặc định')) {
+      localStorage.removeItem(LAYOUT_KEY);
+      document.querySelectorAll('#view-customer [data-canva-id]').forEach(el => {
+        el.style.removeProperty('transform');
+        el.style.removeProperty('width');
+        el.style.removeProperty('height');
+        el.style.removeProperty('flex');
+        el.style.removeProperty('z-index');
+      });
+      box.style.display = 'none';
+    }
+  }, true);
+
+  // Nhập tay số Rộng (px) / Cao (px) ở bảng bên trái cũng đổi kích thước khối đang chọn ngay lập tức
+  document.addEventListener('input', (e) => {
+    if (!isCanvaModeOn() || !selectedEl) return;
+    const inp = e.target;
+    if (inp.type !== 'number') return;
+    const lbl = (inp.closest('div')?.textContent || '');
+    const val = parseFloat(inp.value);
+    if (!val || val < 10) return;
+    if (lbl.includes('Rộng (px)')) {
+      selectedEl.style.setProperty('width', val + 'px', 'important');
+      selectedEl.style.setProperty('flex', 'none', 'important');
+      updateBoxPosition();
+      saveFreeformLayout();
+    } else if (lbl.includes('Cao (px)')) {
+      selectedEl.style.setProperty('height', val + 'px', 'important');
+      selectedEl.style.setProperty('flex', 'none', 'important');
+      updateBoxPosition();
+      saveFreeformLayout();
+    }
+  }, true);
+
+  // Lưu và khôi phục toàn bộ vị trí & kích thước tự do
+  function saveFreeformLayout() {
+    tagElements();
+    const map = {};
+    document.querySelectorAll('#view-customer [data-canva-id]').forEach(el => {
+      const t = el.style.transform;
+      const w = el.style.width;
+      const h = el.style.height;
+      const z = el.style.zIndex;
+      if (t || w || h) {
+        map[el.dataset.canvaId] = { t, w, h, z };
+      }
+    });
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(map));
+  }
+
+  function applyFreeformLayout() {
+    tagElements();
+    try {
+      const map = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}');
+      Object.entries(map).forEach(([cid, st]) => {
+        const el = document.querySelector(`#view-customer [data-canva-id="${cid}"]`);
+        if (!el) return;
+        if (st.t) el.style.setProperty('transform', st.t, 'important');
+        if (st.w) {
+          el.style.setProperty('width', st.w, 'important');
+          el.style.setProperty('flex', 'none', 'important');
+        }
+        if (st.h) {
+          el.style.setProperty('height', st.h, 'important');
+          el.style.setProperty('flex', 'none', 'important');
+        }
+        if (st.z) el.style.setProperty('z-index', st.z, 'important');
+      });
+    } catch (_) {}
+  }
+
+  window.addEventListener('scroll', updateBoxPosition, true);
+  window.addEventListener('resize', updateBoxPosition);
+  setInterval(isCanvaModeOn, 300);
+  setTimeout(applyFreeformLayout, 250);
+})();
+</script>
 </body>
 </html>
