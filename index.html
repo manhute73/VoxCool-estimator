@@ -4222,52 +4222,59 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
-<!-- ===== CHUYỂN GIAO DIỆN 1 THÀNH ĐÚNG MẪU 2 ===== -->
+<!-- ===== FIX DỨT ĐIỂM NỀN XANH BĂNG & XÓA KHUNG TRẮNG QUANH PIN ===== -->
 <style id="vox-theme-v2-match">
-  /* 1. Nền xanh băng chuyển sắc dịu toàn trang (xuyên suốt cả 6 bước) */
+  /* 1. Ép nền xanh băng chuyển sắc dịu cho toàn bộ lớp nền ngoài */
   html, body, #view-customer, #view-customer > .grid {
-    background: radial-gradient(circle at 22% 50%, #eef7fa 0%, #dcecf3 48%, #d4e7ef 100%) !important;
+    background-color: #dcecf3 !important;
+    background-image: radial-gradient(circle at 22% 50%, #eef7fa 0%, #dcecf3 48%, #d4e7ef 100%) !important;
     background-attachment: fixed !important;
   }
 
-  /* Thanh header phía trên hòa nền nhẹ, không cắt ngang gắt */
-  header {
-    background: rgba(244, 250, 252, 0.85) !important;
-    backdrop-filter: blur(8px) !important;
-    border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
-  }
-
-  /* 2. Hòa tan nền trắng quanh ảnh pin VOX Cool vào nền xanh băng + tạo bóng đứng chân pin */
-  #view-customer .lg\:col-span-3 {
+  /* 2. Xóa sạch nền trắng, viền, bóng đổ của mọi thẻ bọc quanh ảnh pin bên trái */
+  #view-customer .lg\:col-span-3,
+  #view-customer .lg\:col-span-3 > div,
+  #view-customer .lg\:col-span-3 figure {
     background: transparent !important;
-  }
-  #view-customer .lg\:col-span-3 img {
-    mix-blend-mode: multiply !important;
-    filter: drop-shadow(0 18px 22px rgba(15, 23, 42, 0.14)) !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border: none !important;
   }
 
-  /* 3. Khung bảng tính bên phải nổi khối mềm, sạch, đồng bộ với mẫu 2 */
+  /* Hòa tan nền trắng của file ảnh pin vào nền xanh băng + đổ bóng chân pin */
+  #view-customer .lg\:col-span-3 img {
+    background: transparent !important;
+    mix-blend-mode: multiply !important;
+    filter: drop-shadow(0 18px 20px rgba(15, 23, 42, 0.16)) !important;
+  }
+
+  /* 3. Giữ nguyên thẻ bảng tính bên phải nền trắng nổi khối */
   #view-customer .lg\:col-span-7 > div {
     background: #ffffff !important;
     border-radius: 16px !important;
-    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.85) !important;
-    overflow: hidden !important;
-  }
-
-  /* Cột menu trái xanh xám dịu liền mạch bên trong khung trắng */
-  #view-customer aside {
-    background: #d7e4ec !important;
-    border-right: 1px solid rgba(148, 163, 184, 0.22) !important;
-  }
-  #view-customer aside .step-nav {
-    color: #5b7083 !important;
-  }
-  #view-customer aside .step-nav.step-active {
-    background: rgba(255, 255, 255, 0.45) !important;
-    color: #2563eb !important;
-    border-left: 3px solid #2563eb !important;
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.12) !important;
   }
 </style>
+
+<script>
+(() => {
+  // Gỡ inline style background trắng do dữ liệu theme cũ (Supabase/localStorage) áp đè lên body & khung pin
+  function applyCleanIceBg() {
+    const bg = 'radial-gradient(circle at 22% 50%, #eef7fa 0%, #dcecf3 48%, #d4e7ef 100%)';
+    [document.documentElement, document.body, document.getElementById('view-customer')].forEach(el => {
+      if (!el) return;
+      el.style.setProperty('background', bg, 'important');
+    });
+    document.querySelectorAll('#view-customer .lg\\:col-span-3, #view-customer .lg\\:col-span-3 > div').forEach(el => {
+      el.style.setProperty('background', 'transparent', 'important');
+      el.style.setProperty('box-shadow', 'none', 'important');
+      el.style.setProperty('border', 'none', 'important');
+    });
+  }
+  applyCleanIceBg();
+  setInterval(applyCleanIceBg, 800);
+})();
+</script>
 </body>
 </html>
