@@ -4094,6 +4094,35 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 })();
 </script>  
 
-
+<!-- ===== KHÓA CỐ ĐỊNH SIDEBAR + BACK/NEXT CHO BƯỚC 1-5 (GIỮ NGUYÊN BƯỚC 6) ===== -->
+<style id="vox-fixed-chrome-1-5">
+  #view-customer:not(:has(#step-6:not(.hidden))) aside {
+    background-color: #cbd5e1 !important;
+  }
+  #view-customer:not(:has(#step-6:not(.hidden))) aside .step-nav {
+    color: #3b82f6 !important;
+  }
+  #view-customer:not(:has(#step-6:not(.hidden))) aside .step-nav.step-active {
+    background-color: rgba(16, 185, 129, 0.14) !important;
+    color: #10b981 !important;
+    border-left: 4px solid #10b981 !important;
+  }
+  #view-customer:not(:has(#step-6:not(.hidden))) #wizard-footer {
+    background-color: transparent !important;
+    border-top: none !important;
+    gap: 8px !important;
+    padding: 0 16px 16px 16px !important;
+    height: auto !important;
+  }
+  #view-customer:not(:has(#step-6:not(.hidden))) #wizard-footer #btn-prev,
+  #view-customer:not(:has(#step-6:not(.hidden))) #wizard-footer #btn-next {
+    background-color: #cbd5e1 !important;
+    color: #1e293b !important;
+    border-radius: 10px !important;
+    height: 52px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
+  }
+</style>
 </body>
 </html>
