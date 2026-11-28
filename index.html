@@ -4002,127 +4002,71 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setInterval(pullLatestFromCloud, 5000);
 })();
 </script>
-  
-<!-- ===== TỰ ĐỘNG NHÂN BẢN GIAO DIỆN TỪ BƯỚC 1 SANG BƯỚC 2, 3, 4, 5 (GIỮ NGUYÊN BƯỚC 6) ===== -->
+<!-- ===== ĐỒNG BỘ TỰ DO NÚT BACK / NEXT TỪ BƯỚC 1 SANG BƯỚC 2 -> 5 ===== -->
 <script>
 (() => {
-  const STYLE_PROPS = [
-    'backgroundColor', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
-    'borderWidth', 'borderStyle', 'borderColor', 'borderRadius',
-    'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomLeftRadius', 'borderBottomRightRadius',
-    'padding', 'boxShadow'
+  const footer = document.getElementById('wizard-footer');
+  const btnPrev = document.getElementById('btn-prev');
+  const btnNext = document.getElementById('btn-next');
+  if (!footer || !btnPrev || !btnNext) return;
+
+  const ALL_PROPS = [
+    'width', 'max-width', 'min-width', 'height', 'min-height',
+    'translate', 'transform', 'position', 'left', 'top', 'right', 'bottom',
+    'margin', 'padding', 'gap', 'display', 'grid-template-columns',
+    'background', 'background-color', 'color', '-webkit-text-fill-color',
+    'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
+    'border', 'border-radius', 'border-top-left-radius', 'border-top-right-radius',
+    'border-bottom-left-radius', 'border-bottom-right-radius', 'box-shadow', 'box-sizing'
   ];
 
-  function copyInlineStyle(fromEl, toEl) {
-    if (!fromEl || !toEl) return;
-    STYLE_PROPS.forEach(prop => {
-      if (fromEl.style[prop]) {
-        toEl.style.setProperty(
-          prop.replace(/[A-Z]/g, m => '-' + m.toLowerCase()),
-          fromEl.style[prop],
-          'important'
-        );
-      }
+  function readInlineMap(el) {
+    const map = {};
+    ALL_PROPS.forEach(p => {
+      const val = el.style.getPropertyValue(p);
+      if (val) map[p] = val;
+    });
+    return map;
+  }
+
+  function writeInlineMap(el, map) {
+    Object.entries(map).forEach(([p, val]) => {
+      el.style.setProperty(p, val, 'important');
     });
   }
 
-  function cloneStep1DesignToSteps2to5() {
+  let savedFooter = {}, savedPrev = {}, savedNext = {};
+
+  function lockBackNextAcrossAllSteps() {
     const step1 = document.getElementById('step-1');
-    if (!step1) return;
+    const isStep1 = step1 && !step1.classList.contains('hidden');
 
-    // 1. Lấy mẫu các thành phần chuẩn ở Bước 1
-    const sampleCard = step1.querySelector(':scope > div');
-    const sampleLabel = step1.querySelector('label.block');
-    const sampleHelp = step1.querySelector('p');
-    const sampleInput = step1.querySelector('input[type="number"], input[type="text"]');
-    const sampleUnit = step1.querySelector('.relative > span.absolute');
-    const sampleOptionBox = step1.querySelector('#btn-type-freezer, label.flex');
-    const sampleToggleBtn = step1.querySelector('#btn-airlock-yes, #btn-airlock-no');
-
-    // 2. Đồng bộ 2 nút BACK và NEXT với nhau
-    const prevBtn = document.getElementById('btn-prev');
-    const nextBtn = document.getElementById('btn-next');
-    if (prevBtn && nextBtn) {
-      if (prevBtn.style.backgroundColor || prevBtn.style.borderRadius || prevBtn.style.color) {
-        copyInlineStyle(prevBtn, nextBtn);
-      } else if (nextBtn.style.backgroundColor || nextBtn.style.borderRadius || nextBtn.style.color) {
-        copyInlineStyle(nextBtn, prevBtn);
-      }
+    if (isStep1) {
+      savedFooter = readInlineMap(footer);
+      savedPrev = readInlineMap(btnPrev);
+      savedNext = readInlineMap(btnNext);
     }
 
-    // 3. Áp toàn bộ style đã chỉnh ở Bước 1 sang Bước 2, 3, 4, 5 (tuyệt đối không đụng Bước 6)
-    ['step-2', 'step-3', 'step-4', 'step-5'].forEach(id => {
-      const stepEl = document.getElementById(id);
-      if (!stepEl) return;
+    writeInlineMap(footer, savedFooter);
+    writeInlineMap(btnPrev, savedPrev);
+    writeInlineMap(btnNext, savedNext);
 
-      // Thẻ khung bao ngoài
-      if (id === 'step-3') {
-        stepEl.querySelectorAll(':scope > div').forEach(card => copyInlineStyle(sampleCard, card));
-      } else {
-        copyInlineStyle(sampleCard, stepEl);
-      }
-
-      // Tiêu đề mục / câu hỏi
-      stepEl.querySelectorAll('label.block, h3').forEach(lbl => copyInlineStyle(sampleLabel, lbl));
-
-      // Chữ mô tả phụ
-      stepEl.querySelectorAll('p').forEach(p => copyInlineStyle(sampleHelp, p));
-
-      // Ô nhập liệu & ô chọn select
-      stepEl.querySelectorAll('input[type="number"], input[type="text"], select').forEach(inp => copyInlineStyle(sampleInput, inp));
-
-      // Chữ đơn vị bên trong ô nhập
-      stepEl.querySelectorAll('.relative > span.absolute').forEach(u => copyInlineStyle(sampleUnit, u));
-
-      // Các thẻ lựa chọn (radio card, gói biểu giá, nút tần suất mở cửa, nút số giờ)
-      stepEl.querySelectorAll('label.flex, .hrs-btn, #box-hrs-custom, #btn-door-low, #btn-door-med, #btn-door-high').forEach(box => {
-        copyInlineStyle(sampleOptionBox || sampleToggleBtn, box);
-      });
-    });
+    btnNext.style.setProperty('white-space', 'nowrap', 'important');
+    btnNext.style.setProperty('overflow', 'hidden', 'important');
+    btnNext.style.setProperty('text-overflow', 'ellipsis', 'important');
   }
 
-  // Tự động chạy mỗi khi bạn chỉnh sửa xong ở Tab 3, bấm Lưu giao diện, hoặc chuyển bước
-  document.addEventListener('input', () => setTimeout(cloneStep1DesignToSteps2to5, 30), true);
-  document.addEventListener('change', () => setTimeout(cloneStep1DesignToSteps2to5, 30), true);
+  ['input', 'change', 'pointerup', 'mouseup'].forEach(ev => {
+    document.addEventListener(ev, () => setTimeout(lockBackNextAcrossAllSteps, 20), true);
+  });
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#btn-prev, #btn-next, .step-nav, [data-a="save"]')) {
-      setTimeout(cloneStep1DesignToSteps2to5, 30);
+    if (e.target.closest('#btn-prev, #btn-next, .step-nav, [data-a="save"], [data-a="undo"]')) {
+      setTimeout(lockBackNextAcrossAllSteps, 20);
     }
   }, true);
 
-  setTimeout(cloneStep1DesignToSteps2to5, 300);
+  setTimeout(lockBackNextAcrossAllSteps, 300);
 })();
 </script>  
-
-<!-- ===== KHÓA CỐ ĐỊNH SIDEBAR + BACK/NEXT CHO BƯỚC 1-5 (GIỮ NGUYÊN BƯỚC 6) ===== -->
-<style id="vox-fixed-chrome-1-5">
-  #view-customer:not(:has(#step-6:not(.hidden))) aside {
-    background-color: #cbd5e1 !important;
-  }
-  #view-customer:not(:has(#step-6:not(.hidden))) aside .step-nav {
-    color: #3b82f6 !important;
-  }
-  #view-customer:not(:has(#step-6:not(.hidden))) aside .step-nav.step-active {
-    background-color: rgba(16, 185, 129, 0.14) !important;
-    color: #10b981 !important;
-    border-left: 4px solid #10b981 !important;
-  }
-  #view-customer:not(:has(#step-6:not(.hidden))) #wizard-footer {
-    background-color: transparent !important;
-    border-top: none !important;
-    gap: 8px !important;
-    padding: 0 16px 16px 16px !important;
-    height: auto !important;
-  }
-  #view-customer:not(:has(#step-6:not(.hidden))) #wizard-footer #btn-prev,
-  #view-customer:not(:has(#step-6:not(.hidden))) #wizard-footer #btn-next {
-    background-color: #cbd5e1 !important;
-    color: #1e293b !important;
-    border-radius: 10px !important;
-    height: 52px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.08em !important;
-  }
-</style>
 </body>
 </html>
