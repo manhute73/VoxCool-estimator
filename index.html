@@ -3803,7 +3803,27 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   addEventListener('resize', place);
 })();
 </script>
-  <!-- ===== VOX COOL: ĐỒNG BỘ SUPABASE TỨC THÌ ===== -->
+ <!-- ===== VOX COOL: FIX MÀU NỀN TOÀN TRANG + KÉO THẢ MỌI Ô + SUPABASE ===== -->
+<style id="vox-page-bg-override">
+  /* Đảm bảo nền toàn trang phủ đồng đều khi Admin đổi màu */
+  body.vox-has-page-bg,
+  body.vox-has-page-bg #view-customer,
+  body.vox-has-page-bg #view-customer > .grid,
+  body.vox-has-page-bg #view-customer .lg\:col-span-3,
+  body.vox-has-page-bg #view-customer .lg\:col-span-7 {
+    background-color: var(--vox-page-bg) !important;
+  }
+  /* Khi đang bật chế độ Chỉnh giao diện, cho phép kéo thả mọi ô kể cả input/button/select */
+  body.vox-editing-mode #view-customer input,
+  body.vox-editing-mode #view-customer select,
+  body.vox-editing-mode #view-customer button,
+  body.vox-editing-mode #view-customer label,
+  body.vox-editing-mode #view-customer img {
+    cursor: move !important;
+    user-select: none !important;
+  }
+</style>
+
 <script>
 (() => {
   const SB_URL = 'https://mpjeonfkdhnimuaazxog.supabase.co/rest/v1/voxcool_settings';
@@ -3815,6 +3835,102 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     'Prefer': 'resolution=merge-duplicates,return=minimal'
   };
 
+  // --- 1. HÀM ÁP MÀU NỀN TOÀN TRANG ĐỒNG BỘ ---
+  function applyGlobalPageBg(color) {
+    if (!color) return;
+    document.documentElement.style.setProperty('--vox-page-bg', color);
+    document.body.classList.add('vox-has-page-bg');
+    document.body.style.setProperty('background-color', color, 'important');
+    const vc = document.getElementById('view-customer');
+    if (vc) vc.style.setProperty('background-color', color, 'important');
+  }
+
+  // Theo dõi khi trình chỉnh giao diện đổi màu nền toàn trang hoặc body/view-customer
+  const bgObserver = new MutationObserver(() => {
+    const bodyBg = document.body.style.backgroundColor;
+    const vc = document.getElementById('view-customer');
+    const vcBg = vc ? vc.style.backgroundColor : '';
+    const picked = vcBg || bodyBg;
+    if (picked) applyGlobalPageBg(picked);
+  });
+  bgObserver.observe(document.body, { attributes: true, attributeFilter: ['style'] });
+  const vcNode = document.getElementById('view-customer');
+  if (vcNode) bgObserver.observe(vcNode, { attributes: true, attributeFilter: ['style'] });
+
+  // Bắt trực tiếp ô chọn màu nền toàn trang trong thanh công cụ Chỉnh giao diện
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!el || el.type !== 'color') return;
+    const labelText = (el.closest('label, div')?.textContent || '').toLowerCase();
+    if (labelText.includes('toàn trang') || labelText.includes('nền trang') || el.id.includes('page-bg')) {
+      applyGlobalPageBg(el.value);
+      try {
+        const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+        theme.__pageBg = el.value;
+        localStorage.setItem('voxcool_theme_v1', JSON.stringify(theme));
+      } catch (_) {}
+    }
+  }, true);
+
+  // --- 2. MỞ KHÓA DI CHUYỂN (KÉO THẢ) CHO TẤT CẢ CÁC Ô BỊ KẸT ---
+  let dragTarget = null;
+  let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+  function isEditorActive() {
+    // Kiểm tra thanh công cụ "Chỉnh giao diện" đang hiển thị
+    const toolbar = Array.from(document.querySelectorAll('div, button, span')).find(
+      el => el.offsetParent !== null && el.textContent && el.textContent.trim() === 'Chỉnh giao diện'
+    );
+    const active = !!toolbar;
+    document.body.classList.toggle('vox-editing-mode', active);
+    return active;
+  }
+
+  setInterval(isEditorActive, 400);
+
+  // Chặn hành vi focus/click mặc định của input/button/select khi đang ở chế độ Chỉnh giao diện
+  document.addEventListener('mousedown', (e) => {
+    if (!isEditorActive()) return;
+    const vc = document.getElementById('view-customer');
+    if (!vc || !vc.contains(e.target)) return;
+    // Bỏ qua nếu đang bấm vào chấm góc xanh resize
+    if (e.target.dataset && e.target.dataset.resize) return;
+
+    const tag = e.target.tagName;
+    if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA', 'LABEL', 'IMG', 'SPAN', 'P', 'H1', 'H2', 'H3', 'DIV'].includes(tag)) {
+      if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(tag)) {
+        e.preventDefault();
+      }
+      // Nếu phần tử chưa được kéo thả bởi script cũ, hỗ trợ kéo thả tự do bằng transform/relative
+      const target = e.target.closest('button, label, .relative, img, h1, h2, h3, p, div') || e.target;
+      if (target === vc || target.classList.contains('grid')) return;
+
+      const cs = window.getComputedStyle(target);
+      if (cs.position === 'static') target.style.position = 'relative';
+      origLeft = parseFloat(target.style.left) || 0;
+      origTop = parseFloat(target.style.top) || 0;
+      startX = e.clientX;
+      startY = e.clientY;
+      dragTarget = target;
+    }
+  }, true);
+
+  document.addEventListener('mousemove', (e) => {
+    if (!dragTarget) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+      dragTarget.style.left = (origLeft + dx) + 'px';
+      dragTarget.style.top = (origTop + dy) + 'px';
+      dragTarget.style.zIndex = '30';
+    }
+  }, true);
+
+  document.addEventListener('mouseup', () => {
+    dragTarget = null;
+  }, true);
+
+  // --- 3. ĐỒNG BỘ SUPABASE TỨC THÌ ---
   async function sbUpsert(id, data) {
     try {
       await fetch(SB_URL + '?on_conflict=id', {
@@ -3828,12 +3944,10 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   async function sbFetchAll() {
     try {
       const res = await fetch(SB_URL + '?select=id,data,updated_at', { headers: HEADERS });
-      if (!res.ok) return null;
-      return await res.json();
+      return res.ok ? await res.json() : null;
     } catch (e) { return null; }
   }
 
-  // 1. Bắt sự kiện nút "ĐỒNG BỘ SANG KHÁCH HÀNG"
   const origSync = window.syncConfigToClient;
   if (typeof origSync === 'function') {
     window.syncConfigToClient = async function () {
@@ -3841,33 +3955,29 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       const saved = localStorage.getItem('voxcool_saved_fixed_config_v2');
       if (saved) {
         await sbUpsert('fixed_config', JSON.parse(saved));
-        if (typeof showToast === 'function') {
-          showToast('Đã đồng bộ công thức lên Cloud — Tất cả khách hàng đã nhận bản mới!');
-        }
+        if (typeof showToast === 'function') showToast('Đã đồng bộ công thức lên Cloud!');
       }
     };
   }
 
-  // 2. Bắt sự kiện nút "Lưu giao diện" trong khung Review Tab 3
   document.addEventListener('click', (e) => {
     if (e.target && e.target.dataset && e.target.dataset.a === 'save') {
       setTimeout(async () => {
-        const themeRaw = localStorage.getItem('voxcool_theme_v1');
-        if (themeRaw) {
-          await sbUpsert('client_theme', JSON.parse(themeRaw));
-          const msgEl = document.getElementById('vt-msg');
-          if (msgEl) msgEl.textContent = 'Đã lưu lên Cloud! Mọi khách hàng sẽ thấy ngay.';
-        }
-      }, 80);
+        const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+        const curBg = getComputedStyle(document.documentElement).getPropertyValue('--vox-page-bg').trim();
+        if (curBg) theme.__pageBg = curBg;
+        localStorage.setItem('voxcool_theme_v1', JSON.stringify(theme));
+        await sbUpsert('client_theme', theme);
+        const msgEl = document.getElementById('vt-msg');
+        if (msgEl) msgEl.textContent = 'Đã lưu giao diện & màu nền lên Cloud!';
+      }, 100);
     }
   }, true);
 
-  // 3. Tự động tải dữ liệu mới nhất từ Supabase cho mọi máy
   let lastStamp = '';
-  async function pullLatestFromCloud(isInitial) {
+  async function pullLatestFromCloud() {
     const rows = await sbFetchAll();
     if (!rows || !rows.length) return;
-
     const stamp = rows.map(r => r.id + ':' + r.updated_at).join('|');
     if (stamp === lastStamp) return;
     lastStamp = stamp;
@@ -3876,15 +3986,13 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (cfgRow && cfgRow.data) {
       const jsonStr = JSON.stringify(cfgRow.data);
       localStorage.setItem('voxcool_saved_fixed_config_v2', jsonStr);
-      if (!localStorage.getItem('voxcool_saved_fixed_config_v2_admin_draft')) {
-        localStorage.setItem('voxcool_saved_fixed_config_v2_admin_draft', jsonStr);
-      }
       if (typeof loadSavedFixedConfig === 'function') loadSavedFixedConfig();
       if (typeof recalcAdmin === 'function') recalcAdmin();
     }
 
     const themeRow = rows.find(r => r.id === 'client_theme');
     if (themeRow && themeRow.data) {
+      if (themeRow.data.__pageBg) applyGlobalPageBg(themeRow.data.__pageBg);
       const themeStr = JSON.stringify(themeRow.data);
       if (localStorage.getItem('voxcool_theme_v1') !== themeStr) {
         localStorage.setItem('voxcool_theme_v1', themeStr);
@@ -3893,8 +4001,14 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
   }
 
-  pullLatestFromCloud(true);
-  setInterval(() => pullLatestFromCloud(false), 5000);
+  // Khôi phục màu nền toàn trang đã lưu ngay khi tải trang
+  try {
+    const savedTheme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+    if (savedTheme.__pageBg) applyGlobalPageBg(savedTheme.__pageBg);
+  } catch (_) {}
+
+  pullLatestFromCloud();
+  setInterval(pullLatestFromCloud, 5000);
 })();
 </script>
 </body>
