@@ -4222,11 +4222,51 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
-  <!-- ===== BACKGROUND NỀN SÁNG XANH BĂNG TRƠN MỊN VOX COOL ===== -->
-<style id="vox-clean-bg-style">
-  html, body, #view-customer {
-    background: linear-gradient(135deg, #e7f2f7 0%, #f3f9fb 52%, #e6f1f6 100%) !important;
+<!-- ===== CHUYỂN GIAO DIỆN 1 THÀNH ĐÚNG MẪU 2 ===== -->
+<style id="vox-theme-v2-match">
+  /* 1. Nền xanh băng chuyển sắc dịu toàn trang (xuyên suốt cả 6 bước) */
+  html, body, #view-customer, #view-customer > .grid {
+    background: radial-gradient(circle at 22% 50%, #eef7fa 0%, #dcecf3 48%, #d4e7ef 100%) !important;
     background-attachment: fixed !important;
+  }
+
+  /* Thanh header phía trên hòa nền nhẹ, không cắt ngang gắt */
+  header {
+    background: rgba(244, 250, 252, 0.85) !important;
+    backdrop-filter: blur(8px) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
+  }
+
+  /* 2. Hòa tan nền trắng quanh ảnh pin VOX Cool vào nền xanh băng + tạo bóng đứng chân pin */
+  #view-customer .lg\:col-span-3 {
+    background: transparent !important;
+  }
+  #view-customer .lg\:col-span-3 img {
+    mix-blend-mode: multiply !important;
+    filter: drop-shadow(0 18px 22px rgba(15, 23, 42, 0.14)) !important;
+  }
+
+  /* 3. Khung bảng tính bên phải nổi khối mềm, sạch, đồng bộ với mẫu 2 */
+  #view-customer .lg\:col-span-7 > div {
+    background: #ffffff !important;
+    border-radius: 16px !important;
+    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    overflow: hidden !important;
+  }
+
+  /* Cột menu trái xanh xám dịu liền mạch bên trong khung trắng */
+  #view-customer aside {
+    background: #d7e4ec !important;
+    border-right: 1px solid rgba(148, 163, 184, 0.22) !important;
+  }
+  #view-customer aside .step-nav {
+    color: #5b7083 !important;
+  }
+  #view-customer aside .step-nav.step-active {
+    background: rgba(255, 255, 255, 0.45) !important;
+    color: #2563eb !important;
+    border-left: 3px solid #2563eb !important;
   }
 </style>
 </body>
