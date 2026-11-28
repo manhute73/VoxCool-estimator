@@ -3822,15 +3822,32 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     background-color: transparent !important;
   }
 
-  /* 3. Cho phép kéo thả tự do khi bật Chế độ chỉnh giao diện */
-  body.vox-editing-mode #view-customer .lg\:col-span-3,
-  body.vox-editing-mode #view-customer .lg\:col-span-7 {
-    overflow: visible !important;
-  }
-  body.vox-editing-mode #view-customer * {
-    cursor: move !important;
-    user-select: none !important;
-  }
+  /* 3. Gỡ khóa kích thước & vị trí cho khối to bên phải và khối ảnh bên trái */
+#view-customer > .grid {
+  display: block !important;
+  height: auto !important;
+  min-height: calc(100vh - 5rem) !important;
+}
+#view-customer .lg\:col-span-3,
+#view-customer .lg\:col-span-7 {
+  display: inline-block !important;
+  vertical-align: top !important;
+  overflow: visible !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+#view-customer .lg\:col-span-3 {
+  width: 30%;
+}
+#view-customer .lg\:col-span-7 {
+  width: 69%;
+}
+#view-customer .lg\:col-span-7 > div {
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
 </style>
 
 <script>
@@ -3872,61 +3889,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       } catch (_) {}
     }
   }, true);
-
-  // --- 2. KÉO THẢ TỰ DO MỌI KHỐI ---
-  let dragEl = null, sx = 0, sy = 0, tx0 = 0, ty0 = 0;
-
-  function checkEditMode() {
-    const chk = Array.from(document.querySelectorAll('input[type="checkbox"]')).find(
-      c => c.offsetParent !== null && c.parentElement && c.parentElement.textContent.includes('Chế độ chỉnh')
-    );
-    const active = chk ? chk.checked : false;
-    document.body.classList.toggle('vox-editing-mode', active);
-    return active;
-  }
-  setInterval(checkEditMode, 400);
-
-  function getTranslate(el) {
-    const m = (el.style.transform || '').match(/translate\(\s*([-\d.]+)px\s*,\s*([-\d.]+)px\s*\)/);
-    return m ? [parseFloat(m[1]), parseFloat(m[2])] : [0, 0];
-  }
-
-  document.addEventListener('mousedown', (e) => {
-    if (!checkEditMode()) return;
-    const vc = document.getElementById('view-customer');
-    if (!vc || !vc.contains(e.target)) return;
-    if (e.target.style && (e.target.style.cursor || '').includes('resize')) return;
-    if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
-
-    setTimeout(() => {
-      const dashedList = Array.from(vc.querySelectorAll('*')).filter(el => {
-        const b = el.style.border || el.style.outline || '';
-        return b.includes('dashed');
-      });
-      let target = dashedList.length ? dashedList[dashedList.length - 1] : e.target;
-      if (!target || target === vc) return;
-      if (target.parentElement === vc) {
-        const col = e.target.closest('.lg\\:col-span-3, .lg\\:col-span-7');
-        if (col) target = col;
-      }
-      dragEl = target;
-      sx = e.clientX;
-      sy = e.clientY;
-      [tx0, ty0] = getTranslate(dragEl);
-    }, 15);
-  }, true);
-
-  document.addEventListener('mousemove', (e) => {
-    if (!dragEl) return;
-    const dx = e.clientX - sx;
-    const dy = e.clientY - sy;
-    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
-      dragEl.style.transform = `translate(${tx0 + dx}px, ${ty0 + dy}px)`;
-      dragEl.style.zIndex = '50';
-    }
-  }, true);
-
-  document.addEventListener('mouseup', () => { dragEl = null; }, true);
 
   // --- 3. ĐỒNG BỘ SUPABASE ---
   async function sbUpsert(id, data) {
