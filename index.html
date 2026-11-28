@@ -3803,29 +3803,26 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   addEventListener('resize', place);
 })();
 </script>
-<!-- ===== VOX COOL: NỀN TRANG RIÊNG + DI CHUYỂN TỰ DO MỌI KHỐI + SUPABASE ===== -->
-<style id="vox-page-bg-override">
-  /* 1. Màu nền Toàn trang CHỈ áp dụng cho lớp nền ngoài cùng */
+<!-- ===== VOX COOL: TAB 2 SẠCH + SUPABASE + NỀN TRANG & DI CHUYỂN KHỐI ===== -->
+<style id="vox-custom-overrides">
+  /* 1. Khi mở Tab 2 (Dòng tiền) hoặc Tab 3 (Review), ẩn dứt điểm toàn bộ nội dung Tab 1 */
+  #view-admin:has(#admin-panel-cashflow:not(.hidden)) #admin-panel-calc,
+  #view-admin:has(#admin-panel-leads:not(.hidden)) #admin-panel-calc {
+    display: none !important;
+  }
+
+  /* 2. Màu nền Toàn trang chỉ áp dụng cho lớp nền ngoài cùng */
   body.vox-has-page-bg,
   body.vox-has-page-bg #view-customer {
     background-color: var(--vox-page-bg) !important;
   }
-  /* Các lớp chia cột bao ngoài phải trong suốt để lộ nền trang, KHÔNG nhuộm lên các thẻ con */
   body.vox-has-page-bg #view-customer > div,
   body.vox-has-page-bg #view-customer .lg\:col-span-3,
   body.vox-has-page-bg #view-customer .lg\:col-span-7 {
     background-color: transparent !important;
   }
-  /* Trả lại nền trắng chuẩn cho các thẻ form bị dính màu trước đó */
-  #view-customer #step-1 > div,
-  #view-customer #step-3 > div,
-  #view-customer #step-2,
-  #view-customer #step-4,
-  #view-customer #step-5 {
-    background-color: #ffffff;
-  }
 
-  /* 2. Bỏ khóa tỉ lệ khi kéo thả tự do ở chế độ Chỉnh giao diện */
+  /* 3. Cho phép kéo thả tự do khi bật Chế độ chỉnh giao diện */
   body.vox-editing-mode #view-customer .lg\:col-span-3,
   body.vox-editing-mode #view-customer .lg\:col-span-7 {
     overflow: visible !important;
@@ -3847,25 +3844,21 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     'Prefer': 'resolution=merge-duplicates,return=minimal'
   };
 
-  // --- 1. CHỈ ĐỔI MÀU NỀN TOÀN TRANG (KHÔNG ĐÈ LÊN CÁC Ô CON) ---
+  // --- 1. ĐỔI MÀU NỀN TOÀN TRANG ---
   function applyGlobalPageBg(color) {
     if (!color || color === 'rgba(0, 0, 0, 0)' || color === 'transparent') return;
     document.documentElement.style.setProperty('--vox-page-bg', color);
     document.body.classList.add('vox-has-page-bg');
     document.body.style.setProperty('background-color', color, 'important');
-
     const vc = document.getElementById('view-customer');
     if (vc) {
       vc.style.setProperty('background-color', color, 'important');
-      // Nếu đang mở trong khung Review Tab 3, nhuộm nền khung chứa ngoài cùng
-      const stage = vc.parentElement;
-      if (stage && stage !== document.body) {
-        stage.style.setProperty('background-color', color, 'important');
+      if (vc.parentElement && vc.parentElement !== document.body) {
+        vc.parentElement.style.setProperty('background-color', color, 'important');
       }
     }
   }
 
-  // Bắt đúng ô chọn màu của mục "Toàn trang -> Màu nền"
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (!el || el.type !== 'color') return;
@@ -3880,7 +3873,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
   }, true);
 
-  // --- 2. DI CHUYỂN TỰ DO MỌI KHỐI (KỂ CẢ KHỐI LỚN BÊN TRÁI & KHỐI BẢNG TÍNH BÊN PHẢI) ---
+  // --- 2. KÉO THẢ TỰ DO MỌI KHỐI ---
   let dragEl = null, sx = 0, sy = 0, tx0 = 0, ty0 = 0;
 
   function checkEditMode() {
@@ -3891,7 +3884,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     document.body.classList.toggle('vox-editing-mode', active);
     return active;
   }
-  setInterval(checkEditMode, 300);
+  setInterval(checkEditMode, 400);
 
   function getTranslate(el) {
     const m = (el.style.transform || '').match(/translate\(\s*([-\d.]+)px\s*,\s*([-\d.]+)px\s*\)/);
@@ -3902,31 +3895,20 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (!checkEditMode()) return;
     const vc = document.getElementById('view-customer');
     if (!vc || !vc.contains(e.target)) return;
-    // Bỏ qua chấm kéo giãn kích thước góc xanh
     if (e.target.style && (e.target.style.cursor || '').includes('resize')) return;
+    if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
 
-    if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) {
-      e.preventDefault();
-    }
-
-    // Chờ 15ms để trình chỉnh giao diện gắn viền nét đứt xanh vào đúng khối vừa chọn, sau đó kéo khối đó đi tự do
     setTimeout(() => {
-      const all = Array.from(vc.querySelectorAll('*'));
-      // Lấy khối đang có viền nét đứt xanh (nếu nhiều lớp lồng nhau thì lấy lớp trong cùng đang được chọn)
-      const dashedList = all.filter(el => {
+      const dashedList = Array.from(vc.querySelectorAll('*')).filter(el => {
         const b = el.style.border || el.style.outline || '';
         return b.includes('dashed');
       });
       let target = dashedList.length ? dashedList[dashedList.length - 1] : e.target;
-
-      // Nếu đang bấm vào phần khung bao ngoài cùng #view-customer thì không kéo cả trang
       if (!target || target === vc) return;
-      // Nếu chọn trúng grid chia đôi, chuyển sang kéo khối con (khối trái hoặc khối phải) mà chuột đang bấm vào
       if (target.parentElement === vc) {
         const col = e.target.closest('.lg\\:col-span-3, .lg\\:col-span-7');
         if (col) target = col;
       }
-
       dragEl = target;
       sx = e.clientX;
       sy = e.clientY;
@@ -3944,9 +3926,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
   }, true);
 
-  document.addEventListener('mouseup', () => {
-    dragEl = null;
-  }, true);
+  document.addEventListener('mouseup', () => { dragEl = null; }, true);
 
   // --- 3. ĐỒNG BỘ SUPABASE ---
   async function sbUpsert(id, data) {
@@ -4022,70 +4002,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setInterval(pullLatestFromCloud, 5000);
 })();
 </script>
-
-<!-- ===== FIX DỨT ĐIỂM TAB 2: ÉP ẨN TOÀN BỘ TAB 1 ===== -->
-<style>
-  body.vox-tab-cashflow #admin-panel-calc,
-  body.vox-tab-leads #admin-panel-calc {
-    display: none !important;
-  }
-</style>
-
-<script>
-(() => {
-  function enforceAdminTabClean() {
-    const cfPanel = document.getElementById('admin-panel-cashflow');
-    const leadsPanel = document.getElementById('admin-panel-leads');
-    const calcPanel = document.getElementById('admin-panel-calc');
-
-    const isCfActive = cfPanel && !cfPanel.classList.contains('hidden');
-    const isLeadsActive = leadsPanel && !leadsPanel.classList.contains('hidden');
-
-    document.body.classList.toggle('vox-tab-cashflow', !!isCfActive);
-    document.body.classList.toggle('vox-tab-leads', !!isLeadsActive);
-
-    if (isCfActive || isLeadsActive) {
-      if (calcPanel) {
-        calcPanel.classList.add('hidden');
-        calcPanel.style.setProperty('display', 'none', 'important');
-      }
-      // Quét luôn nếu có khối tính toán nào lỡ nằm ngoài #admin-panel-calc
-      document.querySelectorAll('#view-admin > div, #admin-panel-cashflow > div').forEach(el => {
-        if (el.id === 'admin-bg-panel' || el.id === 'admin-panel-cashflow' || el.id === 'admin-panel-leads') return;
-        const txt = el.textContent || '';
-        if (
-          txt.includes('Phần 1: Thông số Hình học') ||
-          txt.includes('Bảng Quy Định Riêng') ||
-          txt.includes('Phần 2: Tính toán Phụ tải') ||
-          txt.includes('Phần 3:') ||
-          txt.includes('Phần 4:')
-        ) {
-          el.style.setProperty('display', 'none', 'important');
-        }
-      });
-    } else if (calcPanel) {
-      calcPanel.style.removeProperty('display');
-    }
-  }
-
-  // Chạy ngay khi bấm bất kỳ nút chuyển tab nào và theo dõi liên tục
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('#admin-tab-calc, #admin-tab-cashflow, #admin-tab-leads')) {
-      setTimeout(enforceAdminTabClean, 0);
-      setTimeout(enforceAdminTabClean, 50);
-    }
-  }, true);
-
-  const obs = new MutationObserver(enforceAdminTabClean);
-  const adminView = document.getElementById('view-admin');
-  if (adminView) {
-    obs.observe(adminView, { subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-  }
-  enforceAdminTabClean();
-})();
-</script>
-
-
   
 </body>
 </html>
