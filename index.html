@@ -3803,22 +3803,32 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   addEventListener('resize', place);
 })();
 </script>
-<!-- ===== VOX COOL: FIX MÀU NỀN TOÀN TRANG + KÉO THẢ KHỐI ĐANG CHỌN + SUPABASE ===== -->
+<!-- ===== VOX COOL: NỀN TRANG RIÊNG + DI CHUYỂN TỰ DO MỌI KHỐI + SUPABASE ===== -->
 <style id="vox-page-bg-override">
+  /* 1. Màu nền Toàn trang CHỈ áp dụng cho lớp nền ngoài cùng */
   body.vox-has-page-bg,
-  body.vox-has-page-bg #view-customer,
+  body.vox-has-page-bg #view-customer {
+    background-color: var(--vox-page-bg) !important;
+  }
+  /* Các lớp chia cột bao ngoài phải trong suốt để lộ nền trang, KHÔNG nhuộm lên các thẻ con */
   body.vox-has-page-bg #view-customer > div,
   body.vox-has-page-bg #view-customer .lg\:col-span-3,
-  body.vox-has-page-bg #view-customer .lg\:col-span-7,
-  body.vox-has-page-bg [data-review-stage],
-  body.vox-has-page-bg .review-stage,
-  body.vox-has-page-bg #client-preview-wrap {
-    background-color: var(--vox-page-bg) !important;
-    background: var(--vox-page-bg) !important;
+  body.vox-has-page-bg #view-customer .lg\:col-span-7 {
+    background-color: transparent !important;
   }
-  /* Giữ nền trắng cho khung bảng tính chính và các thẻ trắng bên trong để dễ nhìn */
-  body.vox-has-page-bg #view-customer .bg-white {
-    background-color: #ffffff !important;
+  /* Trả lại nền trắng chuẩn cho các thẻ form bị dính màu trước đó */
+  #view-customer #step-1 > div,
+  #view-customer #step-3 > div,
+  #view-customer #step-2,
+  #view-customer #step-4,
+  #view-customer #step-5 {
+    background-color: #ffffff;
+  }
+
+  /* 2. Bỏ khóa tỉ lệ khi kéo thả tự do ở chế độ Chỉnh giao diện */
+  body.vox-editing-mode #view-customer .lg\:col-span-3,
+  body.vox-editing-mode #view-customer .lg\:col-span-7 {
+    overflow: visible !important;
   }
   body.vox-editing-mode #view-customer * {
     cursor: move !important;
@@ -3837,7 +3847,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     'Prefer': 'resolution=merge-duplicates,return=minimal'
   };
 
-  // --- 1. ÁP MÀU NỀN TOÀN TRANG (PHỦ CẢ KHUNG PREVIEW LẪN TRANG KHÁCH) ---
+  // --- 1. CHỈ ĐỔI MÀU NỀN TOÀN TRANG (KHÔNG ĐÈ LÊN CÁC Ô CON) ---
   function applyGlobalPageBg(color) {
     if (!color || color === 'rgba(0, 0, 0, 0)' || color === 'transparent') return;
     document.documentElement.style.setProperty('--vox-page-bg', color);
@@ -3847,29 +3857,20 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const vc = document.getElementById('view-customer');
     if (vc) {
       vc.style.setProperty('background-color', color, 'important');
-      // Nhuộm luôn các lớp bọc trực tiếp của #view-customer (trừ thẻ bảng tính .bg-white)
-      vc.querySelectorAll(':scope > div, :scope > div > div').forEach(el => {
-        if (!el.classList.contains('bg-white')) {
-          el.style.setProperty('background-color', color, 'important');
-        }
-      });
-      // Nhuộm thẻ cha bọc ngoài #view-customer trong khung Review Tab 3
-      let p = vc.parentElement;
-      for (let i = 0; i < 3 && p && p !== document.body; i++) {
-        p.style.setProperty('background-color', color, 'important');
-        p = p.parentElement;
+      // Nếu đang mở trong khung Review Tab 3, nhuộm nền khung chứa ngoài cùng
+      const stage = vc.parentElement;
+      if (stage && stage !== document.body) {
+        stage.style.setProperty('background-color', color, 'important');
       }
     }
   }
 
-  // Bắt mọi ô <input type="color"> đầu tiên trong bảng "Chỉnh giao diện" (chính là ô Màu nền Toàn trang)
+  // Bắt đúng ô chọn màu của mục "Toàn trang -> Màu nền"
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (!el || el.type !== 'color') return;
-    const panel = el.closest('div[style*="position"], aside, section, div');
-    const allColorInputs = Array.from(document.querySelectorAll('input[type="color"]')).filter(i => i.offsetParent !== null);
-    // Ô color đầu tiên trong panel Chỉnh giao diện chính là "Toàn trang -> Màu nền"
-    if (allColorInputs[0] === el || (el.parentElement && el.parentElement.textContent.includes('Màu nền') && !el.closest('[data-selected-box]'))) {
+    const visiblePickers = Array.from(document.querySelectorAll('input[type="color"]')).filter(i => i.offsetParent !== null);
+    if (visiblePickers[0] === el) {
       applyGlobalPageBg(el.value);
       try {
         const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
@@ -3879,7 +3880,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
   }, true);
 
-  // --- 2. MỞ KHÓA DI CHUYỂN MỌI KHỐI ĐANG CHỌN (BẰNG TRANSLATE) ---
+  // --- 2. DI CHUYỂN TỰ DO MỌI KHỐI (KỂ CẢ KHỐI LỚN BÊN TRÁI & KHỐI BẢNG TÍNH BÊN PHẢI) ---
   let dragEl = null, sx = 0, sy = 0, tx0 = 0, ty0 = 0;
 
   function checkEditMode() {
@@ -3901,26 +3902,36 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (!checkEditMode()) return;
     const vc = document.getElementById('view-customer');
     if (!vc || !vc.contains(e.target)) return;
-    // Bỏ qua chấm kéo giãn góc xanh
+    // Bỏ qua chấm kéo giãn kích thước góc xanh
     if (e.target.style && (e.target.style.cursor || '').includes('resize')) return;
 
     if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) {
       e.preventDefault();
     }
 
-    // Ưu tiên khối đang có viền nét đứt xanh (khối đang chọn) nếu bấm vào bên trong nó
+    // Chờ 15ms để trình chỉnh giao diện gắn viền nét đứt xanh vào đúng khối vừa chọn, sau đó kéo khối đó đi tự do
     setTimeout(() => {
-      const selected = Array.from(vc.querySelectorAll('*')).find(el => {
+      const all = Array.from(vc.querySelectorAll('*'));
+      // Lấy khối đang có viền nét đứt xanh (nếu nhiều lớp lồng nhau thì lấy lớp trong cùng đang được chọn)
+      const dashedList = all.filter(el => {
         const b = el.style.border || el.style.outline || '';
         return b.includes('dashed');
       });
-      const target = selected || e.target;
+      let target = dashedList.length ? dashedList[dashedList.length - 1] : e.target;
+
+      // Nếu đang bấm vào phần khung bao ngoài cùng #view-customer thì không kéo cả trang
       if (!target || target === vc) return;
+      // Nếu chọn trúng grid chia đôi, chuyển sang kéo khối con (khối trái hoặc khối phải) mà chuột đang bấm vào
+      if (target.parentElement === vc) {
+        const col = e.target.closest('.lg\\:col-span-3, .lg\\:col-span-7');
+        if (col) target = col;
+      }
+
       dragEl = target;
       sx = e.clientX;
       sy = e.clientY;
       [tx0, ty0] = getTranslate(dragEl);
-    }, 10);
+    }, 15);
   }, true);
 
   document.addEventListener('mousemove', (e) => {
@@ -3929,7 +3940,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const dy = e.clientY - sy;
     if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
       dragEl.style.transform = `translate(${tx0 + dx}px, ${ty0 + dy}px)`;
-      dragEl.style.zIndex = '40';
+      dragEl.style.zIndex = '50';
     }
   }, true);
 
