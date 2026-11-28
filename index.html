@@ -4154,7 +4154,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 })();
 </script>
 
-<!-- ===== FIX CỨNG GIAO DIỆN KHÁCH CÂN ĐỐI & VỪA KHÍT MỌI MÀN HÌNH ===== -->
+<!-- ===== FIX TRIỆT ĐỂ GIAO DIỆN KHÁCH: DỌN SẠCH KÍCH THƯỚC LỖI & FIT MỌI MÀN HÌNH ===== -->
 <style id="vox-fit-viewport-lock">
   html, body {
     margin: 0 !important;
@@ -4164,13 +4164,19 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     overflow-x: hidden !important;
   }
 
-  /* Xóa sạch các tọa độ/kích thước kéo thả lỗi cũ gây xô lệch trên trang Khách hàng thực tế */
+  /* 1. Vô hiệu hóa hoàn toàn các kích thước & tọa độ kéo thả bị bóp méo trên trang Khách hàng thực tế */
   body:not(.vox-editing) #view-customer,
   body:not(.vox-editing) #view-customer * {
     translate: none !important;
     transform: none !important;
+    width: revert !important;
+    height: revert !important;
+    max-width: revert !important;
+    min-width: revert !important;
+    min-height: revert !important;
   }
 
+  /* 2. Khóa bố cục 2 cột (3/10 trái - 7/10 phải) vừa khít 100% khung hình mọi laptop/PC */
   @media (min-width: 1024px) {
     body:not(.vox-editing):has(#view-customer:not(.hidden)) {
       height: 100dvh !important;
@@ -4183,13 +4189,13 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     body:not(.vox-editing) header {
       flex-shrink: 0 !important;
       height: clamp(3.75rem, 7vh, 5rem) !important;
+      width: 100% !important;
     }
 
     body:not(.vox-editing) #view-customer {
       flex: 1 1 auto !important;
       min-height: 0 !important;
-      height: auto !important;
-      max-height: 100% !important;
+      width: 100% !important;
       overflow: hidden !important;
     }
 
@@ -4199,56 +4205,86 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       align-items: stretch !important;
       width: 100% !important;
       height: 100% !important;
-      max-height: 100% !important;
       overflow: hidden !important;
     }
 
-    /* Khối trái (3/10): Ảnh pin lạnh căn giữa gọn gàng */
+    /* Cột trái 3/10: Ảnh pin lạnh */
     body:not(.vox-editing) #view-customer .lg\:col-span-3 {
       display: flex !important;
       flex-direction: column !important;
       align-items: center !important;
       justify-content: center !important;
-      width: auto !important;
+      width: 100% !important;
       height: 100% !important;
-      max-height: 100% !important;
       padding: clamp(0.75rem, 2vh, 2rem) !important;
       overflow: hidden !important;
       box-sizing: border-box !important;
     }
 
-    /* Khối phải (7/10): Bảng tính vừa khít chiều cao, không bị lòi thanh cuộn */
+    body:not(.vox-editing) #view-customer img[src*="vox-battery"] {
+      width: auto !important;
+      max-width: 100% !important;
+      max-height: 46vh !important;
+      object-fit: contain !important;
+    }
+
+    /* Cột phải 7/10: Bảng tính + Nút BACK / NEXT luôn hiện đầy đủ */
     body:not(.vox-editing) #view-customer .lg\:col-span-7 {
       display: flex !important;
       flex-direction: column !important;
-      width: auto !important;
+      width: 100% !important;
       height: 100% !important;
-      max-height: 100% !important;
       padding: clamp(0.5rem, 1.5vh, 1.5rem) !important;
       overflow: hidden !important;
       box-sizing: border-box !important;
     }
 
     body:not(.vox-editing) #view-customer .lg\:col-span-7 > div {
+      display: flex !important;
+      flex-direction: column !important;
       width: 100% !important;
       height: 100% !important;
-      max-height: 100% !important;
       min-height: 0 !important;
       overflow: hidden !important;
     }
 
-    /* Tự co giãn khoảng đệm bên trong thẻ trắng để vừa mọi màn hình laptop thấp */
+    @media (min-width: 768px) {
+      body:not(.vox-editing) #view-customer .lg\:col-span-7 > div {
+        flex-direction: row !important;
+      }
+      body:not(.vox-editing) #view-customer aside {
+        width: 5rem !important;
+        height: 100% !important;
+        flex-shrink: 0 !important;
+      }
+    }
+
+    body:not(.vox-editing) #view-customer .lg\:col-span-7 > div > div.flex-1 {
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      flex: 1 1 auto !important;
+      min-width: 0 !important;
+      height: 100% !important;
+    }
+
+    /* Khôi phục đúng kích thước 2 nút BACK và NEXT ở đáy bảng */
+    body:not(.vox-editing) #view-customer #wizard-footer {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      width: 100% !important;
+      height: clamp(2.75rem, 6vh, 3.5rem) !important;
+      flex-shrink: 0 !important;
+    }
+    body:not(.vox-editing) #view-customer #btn-prev,
+    body:not(.vox-editing) #view-customer #btn-next {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* Co giãn nhẹ padding bên trong để vừa cả màn hình laptop thấp (720p/768p) */
     body:not(.vox-editing) #view-customer .p-8 {
       padding: clamp(0.75rem, 2vh, 1.75rem) !important;
-    }
-    body:not(.vox-editing) #view-customer .pt-6.pb-4 {
-      padding-top: clamp(0.5rem, 1.4vh, 1.25rem) !important;
-      padding-bottom: clamp(0.4rem, 1vh, 0.875rem) !important;
-    }
-    body:not(.vox-editing) #view-customer img[src*="vox-battery"] {
-      max-height: 46vh !important;
-      width: auto !important;
-      object-fit: contain !important;
     }
   }
 </style>
