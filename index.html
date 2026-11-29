@@ -44,7 +44,9 @@
   }
   #admin-panel-calc table tbody tr.bg-slate-900 td { color: #ffffff; }
   #admin-panel-calc table tbody td .text-slate-500 { color: #64748b; }
-    
+    /* Ẩn thanh cuộn ở khung giao diện khách (vẫn cuộn được) */
+    #view-customer, #view-customer * { scrollbar-width: none; -ms-overflow-style: none; }
+    #view-customer::-webkit-scrollbar, #view-customer *::-webkit-scrollbar { display: none; width: 0; height: 0; }
     .numpad-btn { transition: all 0.1s ease; }
     .numpad-btn:active { transform: scale(0.95); background-color: #16a34a; color: white; }
     .step-active { border-left: 4px solid #22c55e; background-color: rgba(34, 197, 94, 0.12); color: #22c55e; }
@@ -229,7 +231,7 @@
     </div>
 
     <!-- KHỐI PHẢI 7/10: BẢNG TÍNH -->
-    <div class="lg:col-span-7 p-4 lg:p-6 flex flex-col lg:overflow-y-auto">
+    <div class="lg:col-span-7 p-4 lg:p-6 flex flex-col lg:overflow-hidden">
       <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200 flex-1 min-h-[580px] flex flex-col md:flex-row">
       
       <!-- LEFT SIDEBAR STEPPER -->
