@@ -44,6 +44,8 @@
   }
   #admin-panel-calc table tbody tr.bg-slate-900 td { color: #ffffff; }
   #admin-panel-calc table tbody td .text-slate-500 { color: #64748b; }
+    /* Giao diện khách: khóa cuộn cả trang (Edge hiện thanh cuộn ngang/dọc). Admin vẫn cuộn bình thường */
+    html:has(#view-customer:not(.hidden)) { overflow: hidden !important; }
     /* Ẩn thanh cuộn ở khung giao diện khách (vẫn cuộn được) */
     #view-customer, #view-customer * { scrollbar-width: none; -ms-overflow-style: none; }
     #view-customer::-webkit-scrollbar, #view-customer *::-webkit-scrollbar { display: none; width: 0; height: 0; }
