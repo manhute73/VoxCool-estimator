@@ -177,6 +177,57 @@
     visibility: hidden !important;
     pointer-events: none !important;
   }
+      /* ===== BẢNG MÀU XANH DƯƠNG - GIAO DIỆN KHÁCH ===== */
+  body {
+    background-image:
+      radial-gradient(1100px 600px at 20% 35%, #bae6fd 0%, transparent 60%),
+      linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 55%, #f8fafc 100%);
+    background-attachment: fixed;
+  }
+  #view-customer { background: transparent; }
+
+  /* Vầng sáng xanh phía sau ảnh pin */
+  #view-customer .lg\:col-span-3 {
+    background: radial-gradient(circle at 50% 42%, rgba(56,189,248,.45) 0%, rgba(56,189,248,0) 62%);
+  }
+
+  /* Khung bảng tính nổi lên với bóng xanh nhẹ */
+  #view-customer .lg\:col-span-7 > div {
+    box-shadow: 0 24px 60px rgba(30,64,175,.18) !important;
+    border-color: #dbeafe !important;
+  }
+
+  /* Thanh bước bên trái: nền nhạt */
+  #view-customer aside { background: #dbe7f3 !important; color: #475569 !important; }
+  #view-customer .step-nav:hover { color: #1d4ed8 !important; }
+  #view-customer .step-active {
+    border-left: 4px solid #2563eb !important;
+    background: rgba(37,99,235,.12) !important;
+    color: #1d4ed8 !important;
+  }
+
+  /* Nút BACK / NEXT / RESTART */
+  #view-customer #btn-prev { background: #1e3a8a !important; }
+  #view-customer #btn-prev:hover { background: #1e40af !important; }
+  #view-customer #btn-next { background: #2563eb !important; }
+  #view-customer #btn-next:hover { background: #1d4ed8 !important; }
+  #view-customer button[onclick^="resetCustomerForm"] { background: #2563eb !important; }
+
+  /* Các lựa chọn đang được chọn: xanh lá chuyển sang xanh dương */
+  #view-customer .border-emerald-500 { border-color: #2563eb !important; }
+  #view-customer .bg-emerald-50,
+  #view-customer .bg-emerald-50\/50,
+  #view-customer .bg-emerald-50\/40 { background-color: #eff6ff !important; }
+  #view-customer .text-emerald-800,
+  #view-customer .text-emerald-700 { color: #1e3a8a !important; }
+  #view-customer .accent-emerald-600 { accent-color: #2563eb; }
+  #view-customer .focus\:border-emerald-500:focus { border-color: #2563eb !important; }
+
+  /* Bước 6 (Kết quả): nền xanh dương thay cho xanh lá */
+  #view-customer #step-6 { background: linear-gradient(135deg, #1d4ed8 0%, #0ea5e9 100%) !important; }
+  #view-customer #step-6 .w-40.h-40 { background: #1e40af !important; }
+  #view-customer #step-6 .bg-emerald-800\/40 { background: rgba(30,58,138,.45) !important; }
+  #view-customer #step-6 .text-emerald-100 { color: #dbeafe !important; }
     @media print {
       header, #wizard-footer, #admin-modal, #toast-banner, .no-print { display: none !important; }
       body { background-color: #fff !important; }
