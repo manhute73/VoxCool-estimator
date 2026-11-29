@@ -3939,5 +3939,18 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
+  <!-- ===== GIỮ TRANG Ở VỊ TRÍ (0,0) KHI Ở GIAO DIỆN KHÁCH (tránh bị lệch logo / nút) ===== -->
+<script>
+(() => {
+  const pin = () => {
+    const vc = document.getElementById('view-customer');
+    if (vc && !vc.classList.contains('hidden') && (window.scrollX || window.scrollY)) window.scrollTo(0, 0);
+  };
+  window.addEventListener('scroll', pin, { passive: true });
+  window.addEventListener('load', pin);
+  window.addEventListener('resize', pin);
+  setTimeout(pin, 300);
+})();
+</script>
 </body>
 </html>
