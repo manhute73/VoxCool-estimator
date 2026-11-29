@@ -4273,6 +4273,255 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
+<!-- ===== VOX COOL: ICE-BLUE BACKGROUND + BLENDED BATTERY (FINAL) ===== -->
+<style id="vox-custom-overrides">
+  /* 1. Ẩn nội dung Tab 1 khi đang xem Tab 2 hoặc Tab 3 */
+  #view-admin:has(#admin-panel-cashflow:not(.hidden)) #admin-panel-calc,
+  #view-admin:has(#admin-panel-leads:not(.hidden)) #admin-panel-calc {
+    display: none !important;
+  }
 
+  /* 2. Nền xanh băng chuyển sắc đồng bộ toàn trang & view khách hàng */
+  html,
+  body,
+  #view-customer,
+  #view-customer > .grid {
+    background: linear-gradient(135deg, #d7e8f0 0%, #eef7fa 48%, #d9eaf2 100%) !important;
+    background-color: #dcecf3 !important;
+    background-attachment: fixed !important;
+  }
+
+  /* Xóa mọi nền/viền/bóng đổ quanh cụm ảnh pin VOX Cool để hòa nền */
+  #view-customer .lg\:col-span-3,
+  #view-customer .lg\:col-span-3 > div,
+  #view-customer .lg\:col-span-3 figure {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  #view-customer .lg\:col-span-3 img {
+    background: transparent !important;
+    box-shadow: none !important;
+    mix-blend-mode: multiply !important;
+    filter: drop-shadow(0 18px 20px rgba(15, 23, 42, 0.14)) !important;
+  }
+
+  /* Khung bảng tính bên phải sạch, bo góc mềm */
+  #view-customer .lg\:col-span-7 > div {
+    box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.10), 0 4px 10px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  /* 3. Kéo thả tự do khi bật chế độ chỉnh giao diện */
+  body.vox-editing-mode #view-customer .lg\:col-span-3,
+  body.vox-editing-mode #view-customer .lg\:col-span-7 {
+    overflow: visible !important;
+  }
+  body.vox-editing-mode #view-customer * {
+    cursor: move !important;
+    user-select: none !important;
+  }
+</style>
+
+<script>
+(() => {
+  const SB_URL = 'https://mpjeonfkdhnimuaazxog.supabase.co/rest/v1/voxcool_settings';
+  const SB_KEY = 'sb_publishable_rfTySRdDFPTnh3UT-vJ-uw_SJ9-RbAP';
+  const HEADERS = {
+    'apikey': SB_KEY,
+    'Authorization': 'Bearer ' + SB_KEY,
+    'Content-Type': 'application/json',
+    'Prefer': 'resolution=merge-duplicates,return=minimal'
+  };
+
+  const ICE_GRAD = 'linear-gradient(135deg, #d7e8f0 0%, #eef7fa 48%, #d9eaf2 100%)';
+
+  function enforceIceBackground() {
+    [document.documentElement, document.body, document.getElementById('view-customer')].forEach((el) => {
+      if (!el) return;
+      el.style.setProperty('background', ICE_GRAD, 'important');
+      el.style.setProperty('background-color', '#dcecf3', 'important');
+      el.style.setProperty('background-attachment', 'fixed', 'important');
+    });
+
+    document.querySelectorAll('#view-customer .lg\\:col-span-3, #view-customer .lg\\:col-span-3 > div').forEach((box) => {
+      box.style.setProperty('background', 'transparent', 'important');
+      box.style.setProperty('background-color', 'transparent', 'important');
+      box.style.setProperty('background-image', 'none', 'important');
+      box.style.setProperty('box-shadow', 'none', 'important');
+      box.style.setProperty('border', 'none', 'important');
+    });
+
+    const pinImg = document.querySelector('#view-customer .lg\\:col-span-3 img');
+    if (pinImg) {
+      pinImg.style.setProperty('background', 'transparent', 'important');
+      pinImg.style.setProperty('box-shadow', 'none', 'important');
+      pinImg.style.setProperty('mix-blend-mode', 'multiply', 'important');
+      pinImg.style.setProperty('filter', 'drop-shadow(0 18px 20px rgba(15, 23, 42, 0.14))', 'important');
+    }
+  }
+
+  function applyGlobalPageBg(color) {
+    if (!color || color === 'rgba(0, 0, 0, 0)' || color === 'transparent') return;
+    const norm = color.trim().toLowerCase();
+    if (norm === '#ffffff' || norm === '#fff' || norm === '#f4f7f9' || norm === 'rgb(255, 255, 255)' || norm === 'rgb(244, 247, 249)') {
+      enforceIceBackground();
+      return;
+    }
+    document.documentElement.style.setProperty('--vox-page-bg', color);
+    [document.body, document.getElementById('view-customer')].forEach((el) => {
+      if (!el) return;
+      el.style.setProperty('background', color, 'important');
+      el.style.setProperty('background-color', color, 'important');
+    });
+  }
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!el || el.type !== 'color') return;
+    const visiblePickers = Array.from(document.querySelectorAll('input[type="color"]')).filter(i => i.offsetParent !== null);
+    if (visiblePickers[0] === el) {
+      applyGlobalPageBg(el.value);
+      try {
+        const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+        theme.__pageBg = el.value;
+        localStorage.setItem('voxcool_theme_v1', JSON.stringify(theme));
+      } catch (_) {}
+    }
+  }, true);
+
+  let dragEl = null, sx = 0, sy = 0, tx0 = 0, ty0 = 0;
+
+  function checkEditMode() {
+    const chk = Array.from(document.querySelectorAll('input[type="checkbox"]')).find(
+      c => c.offsetParent !== null && c.parentElement && c.parentElement.textContent.includes('Chế độ chỉnh')
+    );
+    const active = chk ? chk.checked : false;
+    document.body.classList.toggle('vox-editing-mode', active);
+    return active;
+  }
+  setInterval(checkEditMode, 400);
+
+  function getTranslate(el) {
+    const m = (el.style.transform || '').match(/translate\(\s*([-\d.]+)px\s*,\s*([-\d.]+)px\s*\)/);
+    return m ? [parseFloat(m[1]), parseFloat(m[2])] : [0, 0];
+  }
+
+  document.addEventListener('mousedown', (e) => {
+    if (!checkEditMode()) return;
+    const vc = document.getElementById('view-customer');
+    if (!vc || !vc.contains(e.target)) return;
+    if (e.target.style && (e.target.style.cursor || '').includes('resize')) return;
+    if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
+
+    setTimeout(() => {
+      const dashedList = Array.from(vc.querySelectorAll('*')).filter(el => {
+        const b = el.style.border || el.style.outline || '';
+        return b.includes('dashed');
+      });
+      let target = dashedList.length ? dashedList[dashedList.length - 1] : e.target;
+      if (!target || target === vc) return;
+      if (target.parentElement === vc) {
+        const col = e.target.closest('.lg\\:col-span-3, .lg\\:col-span-7');
+        if (col) target = col;
+      }
+      dragEl = target;
+      sx = e.clientX;
+      sy = e.clientY;
+      [tx0, ty0] = getTranslate(dragEl);
+    }, 15);
+  }, true);
+
+  document.addEventListener('mousemove', (e) => {
+    if (!dragEl) return;
+    const dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+      dragEl.style.transform = `translate(${tx0 + dx}px, ${ty0 + dy}px)`;
+      dragEl.style.zIndex = '50';
+    }
+  }, true);
+
+  document.addEventListener('mouseup', () => { dragEl = null; }, true);
+
+  async function sbUpsert(id, data) {
+    try {
+      await fetch(SB_URL + '?on_conflict=id', {
+        method: 'POST',
+        headers: HEADERS,
+        body: JSON.stringify({ id, data, updated_at: new Date().toISOString() })
+      });
+    } catch (e) {}
+  }
+
+  async function sbFetchAll() {
+    try {
+      const res = await fetch(SB_URL + '?select=id,data,updated_at', { headers: HEADERS });
+      return res.ok ? await res.json() : null;
+    } catch (e) { return null; }
+  }
+
+  const origSync = window.syncConfigToClient;
+  if (typeof origSync === 'function') {
+    window.syncConfigToClient = async function () {
+      origSync.apply(this, arguments);
+      const saved = localStorage.getItem('voxcool_saved_fixed_config_v2');
+      if (saved) await sbUpsert('fixed_config', JSON.parse(saved));
+    };
+  }
+
+  document.addEventListener('click', (e) => {
+    if (e.target && e.target.dataset && e.target.dataset.a === 'save') {
+      setTimeout(async () => {
+        const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+        const curBg = getComputedStyle(document.documentElement).getPropertyValue('--vox-page-bg').trim();
+        if (curBg) theme.__pageBg = curBg;
+        localStorage.setItem('voxcool_theme_v1', JSON.stringify(theme));
+        await sbUpsert('client_theme', theme);
+      }, 100);
+    }
+  }, true);
+
+  let lastStamp = '';
+  async function pullLatestFromCloud() {
+    enforceIceBackground();
+    const rows = await sbFetchAll();
+    if (!rows || !rows.length) return;
+    const stamp = rows.map(r => r.id + ':' + r.updated_at).join('|');
+    if (stamp === lastStamp) return;
+    lastStamp = stamp;
+
+    const cfgRow = rows.find(r => r.id === 'fixed_config');
+    if (cfgRow && cfgRow.data) {
+      localStorage.setItem('voxcool_saved_fixed_config_v2', JSON.stringify(cfgRow.data));
+      if (typeof loadSavedFixedConfig === 'function') loadSavedFixedConfig();
+      if (typeof recalcAdmin === 'function') recalcAdmin();
+    }
+
+    const themeRow = rows.find(r => r.id === 'client_theme');
+    if (themeRow && themeRow.data) {
+      if (themeRow.data.__pageBg) applyGlobalPageBg(themeRow.data.__pageBg);
+      const themeStr = JSON.stringify(themeRow.data);
+      if (localStorage.getItem('voxcool_theme_v1') !== themeStr) {
+        localStorage.setItem('voxcool_theme_v1', themeStr);
+        window.dispatchEvent(new StorageEvent('storage', { key: 'voxcool_theme_v1', newValue: themeStr }));
+      }
+    }
+    enforceIceBackground();
+  }
+
+  enforceIceBackground();
+  try {
+    const savedTheme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+    if (savedTheme.__pageBg) applyGlobalPageBg(savedTheme.__pageBg);
+  } catch (_) {}
+
+  pullLatestFromCloud();
+  setInterval(pullLatestFromCloud, 5000);
+  setInterval(enforceIceBackground, 600);
+})();
+</script>
 </body>
 </html>
