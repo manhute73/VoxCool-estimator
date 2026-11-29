@@ -51,8 +51,8 @@
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     .formula-box { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-    .fixed-locked, .field-locked { background-color: #e2e8f0 !important; color: #334155 !important; border-color: #cbd5e1 !important; cursor: not-allowed; }
-    .formula-error { border-color: #ef4444 !important; background-color: #fef2f2 !important; color: #b91c1c !important; }
+    .field-locked { background-color: #e2e8f0 !important; border-color: #cbd5e1 !important; cursor: not-allowed; }
+    .formula-error { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
       /* ===== HỆ CHỮ & BỐ CỤC THỐNG NHẤT - GIAO DIỆN KHÁCH ===== */
   :root {
     --fs-title: 1.5rem;
@@ -319,17 +319,17 @@
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Kích thước lọt lòng kho (Dài × Rộng × Cao)</label>
                 <div class="grid grid-cols-3 gap-3">
                   <div class="relative">
-                   <input type="number" step="0.1" id="cust-length" value="2.5" onfocus="activeInputId='cust-length'" oninput="updateLiveVolume()"
+                   <input type="number" step="0.1" id="cust-length" value="2.5" onfocus="activeInputId='cust-length'"
   class="w-full px-3 py-3 text-xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
                     <span class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500">m (Dài)</span>
                   </div>
                   <div class="relative">
-                    <input type="number" step="0.1" id="cust-width" value="2.0" onfocus="activeInputId='cust-width'" oninput="updateLiveVolume()"
+                    <input type="number" step="0.1" id="cust-width" value="2.0" onfocus="activeInputId='cust-width'"
                       class="w-full px-3 py-3 text-xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
                     <span class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500">m (Rộng)</span>
                   </div>
                   <div class="relative">
-                    <input type="number" step="0.1" id="cust-height" value="1.6" onfocus="activeInputId='cust-height'" oninput="updateLiveVolume()"
+                    <input type="number" step="0.1" id="cust-height" value="1.6" onfocus="activeInputId='cust-height'"
                       class="w-full px-3 py-3 text-xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
                     <span class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500">m (Cao)</span>
                   </div>
@@ -397,17 +397,16 @@
 
               <div>
                 <label class="block text-sm font-bold text-slate-800 mb-2">3. Tần suất mở cửa kho mỗi ngày</label>
-                <input type="hidden" id="cust-door-opens" value="">
                 <div class="grid grid-cols-3 gap-2">
-                  <button type="button" id="btn-door-low" onclick="selectDoorFrequency('low', 3)"
+                  <button type="button" id="btn-door-low" onclick="selectDoorFrequency('low')"
                     class="py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition">
                     Thấp<span class="block text-[10px] font-normal text-slate-400 mt-0.5">(1–5 lần)</span>
                   </button>
-                  <button type="button" id="btn-door-med" onclick="selectDoorFrequency('med', 10)"
+                  <button type="button" id="btn-door-med" onclick="selectDoorFrequency('med')"
                     class="py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition">
                     Trung bình<span class="block text-[10px] font-normal text-slate-400 mt-0.5">(6–15 lần)</span>
                   </button>
-                  <button type="button" id="btn-door-high" onclick="selectDoorFrequency('high', 20)"
+                  <button type="button" id="btn-door-high" onclick="selectDoorFrequency('high')"
                     class="py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition">
                     Cao<span class="block text-[10px] font-normal text-slate-400 mt-0.5">(&gt;15 lần)</span>
                   </button>
@@ -611,6 +610,7 @@
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         ĐỒNG BỘ SANG KHÁCH HÀNG
       </button>
+      </div>
     </div>
 
     <!-- Admin Sub-Tabs -->
@@ -670,9 +670,9 @@
               <button type="button" onclick="toggleSingleLock('adm-room-temp')" id="lock-btn-adm-room-temp" class="text-xs hover:scale-110 transition" title="Khóa/Mở khóa ô này">🔓</button>
             </div>
            <div class="flex items-center gap-1 mt-1">
-  <input type="number" step="0.5" id="adm-room-temp" value="-18" oninput="syncAdminTempToDeltaT()" class="w-full min-w-0 px-3 py-2 bg-sky-50/40 border border-sky-300 rounded-lg text-sm font-bold text-sky-900">
+  <input type="number" step="0.5" id="adm-room-temp" value="-18" oninput="recalcAdmin()" class="w-full min-w-0 px-3 py-2 bg-sky-50/40 border border-sky-300 rounded-lg text-sm font-bold text-sky-900">
   <span class="text-xs text-slate-500">đến</span>
-  <input type="number" step="0.5" id="adm-room-temp-to" value="-21" oninput="syncAdminTempToDeltaT()" class="w-full min-w-0 px-3 py-2 bg-sky-50/40 border border-sky-300 rounded-lg text-sm font-bold text-sky-900">
+  <input type="number" step="0.5" id="adm-room-temp-to" value="-21" oninput="recalcAdmin()" class="w-full min-w-0 px-3 py-2 bg-sky-50/40 border border-sky-300 rounded-lg text-sm font-bold text-sky-900">
 </div>
           </div>
           <div>
@@ -1030,7 +1030,7 @@
               </div>
               <div>
                 <label class="block text-[10px] text-indigo-800 font-bold">Nhóm hàng hóa bảo quản</label>
-               <select id="adm-q1-product-type" onchange="document.getElementById('adm-q2-product-type').value = this.value; recalcAdmin()" class="w-full mt-0.5 px-2 py-1 border border-indigo-200 bg-indigo-50/40 rounded text-xs font-semibold text-slate-800">
+               <select id="adm-q1-product-type" onchange="recalcAdmin()" class="w-full mt-0.5 px-2 py-1 border border-indigo-200 bg-indigo-50/40 rounded text-xs font-semibold text-slate-800">
                   <option value="frozen_meat">Thủy hải sản / Thịt cấp đông</option>
                   <option value="processed">Thực phẩm chế biến / Kem / Sữa</option>
                   <option value="produce" selected>Rau củ quả / Nông sản</option>
@@ -1591,7 +1591,6 @@
                       <span class="ml-1 text-[11px] font-semibold text-slate-600">đ/kg</span>
                     </div>
                   </div>
-                  <input type="hidden" id="adm-frame-formula" value="M_bat * 106019">
                 </td>
                 <td class="p-3 text-right font-bold text-slate-800" id="tbl-c4">12,128,600 đ</td>
               </tr>
@@ -1763,6 +1762,7 @@
 
   <script>
     const STORAGE_KEY_CONFIG = 'voxcool_saved_fixed_config_v2';
+    const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
 
     const DEFAULT_PCM_CATALOG = [
       { id: 'pcm_m26', temp: -26, name: 'PCM -26', density: 0.082, weight: 2.6, price: 152000, locked: true },
@@ -1775,11 +1775,11 @@
 
     const DEFAULT_LOCKED_FIELDS = {
       'adm-L': false, 'adm-W': false, 'adm-H': false, 'adm-room-temp': false, 'adm-dT': false,
-      'adm-cap': false, 'adm-pct-cool': true, 'adm-dT-comm': true, 'adm-cp-comm': true, 'adm-persp': true,
+      'adm-cap': false, 'adm-pct-cool': true, 'adm-persp': true,
       'adm-k-wall': true, 'adm-k-floor': true, 'adm-light-kw': true, 'adm-light-hrs': true, 'adm-door-kj': true,
       'adm-human-cnt': true, 'adm-human-hrs': true, 'adm-safety': true, 'adm-cop': true, 'adm-shift-hrs': false,
       'adm-p-peak': true, 'adm-p-std': true, 'adm-p-off': true, 'adm-iot-cost': true, 'adm-bat-ship-rate': true,
-      'adm-frame-price-kg': false, 'adm-frame-formula': false, 'adm-frameship-formula': false,
+      'adm-frame-price-kg': false, 'adm-frameship-formula': false,
       'adm-penjico-pct': true, 'adm-markup-pct': true
     };
 
@@ -1790,7 +1790,7 @@
       useCustomRules: false, ruleM2PerLight: 10.0, ruleM3PerHuman: 20.0, ruleLightHrs: 14.0,
       ruleHumanHrs: 5.0, ruleDoorKj: 30.0, ruleHumanKw: 0.27, tariffPreset: 'business',
       pPeak: 5964.2, pStd: 3467.2, pOff: 2109.8, iotCost: 22000000, batShipRate: 3000,
-      framePricePerKg: 106019.23076923077, frameFormula: 'M_bat * 106019.23076923077',
+      framePricePerKg: 106019.23076923077,
       frameShipFormula: '5000000', penjicoPct: 0.50, markupPct: 0.10,
       includeFrameShip: true, roundUpBat: true, penjicoBaseMode: 'all_capex',
       pcmCatalog: JSON.parse(JSON.stringify(DEFAULT_PCM_CATALOG)),
@@ -1804,6 +1804,11 @@
     let selectedShiftHours = 5;
     let isAdminAuthenticated = false;
     let cashflowChartInstance = null;
+    let currentClientLang = 'vi';
+    let custHasAirlock = null;      // null = chưa chọn, true = Có, false = Không
+    let custDoorFreqLevel = null;   // 'low' | 'med' | 'high'
+    let custTariffMode = 'admin_default';
+    let lastCustomerResult = null;
 
     const fmtVND = (n) => Math.round(n).toLocaleString('vi-VN');
 
@@ -1824,71 +1829,6 @@
       document.getElementById('toast-text').textContent = msg;
       el.classList.remove('hidden');
       setTimeout(() => el.classList.add('hidden'), 3500);
-    }
-
-    function exportConfigJson() {
-      recalcAdmin();
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        config,
-        geometry: {
-          L: getNumSafe('adm-L', 0),
-          W: getNumSafe('adm-W', 0),
-          H: getNumSafe('adm-H', 0),
-          roomTemp: getNumSafe('adm-room-temp', 0),
-          dT: getNumSafe('adm-dT', 0),
-          capacity: getNumSafe('adm-cap', 0),
-          doorOpenings: getNumSafe('adm-door-cnt', 0),
-          shiftHours: getNumSafe('adm-shift-hrs', 0)
-        }
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `voxcool-config-${Date.now()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Đã xuất file cấu hình JSON.');
-    }
-
-    function importConfigJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          const nextCfg = parsed.config ? parsed.config : parsed;
-          config = {
-            ...DEFAULT_FIXED_CONFIG,
-            ...nextCfg,
-            lockedFields: { ...DEFAULT_LOCKED_FIELDS, ...(nextCfg.lockedFields || {}) },
-            pcmCatalog: (nextCfg.pcmCatalog && nextCfg.pcmCatalog.length > 0) ? nextCfg.pcmCatalog : JSON.parse(JSON.stringify(DEFAULT_PCM_CATALOG))
-          };
-          if (parsed.geometry) {
-            setValSafe('adm-L', parsed.geometry.L);
-            setValSafe('adm-W', parsed.geometry.W);
-            setValSafe('adm-H', parsed.geometry.H);
-            setValSafe('adm-room-temp', parsed.geometry.roomTemp);
-            setValSafe('adm-dT', parsed.geometry.dT);
-            setValSafe('adm-cap', parsed.geometry.capacity);
-            setValSafe('adm-door-cnt', parsed.geometry.doorOpenings);
-            setValSafe('adm-shift-hrs', parsed.geometry.shiftHours);
-          }
-          localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
-          applyConfigToAdminInputs();
-          renderPcmCatalogTable();
-          applyAllFieldLocks();
-          syncTariffLabelsToCustomer();
-          recalcAdmin();
-          showToast('Đã nhập và áp dụng cấu hình JSON thành công!');
-        } catch (err) {
-          showToast('File JSON không hợp lệ!');
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
     }
 
     function selectMatchingPcm(t1, t2, catalog) {
@@ -1939,8 +1879,8 @@
       applySingleFieldLockUI(inputId, !current);
     }
 
-   function applySingleFieldLockUI(inputId, locked) {  // có sẵn
-  if (inputId === 'adm-room-temp') applySingleFieldLockUI('adm-room-temp-to', locked);  // THÊM
+    function applySingleFieldLockUI(inputId, locked) {
+      if (inputId === 'adm-room-temp') applySingleFieldLockUI('adm-room-temp-to', locked);
       const el = document.getElementById(inputId);
       const btn = document.getElementById(`lock-btn-${inputId}`);
       if (el) {
@@ -1970,8 +1910,8 @@
           if (el) vals[id] = el.value;
         }
       });
-      if (config.lockedFields['adm-room-temp']) vals['adm-room-temp-to'] = document.getElementById('adm-room-temp-to').value;  // THÊM
-config.lockedValues = vals;  // có sẵn
+      if (config.lockedFields['adm-room-temp']) vals['adm-room-temp-to'] = document.getElementById('adm-room-temp-to').value;
+      config.lockedValues = vals;
     }
 
     // Khôi phục giá trị các ô đã khóa khi mở lại trang
@@ -2086,7 +2026,7 @@ config.lockedValues = vals;  // có sẵn
     function loadSavedFixedConfig() {
       let raw = null;
       try {
-        raw = localStorage.getItem(STORAGE_KEY_CONFIG + '_admin_draft') || localStorage.getItem(STORAGE_KEY_CONFIG);
+        raw = localStorage.getItem(STORAGE_KEY_ADMIN_DRAFT) || localStorage.getItem(STORAGE_KEY_CONFIG);
       } catch (e) {}
       if (raw) {
         try {
@@ -2110,8 +2050,6 @@ config.lockedValues = vals;  // có sẵn
 
     function applyConfigToAdminInputs() {
       setValSafe('adm-pct-cool', config.pctCooled);
-      setValSafe('adm-dT-comm', config.dTCommodity);
-      setValSafe('adm-cp-comm', config.cpCommodity);
       setValSafe('adm-persp', config.perspirationRate);
       setValSafe('adm-k-wall', config.kWallRoof);
       setValSafe('adm-k-floor', config.kFloor);
@@ -2141,7 +2079,6 @@ config.lockedValues = vals;  // có sẵn
       setValSafe('adm-bat-ship-rate', config.batShipRate);
       const priceKgVal = (config.framePricePerKg !== undefined) ? config.framePricePerKg : 106019;
       setValSafe('adm-frame-price-kg', priceKgVal);
-      setValSafe('adm-frame-formula', config.frameFormula || (`M_bat * ${priceKgVal}`));
       setValSafe('adm-frameship-formula', config.frameShipFormula);
       setValSafe('adm-penjico-pct', Math.round(config.penjicoPct * 10000) / 100);
       setValSafe('adm-markup-pct', Math.round(config.markupPct * 10000) / 100);
@@ -2167,8 +2104,7 @@ config.lockedValues = vals;  // có sẵn
       document.getElementById('lbl-cust-off').textContent = config.pOff.toLocaleString('vi-VN') + ' đ/kWh';
     }
 
-const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
-    let lastRestartBackup = null;
+let lastRestartBackup = null;
 
     function updateUndoRestartButton() {
       const btn = document.getElementById('btn-undo-restart');
@@ -2184,7 +2120,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
 
     function saveAdminDraftConfig() {
       recalcAdmin();
-      collectLockedValues();   // THÊM
+      collectLockedValues();
       config.adminSavedAt = new Date().toLocaleString('vi-VN');
       localStorage.setItem(STORAGE_KEY_ADMIN_DRAFT, JSON.stringify(config));
       const tsEl = document.getElementById('admin-save-timestamp');
@@ -2213,7 +2149,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
       lastRestartBackup = JSON.parse(JSON.stringify(config));
       const zeroOrEmptyIds = [
       'adm-L', 'adm-W', 'adm-H', 'adm-room-temp', 'adm-room-temp-to', 'adm-dT',
-        'adm-cap', 'adm-pct-cool', 'adm-dT-comm', 'adm-cp-comm', 'adm-persp',
+        'adm-cap', 'adm-pct-cool', 'adm-persp',
         'adm-k-wall', 'adm-k-floor', 'adm-light-kw', 'adm-light-hrs',
         'adm-door-cnt', 'adm-door-kj', 'adm-human-cnt', 'adm-human-hrs',
         'adm-safety', 'adm-cop', 'adm-shift-hrs',
@@ -2228,7 +2164,6 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
         const el = document.getElementById(id);
         if (el) el.value = '0';
       });
-      setValSafe('adm-frame-formula', 'M_bat * 0');
       setValSafe('adm-frameship-formula', '0');
       recalcAdmin();
       updateUndoRestartButton();
@@ -2246,17 +2181,6 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
       updateUndoRestartButton();
       showToast('Đã khôi phục lại trạng thái trước khi bấm Restart!');
     }
-
-   function syncAdminTempToDeltaT() {
-  const temps = ['adm-room-temp', 'adm-room-temp-to']
-    .map(id => getNumSafe(id, null))
-    .filter(v => v !== null);
-  if (!config.lockedFields['adm-dT']) {
-    const t = Math.min(...temps); // ΔT theo nhiệt độ thấp nhất
-    setValSafe('adm-dT', temps.length ? Math.max(10, 35 - t + (t <= -18 ? 7 : 0)) : '');
-  }
-  recalcAdmin();
-}
 
     function runEngineeringCalculation(params) {
       const L = Number(params.L) || 0;
@@ -2303,18 +2227,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
       const qSum = qComm1 + qComm2 + qWallsRoof + qFloor + qLight + qDoor + qHuman;
       const qTotal = qSum * (1 + Number(params.safetyFactor));
 
-      let copEff = Number(params.cop) || 1.6;
-      if (params.equip === 'hfc_35') copEff *= 0.85;
-      else if (params.equip === 'hfc_25') copEff *= 0.95;
-      else if (params.equip === 'nh3_1stage') copEff *= 1.12;
-      else if (params.equip === 'nh3_2stage') copEff *= 1.30;
-
-      if (params.cond === 'water') copEff *= 1.08;
-      else if (params.cond === 'air') copEff *= 0.94;
-
-      let defrostBonus = 0;
-      if (params.defrost === 'electric') defrostBonus = 0.025;
-      if (params.solar === 'yes') defrostBonus += 0.04;
+      const copEff = Number(params.cop) || 1.6;
 
       const eDay = copEff > 0 ? (qTotal / copEff) : 0;
       const eMonth = eDay * 30;
@@ -2333,8 +2246,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
       const eStdShift = eDay * (stdHrsShifted / 24);
 
       const tariffSavingsWd = ePeakShift * (Number(params.pPeak) - Number(params.pOff)) + eStdShift * (Number(params.pStd) - Number(params.pOff));
-      const efficiencyBonusYear = costBaseYear * defrostBonus;
-      const savingsYear = tariffSavingsWd * 26 * 12 + efficiencyBonusYear;
+      const savingsYear = tariffSavingsWd * 26 * 12;
       const pctSavings = costBaseYear > 0 ? (savingsYear / costBaseYear) : 0;
 
       const selectedPcm = selectMatchingPcm(params.roomTemp, params.roomTempTo, params.pcmCatalog);
@@ -2359,11 +2271,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
         A_floor: areaFloor, A_wall: areaWallsRoof, Q_total: qTotal, C1: c1_capexBat
       };
 
-      const framePriceKg = (params.framePricePerKg !== undefined && params.framePricePerKg !== null && params.framePricePerKg !== '')
-        ? (Number(params.framePricePerKg) || 0) : null;
-      const c4_frameCost = (framePriceKg !== null)
-        ? (batWeight * framePriceKg)
-        : evaluateDynamicFormula(params.frameFormula, formulaVars, 12128600).value;
+      const c4_frameCost = batWeight * (Number(params.framePricePerKg) || 0);
 
       const evalC5 = evaluateDynamicFormula(params.frameShipFormula, formulaVars, 5000000);
       const c5_frameShip = evalC5.value;
@@ -2386,7 +2294,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
         savingsYear, pctSavings, selectedPcm,
         batKwhReq, batWeight, batCountRaw, batCount,
         c1_capexBat, c2_iotCost, c3_shipBat, t1_totalVox,
-        c4_frameCost, c5_frameShip, c4Error: false, c5Error: evalC5.error,
+        c4_frameCost, c5_frameShip, c5Error: evalC5.error,
         c6_penjicoFee, t2_totalPenjico,
         t3_preMarkup, c7_markupFee, finalQuote, paybackYears
       };
@@ -2401,7 +2309,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
       6: 'Kết quả Ước tính Tiết kiệm Năng lượng'
     };
     function validateStepInputs(step) {
-      const lang = typeof currentClientLang !== 'undefined' ? currentClientLang : 'vi';
+      const lang = currentClientLang;
       const showWarn = (viMsg, enMsg) => {
         alert(lang === 'en' ? enMsg : viMsg);
         return false;
@@ -2480,7 +2388,7 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
           }
         }
         // Riêng Bước 4: Kiểm tra đã chọn số giờ cắt tải (5h, 8h, 10h...) chưa
-        if (step === 4 && typeof selectedShiftHours !== 'undefined' && (!selectedShiftHours || selectedShiftHours <= 0)) {
+        if (step === 4 && (!selectedShiftHours || selectedShiftHours <= 0)) {
           return showWarn(
             'Vui lòng chọn thời gian cắt tải trước khi bấm NEXT!',
             'Please select load-shedding duration before clicking NEXT!'
@@ -2519,13 +2427,13 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
     }
 
   function resetCustomerForm() {
-      ['cust-length', 'cust-width', 'cust-height', 'cust-temp', 'cust-temp-to', 'cust-capacity', 'cust-door-opens'].forEach(id => {
+      ['cust-length', 'cust-width', 'cust-height', 'cust-temp', 'cust-temp-to', 'cust-capacity'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
 
       // Reset Bước 2: Tần suất mở cửa (Thấp / Trung bình / Cao)
-      if (typeof custDoorFreqLevel !== 'undefined') custDoorFreqLevel = null;
+      custDoorFreqLevel = null;
       const neutralDoorCls = 'py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition';
       ['low', 'med', 'high'].forEach(lv => {
         const b = document.getElementById(`btn-door-${lv}`);
@@ -2544,15 +2452,8 @@ const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
       });
 
       custTariffMode = null;
-      selectedShiftHours = 0;
-      [5, 8, 10].forEach(h => {
-        const btn = document.getElementById(`btn-hrs-${h}`);
-        if (btn) btn.className = 'hrs-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-center';
-      });
-
       resetRoomAndAirlockSelection();
       selectShiftHours(5);
-      updateLiveVolume();
       goToStep(1);
     }
 function highlightRadioGroup(name) {
@@ -2568,8 +2469,6 @@ function highlightRadioGroup(name) {
      }
    });
  }
-    let custHasAirlock = null; // null = chưa chọn (mặc định tính theo PVC), true = Có, false = Không
-
     function resetRoomAndAirlockSelection() {
       custHasAirlock = null;
       const fBtn = document.getElementById('btn-type-freezer');
@@ -2584,15 +2483,6 @@ function highlightRadioGroup(name) {
       if (btnNo) btnNo.className = neutralAirCls;
     }
 
-    function selectFreezerPreset() {
-     // const fBtn = document.getElementById('btn-type-freezer');
-      //if (fBtn) {
-       // fBtn.className = 'py-2.5 px-4 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold text-sm text-left flex items-center justify-between transition';
-      //}
-      //setValSafe('cust-temp', '-18');
-      //setValSafe('cust-temp-to', '-21');
-    }
-
     function setClientAirlock(hasAirlock) {
       custHasAirlock = !!hasAirlock;
       const btnYes = document.getElementById('btn-airlock-yes');
@@ -2605,12 +2495,8 @@ function highlightRadioGroup(name) {
       btnYes.className = custHasAirlock ? activeGreenCls : inactiveCls;
       btnNo.className = !custHasAirlock ? activeGreenCls : inactiveCls;
     }
-let custDoorFreqLevel = null;
-
-    function selectDoorFrequency(level, fallbackOpens) {
+    function selectDoorFrequency(level) {
       custDoorFreqLevel = level;
-      const opens = getDoorRuleOpens(level) ?? fallbackOpens;
-      setValSafe('cust-door-openings', opens);
       const activeCls = 'py-3 px-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold text-xs text-center transition';
       const inactiveCls = 'py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition';
       ['low', 'med', 'high'].forEach(lv => {
@@ -2643,16 +2529,6 @@ let custDoorFreqLevel = null;
       syncAdminDoorOpensFromRule();
     }
     
-    function updateLiveVolume() {
-      const L = getNumSafe('cust-length', 0);
-      const W = getNumSafe('cust-width', 0);
-      const H = getNumSafe('cust-height', 0);
-      const volEl = document.getElementById('live-volume-display');
-      const areaEl = document.getElementById('live-area-display');
-      if (volEl) volEl.textContent = (L * W * H).toFixed(1) + ' m³';
-      if (areaEl) areaEl.textContent = (L * W).toFixed(1) + ' m²';
-    }
-
     function pressNumpad(key) {
       const input = document.getElementById(activeInputId);
       if (!input || input.readOnly) return;
@@ -2663,7 +2539,6 @@ let custDoorFreqLevel = null;
         if (key === '.' && val.includes('.')) return;
         input.value = (val === '0' && key !== '.' ? '' : val) + key;
       }
-      updateLiveVolume();
     }
 
     function setShiftHighlight(mode) {
@@ -2694,36 +2569,25 @@ let custDoorFreqLevel = null;
       selectedShiftHours = v;
       setShiftHighlight('custom');
     }
-    let custTariffMode = 'admin_default';
     function selectTariffPreset(preset) {
       custTariffMode = preset;
     }
-
-    let lastCustomerResult = null;
 
     function calculateAndShowResult() {
       if (!validateStepInputs(5)) return;
       const L = getNumSafe('cust-length', 0);
       const W = getNumSafe('cust-width', 0);
       const H = getNumSafe('cust-height', 0);
-      //const roomTemp = getNumSafe('cust-temp', 0);
-      //const dT = roomTemp !== 0 ? Math.max(10, 35 - roomTemp + (roomTemp <= -18 ? 7 : 0)) : 0;
       const t1 = getNumSafe('cust-temp', null);
-const t2 = getNumSafe('cust-temp-to', null);
-const roomTemp = t1 ?? t2 ?? 0;
-const tMin = Math.min(roomTemp, t2 ?? roomTemp);
-const dT = custHasAirlock ? 35 : 60;
+      const t2 = getNumSafe('cust-temp-to', null);
+      const roomTemp = t1 ?? t2 ?? 0;
+      const dT = custHasAirlock ? 35 : 60;
       const capacity = getNumSafe('cust-capacity', 0) * 1000;
-      const doorOpenings = custDoorFreqLevel ? getDoorRuleOpens(custDoorFreqLevel) : getNumSafe('cust-door-openings', 0);
+      const doorOpenings = getDoorRuleOpens(custDoorFreqLevel);
       const prodType = document.getElementById('cust-product-type')?.value || 'unknown';
       const dTCommodity = getNumSafe(`rule-prod-${prodType}-dt`, config.dTCommodity);
       const cpCommodity = getNumSafe(`rule-prod-${prodType}-cp`, config.cpCommodity);
       const perspirationRate = getNumSafe(`rule-prod-${prodType}-persp`, config.perspirationRate);
-
-      const equip = (document.querySelector('input[name="cust-equip"]:checked') || { value: 'unknown' }).value;
-      const cond = (document.querySelector('input[name="cust-cond"]:checked') || { value: 'unknown' }).value;
-      const defrost = (document.querySelector('input[name="cust-defrost"]:checked') || { value: 'unknown' }).value;
-      const solar = (document.querySelector('input[name="cust-solar"]:checked') || { value: 'unknown' }).value;
 
       const tariffOverride = (custTariffMode === 'industrial_lt6')
         ? { pPeak: 3640.0, pStd: 1997.0, pOff: 1304.0 }
@@ -2732,7 +2596,7 @@ const dT = custHasAirlock ? 35 : 60;
      const res = runEngineeringCalculation({
     ...config, ...tariffOverride, dTCommodity, cpCommodity, perspirationRate,
     L, W, H, roomTemp, roomTempTo: t2, dT, capacity, doorOpenings,
-    equip, cond, defrost, solar, shiftHours: selectedShiftHours, cop: config.copBase,
+    shiftHours: selectedShiftHours, cop: config.copBase,
     doorShield: custHasAirlock ? 'airlock' : 'pvc'
   });
 
@@ -2840,10 +2704,10 @@ function recalcAdmin() {
       config.pctCooled = getNumSafe('adm-pct-cool', config.pctCooled || 0);
       config.dTCommodity = elDtRule
         ? getNumSafe(`rule-prod-${prodType}-dt`, 0)
-        : getNumSafe('adm-dT-comm', config.dTCommodity || 0);
+        : (config.dTCommodity || 0);
       config.cpCommodity = elCpRule
         ? getNumSafe(`rule-prod-${prodType}-cp`, 0)
-        : getNumSafe('adm-cp-comm', config.cpCommodity || 0);
+        : (config.cpCommodity || 0);
 
       const perspInputEl = document.getElementById('adm-persp');
      if (perspInputEl && perspInputEl.readOnly && elPerspRule) {
@@ -2893,8 +2757,6 @@ function recalcAdmin() {
       config.iotCost = getNumSafe('adm-iot-cost', 0);
       config.batShipRate = getNumSafe('adm-bat-ship-rate', 0);
       config.framePricePerKg = getNumSafe('adm-frame-price-kg', 0);
-      config.frameFormula = `M_bat * ${config.framePricePerKg}`;
-      setValSafe('adm-frame-formula', config.frameFormula);
       config.frameShipFormula = document.getElementById('adm-frameship-formula')?.value ?? '';
       config.penjicoPct = getNumSafe('adm-penjico-pct', 0) / 100;
       config.markupPct = getNumSafe('adm-markup-pct', 0) / 100;
@@ -2915,7 +2777,6 @@ function recalcAdmin() {
 
       const res = runEngineeringCalculation({
         ...config, L, W, H, roomTemp, roomTempTo: getNumSafe('adm-room-temp-to', null), dT, capacity, doorOpenings,
-        equip: 'unknown', cond: 'unknown', defrost: 'unknown', solar: 'unknown',
         shiftHours, cop: config.copBase
       });
 
@@ -2946,10 +2807,6 @@ function recalcAdmin() {
 const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
 
-      // Đồng bộ nhóm hàng hóa Q2 theo Q1
-      const prodQ1El = document.getElementById('adm-q1-product-type');
-      if (prodQ1El) setVal('adm-q2-product-type', prodQ1El.value);
-
       // Tính giá trị thực tế đang dùng cho Q5, Q6, Q7
      const effLightCnt = config.useCustomRules ? res.ruleLights : (config.lightCount || 1);
       const effLightKw = config.lightKw || 0.4;
@@ -2958,7 +2815,6 @@ const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.v
       const effHumanCnt = config.useCustomRules ? res.ruleHumans : config.humanCount;
       const effHumanHrs = config.useCustomRules ? config.ruleHumanHrs : config.humanHrs;
       const effHumanKw = config.useCustomRules ? (config.ruleHumanKw || 0.27) : (config.humanKw || 0.27);
-      const effDoorVol = Math.round(res.volume) * 0.5;
 
       // Q2
       setText('out-q2-card', res.qComm2.toFixed(2) + ' kWh/ngày');
@@ -3156,10 +3012,6 @@ const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.v
       recalcAdmin();
     }
 
-    function clearAllLeads() {
-      localStorage.removeItem('voxcool_leads');
-      renderLeadsTable();
-    }
     function setAdminBg(color) {
       const panel = document.getElementById('admin-bg-panel');
       if (!panel) return;
@@ -3186,11 +3038,9 @@ const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.v
   if (!config.lockedFields[id]) setValSafe(id, '');
 });
 if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
-    resetCustomerForm();   // thêm nếu cần
+    resetCustomerForm();
     recalcAdmin();
     renderLeadsTable();
-    let currentClientLang = 'vi';
-
     const CLIENT_I18N_DICT = {
       'Kho lạnh': 'Cold Room',
       'Hàng hóa': 'Commodity',
@@ -3198,7 +3048,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       'Cắt tải': 'Load Shedding',
       'Giá điện': 'Electricity Tariff',
       'Kết quả': 'Results',
-      'IN / PDF': 'PRINT / PDF',
 
       'Bước 1: Kích thước & Nhiệt độ vận hành kho': 'Step 1: Cold Room Dimensions & Operating Temperature',
       'Bước 2: Thông tin Hàng hóa bảo quản': 'Step 2: Stored Commodity Information',
@@ -3222,7 +3071,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
     function initClientI18nCache() {
       if (clientTextNodesCache.length > 0) return;
-      const clientRoot = document.getElementById('view-client') || document.body;
+      const clientRoot = document.getElementById('view-customer');
       const walker = document.createTreeWalker(clientRoot, NodeFilter.SHOW_TEXT, null);
       let node;
       while ((node = walker.nextNode())) {
@@ -3812,13 +3661,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 </script>
 <!-- ===== VOX COOL: TAB 2 SẠCH + SUPABASE + NỀN TRANG & DI CHUYỂN KHỐI ===== -->
 <style id="vox-custom-overrides">
-  /* 1. Khi mở Tab 2 (Dòng tiền) hoặc Tab 3 (Review), ẩn dứt điểm toàn bộ nội dung Tab 1 */
-  #view-admin:has(#admin-panel-cashflow:not(.hidden)) #admin-panel-calc,
-  #view-admin:has(#admin-panel-leads:not(.hidden)) #admin-panel-calc {
-    display: none !important;
-  }
-
-  /* 2. Màu nền Toàn trang chỉ áp dụng cho lớp nền ngoài cùng */
+  /* Màu nền toàn trang (áp dụng khi đã chọn màu ở công cụ chỉnh giao diện) */
   body.vox-has-page-bg,
   body.vox-has-page-bg #view-customer {
     background-color: var(--vox-page-bg) !important;
@@ -3828,15 +3671,10 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   body.vox-has-page-bg #view-customer .lg\:col-span-7 {
     background-color: transparent !important;
   }
-
-  /* 3. Cho phép kéo thả tự do khi bật Chế độ chỉnh giao diện */
-  body.vox-editing-mode #view-customer .lg\:col-span-3,
-  body.vox-editing-mode #view-customer .lg\:col-span-7 {
+  /* Khi bật chế độ chỉnh: cho phép kéo khối ra ngoài khung cột */
+  body.vox-editing #view-customer .lg\:col-span-3,
+  body.vox-editing #view-customer .lg\:col-span-7 {
     overflow: visible !important;
-  }
-  body.vox-editing-mode #view-customer * {
-    cursor: move !important;
-    user-select: none !important;
   }
 </style>
 
@@ -3868,72 +3706,14 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
   document.addEventListener('input', (e) => {
     const el = e.target;
-    if (!el || el.type !== 'color') return;
-    const visiblePickers = Array.from(document.querySelectorAll('input[type="color"]')).filter(i => i.offsetParent !== null);
-    if (visiblePickers[0] === el) {
-      applyGlobalPageBg(el.value);
-      try {
-        const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
-        theme.__pageBg = el.value;
-        localStorage.setItem('voxcool_theme_v1', JSON.stringify(theme));
-      } catch (_) {}
-    }
+    if (!el || el.dataset.g !== 'pageBg') return;   // chỉ ô "Màu nền toàn trang" của công cụ chỉnh giao diện
+    applyGlobalPageBg(el.value);
+    try {
+      const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+      theme.__pageBg = el.value;
+      localStorage.setItem('voxcool_theme_v1', JSON.stringify(theme));
+    } catch (_) {}
   }, true);
-
-  // --- 2. KÉO THẢ TỰ DO MỌI KHỐI ---
-  let dragEl = null, sx = 0, sy = 0, tx0 = 0, ty0 = 0;
-
-  function checkEditMode() {
-    const chk = Array.from(document.querySelectorAll('input[type="checkbox"]')).find(
-      c => c.offsetParent !== null && c.parentElement && c.parentElement.textContent.includes('Chế độ chỉnh')
-    );
-    const active = chk ? chk.checked : false;
-    document.body.classList.toggle('vox-editing-mode', active);
-    return active;
-  }
-  setInterval(checkEditMode, 400);
-
-  function getTranslate(el) {
-    const m = (el.style.transform || '').match(/translate\(\s*([-\d.]+)px\s*,\s*([-\d.]+)px\s*\)/);
-    return m ? [parseFloat(m[1]), parseFloat(m[2])] : [0, 0];
-  }
-
-  document.addEventListener('mousedown', (e) => {
-    if (!checkEditMode()) return;
-    const vc = document.getElementById('view-customer');
-    if (!vc || !vc.contains(e.target)) return;
-    if (e.target.style && (e.target.style.cursor || '').includes('resize')) return;
-    if (['INPUT', 'SELECT', 'BUTTON', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
-
-    setTimeout(() => {
-      const dashedList = Array.from(vc.querySelectorAll('*')).filter(el => {
-        const b = el.style.border || el.style.outline || '';
-        return b.includes('dashed');
-      });
-      let target = dashedList.length ? dashedList[dashedList.length - 1] : e.target;
-      if (!target || target === vc) return;
-      if (target.parentElement === vc) {
-        const col = e.target.closest('.lg\\:col-span-3, .lg\\:col-span-7');
-        if (col) target = col;
-      }
-      dragEl = target;
-      sx = e.clientX;
-      sy = e.clientY;
-      [tx0, ty0] = getTranslate(dragEl);
-    }, 15);
-  }, true);
-
-  document.addEventListener('mousemove', (e) => {
-    if (!dragEl) return;
-    const dx = e.clientX - sx;
-    const dy = e.clientY - sy;
-    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
-      dragEl.style.transform = `translate(${tx0 + dx}px, ${ty0 + dy}px)`;
-      dragEl.style.zIndex = '50';
-    }
-  }, true);
-
-  document.addEventListener('mouseup', () => { dragEl = null; }, true);
 
   // --- 3. ĐỒNG BỘ SUPABASE ---
   async function sbUpsert(id, data) {
@@ -4009,74 +3789,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setInterval(pullLatestFromCloud, 5000);
 })();
 </script>
-<!-- ===== ĐỒNG BỘ TỰ DO NÚT BACK / NEXT TỪ BƯỚC 1 SANG BƯỚC 2 -> 5 ===== -->
-<script>
-(() => {
-  const footer = document.getElementById('wizard-footer');
-  const btnPrev = document.getElementById('btn-prev');
-  const btnNext = document.getElementById('btn-next');
-  if (!footer || !btnPrev || !btnNext) return;
-
-  const ALL_PROPS = [
-    'width', 'max-width', 'min-width', 'height', 'min-height',
-    'translate', 'transform', 'position', 'left', 'top', 'right', 'bottom',
-    'margin', 'padding', 'gap', 'display', 'grid-template-columns',
-    'background', 'background-color', 'color', '-webkit-text-fill-color',
-    'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing',
-    'border', 'border-radius', 'border-top-left-radius', 'border-top-right-radius',
-    'border-bottom-left-radius', 'border-bottom-right-radius', 'box-shadow', 'box-sizing'
-  ];
-
-  function readInlineMap(el) {
-    const map = {};
-    ALL_PROPS.forEach(p => {
-      const val = el.style.getPropertyValue(p);
-      if (val) map[p] = val;
-    });
-    return map;
-  }
-
-  function writeInlineMap(el, map) {
-    Object.entries(map).forEach(([p, val]) => {
-      el.style.setProperty(p, val, 'important');
-    });
-  }
-
-  let savedFooter = {}, savedPrev = {}, savedNext = {};
-
-  function lockBackNextAcrossAllSteps() {
-    const step1 = document.getElementById('step-1');
-    const isStep1 = step1 && !step1.classList.contains('hidden');
-
-    if (isStep1) {
-      savedFooter = readInlineMap(footer);
-      savedPrev = readInlineMap(btnPrev);
-      savedNext = readInlineMap(btnNext);
-    }
-
-    writeInlineMap(footer, savedFooter);
-    writeInlineMap(btnPrev, savedPrev);
-    writeInlineMap(btnNext, savedNext);
-
-    btnNext.style.setProperty('white-space', 'nowrap', 'important');
-    btnNext.style.setProperty('overflow', 'hidden', 'important');
-    btnNext.style.setProperty('text-overflow', 'ellipsis', 'important');
-  }
-
-  ['input', 'change', 'pointerup', 'mouseup'].forEach(ev => {
-    document.addEventListener(ev, () => setTimeout(lockBackNextAcrossAllSteps, 20), true);
-  });
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('#btn-prev, #btn-next, .step-nav, [data-a="save"], [data-a="undo"]')) {
-      setTimeout(lockBackNextAcrossAllSteps, 20);
-    }
-  }, true);
-
-  setTimeout(lockBackNextAcrossAllSteps, 300);
-})();
-</script>  
-
-<!-- ===== GIẢI PHÓNG NÚT BACK / NEXT KHỎI Ô CHIA ĐÔI & ĐỒNG BỘ 1 -> 5 ===== -->
+<!-- ===== NÚT BACK / NEXT: GIỮ ĐỊNH DẠNG TỰ CHỈNH Ở BƯỚC 1 CHO CÁC BƯỚC 2 -> 5 ===== -->
 <style id="vox-free-back-next">
   /* Phá bỏ lưới grid-cols-2 và chiều cao cố định h-14 của khung bao ngoài để 2 nút tự do hoàn toàn */
   #view-customer #wizard-footer {
