@@ -228,6 +228,56 @@
   #view-customer #step-6 .w-40.h-40 { background: #1e40af !important; }
   #view-customer #step-6 .bg-emerald-800\/40 { background: rgba(30,58,138,.45) !important; }
   #view-customer #step-6 .text-emerald-100 { color: #dbeafe !important; }
+     /* ===== TĂNG ĐỘ XANH (ghi đè khối trước) ===== */
+  body {
+    background-image:
+      radial-gradient(1200px 700px at 18% 40%, #7dd3fc 0%, transparent 62%),
+      radial-gradient(900px 500px at 90% 90%, #93c5fd 0%, transparent 60%),
+      linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #dbeafe 100%);
+    background-attachment: fixed;
+  }
+
+  /* Vầng sáng sau ảnh pin: đậm và rộng hơn */
+  #view-customer .lg\:col-span-3 {
+    background: radial-gradient(circle at 50% 42%, rgba(14,165,233,.65) 0%, rgba(14,165,233,0) 66%);
+  }
+
+  /* Khung bảng tính */
+  #view-customer .lg\:col-span-7 > div {
+    box-shadow: 0 28px 70px rgba(29,78,216,.30) !important;
+    border-color: #93c5fd !important;
+  }
+
+  /* Thanh bước bên trái */
+  #view-customer aside { background: #bfdbfe !important; color: #1e3a8a !important; }
+  #view-customer .step-active {
+    border-left: 4px solid #1d4ed8 !important;
+    background: rgba(29,78,216,.18) !important;
+    color: #1d4ed8 !important;
+  }
+
+  /* Nút */
+  #view-customer #btn-prev { background: #1e40af !important; }
+  #view-customer #btn-next { background: #0284c7 !important; }
+  #view-customer #btn-next:hover { background: #0369a1 !important; }
+  #view-customer button[onclick^="resetCustomerForm"] { background: #0284c7 !important; }
+
+  /* Tên mục và tiêu đề: xanh navy đậm */
+  #view-customer #step-title,
+  #view-customer div[id^="step-"]:not(#step-6) label.block,
+  #view-customer div[id^="step-"]:not(#step-6) h3 { color: #1e3a8a !important; }
+
+  /* Số trong các ô nhập: xanh dương thay cho xanh lá */
+  #view-customer input[type="number"],
+  #view-customer input[type="text"] {
+    color: #1d4ed8 !important;
+    -webkit-text-fill-color: #1d4ed8 !important;
+  }
+  #view-customer input[type="number"],
+  #view-customer select { background-color: #eff6ff !important; }
+
+  /* Bước 6 (Kết quả) */
+  #view-customer #step-6 { background: linear-gradient(135deg, #1e40af 0%, #0284c7 55%, #38bdf8 100%) !important; } 
     @media print {
       header, #wizard-footer, #admin-modal, #toast-banner, .no-print { display: none !important; }
       body { background-color: #fff !important; }
