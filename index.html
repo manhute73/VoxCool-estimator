@@ -397,11 +397,11 @@
               <div>
                 <label class="block text-sm font-bold text-slate-800 mb-2">2. Nhóm hàng hóa bảo quản</label>
                 <select id="cust-product-type" class="w-full px-4 py-3 text-sm font-semibold text-slate-700 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
-                  <option value="seafood">Thủy hải sản / Thịt cấp đông</option>
-                  <option value="fruit">Rau củ / Trái cây</option>
-                  <option value="dairy">Sữa / Thực phẩm chế biến</option>
-                  <option value="pharma">Dược phẩm / Vaccine</option>
-                </select>
+  <option value="frozen_meat" selected>Thủy hải sản / Thịt cấp đông</option>
+  <option value="produce">Rau củ / Trái cây</option>
+  <option value="processed">Sữa / Thực phẩm chế biến</option>
+  <option value="unknown">Dược phẩm / Vaccine</option>
+</select>
               </div>
 
               <div>
@@ -2583,15 +2583,20 @@ function highlightRadioGroup(name) {
       custTariffMode = preset;
     }
 
+  
     function calculateAndShowResult() {
       if (!validateStepInputs(5)) return;
       const L = getNumSafe('cust-length', 0);
       const W = getNumSafe('cust-width', 0);
       const H = getNumSafe('cust-height', 0);
       const t1 = getNumSafe('cust-temp', null);
-      const t2 = getNumSafe('cust-temp-to', null);
-      const roomTemp = t1 ?? t2 ?? 0;
-      const dT = custHasAirlock ? 35 : 60;
+  const t2 = getNumSafe('cust-temp-to', null);
+  const targetRoomTemp = (t1 !== null && t2 !== null)
+    ? Math.min(t1, t2)
+    : (t1 ?? t2 ?? config.roomTemp ?? 0);
+  const roomTemp = targetRoomTemp;
+  const ambientOutsideTemp = custHasAirlock ? 10 : 35;
+  const dT = Math.max(5, Math.abs(ambientOutsideTemp - targetRoomTemp));
       const capacity = getNumSafe('cust-capacity', 0) * 1000;
       const doorOpenings = getDoorRuleOpens(custDoorFreqLevel);
       const prodType = document.getElementById('cust-product-type')?.value || 'unknown';
@@ -2778,9 +2783,23 @@ function recalcAdmin() {
       const L = getNumSafe('adm-L', 0);
       const W = getNumSafe('adm-W', 0);
       const H = getNumSafe('adm-H', 0);
-      const roomTemp = getNumSafe('adm-room-temp', 0);
-     const dT = config.doorShield === 'airlock' ? 35 : 60;
-      setValSafe('adm-dT', dT);
+     const tAdm1 = getNumSafe('adm-room-temp', null);
+  const tAdm2 = getNumSafe('adm-room-temp-to', null);
+  const roomTemp = (tAdm1 !== null && tAdm2 !== null)
+    ? Math.min(tAdm1, tAdm2)
+    : (tAdm1 ?? tAdm2 ?? 0);
+
+  const isDtLocked = document.getElementById('lock-dT')?.dataset.locked === '1'
+    || !!config.lockedFields?.['adm-dT'];
+
+  const ambientAdm = config.doorShield === 'airlock' ? 10 : 35;
+  if (!isDtLocked) {
+    const calcDt = Math.max(5, Math.abs(ambientAdm - roomTemp));
+    setValSafe('adm-dT', calcDt);
+  }
+ const dT = isDtLocked
+  ? getNumSafe('adm-dT', Math.max(5, Math.abs(ambientAdm - roomTemp)))
+  : Math.max(5, Math.abs(ambientAdm - roomTemp));
       const capacity = getNumSafe('adm-cap', 0);
       const doorOpenings = getNumSafe('adm-door-cnt', 0);
       const shiftHours = getNumSafe('adm-shift-hrs', 0);
