@@ -3265,21 +3265,8 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
 
   const style = document.head.appendChild(document.createElement('style'));
-  function normalizeFooter() {
-    const footer = root.querySelector('#wizard-footer');
-    if (!footer || !theme.rules) return;
-    const fk = keyOf(footer), fr = theme.rules[fk];
-    if (!fr) return;
-    if (fr.x || fr.y) footer.querySelectorAll(':scope > button').forEach(b => {
-      const r = (theme.rules[keyOf(b)] ||= {});
-      r.x = (r.x || 0) + (fr.x || 0);
-      r.y = (r.y || 0) + (fr.y || 0);
-    });
-    delete theme.rules[fk];
-  }
   function apply() {
     tagAllElements();
-    normalizeFooter();
     let css = '#view-customer{position:relative}.vox-block{position:absolute;left:24px;top:24px;z-index:30;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;padding:12px 16px;white-space:pre-wrap;overflow:hidden;min-width:60px;max-width:90%}';
     if (theme.pageBg) css += `#view-customer{background:${theme.pageBg}!important}`;
     if (theme.font) css += `#view-customer,#view-customer *{font-family:'${theme.font}',sans-serif!important}`;
@@ -3405,6 +3392,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       <label class="row">Màu nút BACK / NEXT <input type="color" data-grp="nav" value="#43b05c"></label>
       <label class="row">Màu vạch mục đang chọn <input type="color" data-bar="color" value="#22c55e"></label>
       <label class="row">Độ dày vạch (px) <input type="number" data-bar="w" min="0" max="20" placeholder="4"></label>
+      <button data-a="findnav">🔎 Tìm lại nút BACK / NEXT</button>
       <hr><b>Canh đều nhóm ô</b>
       <small id="vt-grp">Chưa chọn ô: áp dụng cho menu trái.</small>
       <div class="grid2">
@@ -3668,6 +3656,23 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     msg(`Đã canh ${items.length} ô. Bấm "Lưu giao diện" để giữ.`);
   }
 
+  // Đưa BACK / NEXT về chỗ mặc định (giữ màu, cỡ, bo góc)
+  function findNavButtons() {
+    pushHistory();
+    const footer = root.querySelector('#wizard-footer');
+    delete theme.rules[keyOf(footer)];
+    footer.querySelectorAll(':scope > button').forEach(b => {
+      const r = theme.rules[keyOf(b)];
+      if (r) { delete r.x; delete r.y; delete r.hidden; }
+      b.style.removeProperty('translate');
+    });
+    footer.removeAttribute('style');
+    multi = [];
+    apply();
+    select($('btn-next'));
+    msg('Đã đưa BACK / NEXT về chỗ mặc định. Kiểm tra rồi bấm "Lưu giao diện".');
+  }
+
   function handleFieldUpdate(t) {
     if (t.dataset.bar) {
       const p = t.dataset.bar;
@@ -3842,6 +3847,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const a = e.target.dataset.a;
     if (!a) return;
     if (a === 'undo') { undo(); return; }
+    if (a === 'findnav') { findNavButtons(); return; }
     if (/^(al|gap)-/.test(a)) { arrange(a); return; }
     if (a === 'pasteimg') { pasteFromClipboard(); return; }
     if (a === 'pickimg') { $('vt-file').click(); return; }
@@ -4146,10 +4152,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   /* Phá bỏ lưới grid-cols-2 và chiều cao cố định h-14 của khung bao ngoài để 2 nút tự do hoàn toàn */
   #view-customer #wizard-footer {
     display: flex !important;
-    align-items: flex-end !important; /* đổi cỡ một nút không đẩy nút kia */
+    align-items: center !important;
     justify-content: space-between !important;
-    height: 48px !important; /* cố định để nút này đổi cỡ không đẩy nút kia */
-    flex-shrink: 0 !important;
+    height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
     background: transparent !important;
@@ -4225,7 +4230,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     document.addEventListener(ev, () => setTimeout(syncFreeBackNext, 20), true);
   });
   document.addEventListener('click', (e) => {
-    if (e.target.closest('#btn-prev, #btn-next, .step-nav, [data-a="save"], [data-a="undo"]')) {
+    if (e.target.closest('#btn-prev, #btn-next, .step-nav, [data-a="save"], [data-a="undo"], [data-a="findnav"]')) {
       setTimeout(syncFreeBackNext, 20);
     }
   }, true);
