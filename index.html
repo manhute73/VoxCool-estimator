@@ -44,11 +44,12 @@
   }
   #admin-panel-calc table tbody tr.bg-slate-900 td { color: #ffffff; }
   #admin-panel-calc table tbody td .text-slate-500 { color: #64748b; }
-    /* Giao diện khách: khóa cuộn cả trang (Edge hiện thanh cuộn ngang/dọc). Admin vẫn cuộn bình thường */
-    html:has(#view-customer:not(.hidden)) { overflow: hidden !important; }
+    
     /* Ẩn thanh cuộn ở khung giao diện khách (vẫn cuộn được) */
     #view-customer, #view-customer * { scrollbar-width: none; -ms-overflow-style: none; }
     #view-customer::-webkit-scrollbar, #view-customer *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    /* Giao diện khách: khóa cuộn cả trang (Edge hiện thanh cuộn ngang/dọc). Admin vẫn cuộn bình thường */
+    html:has(#view-customer:not(.hidden)) { overflow: hidden !important; }
     .numpad-btn { transition: all 0.1s ease; }
     .numpad-btn:active { transform: scale(0.95); background-color: #16a34a; color: white; }
     .step-active { border-left: 4px solid #22c55e; background-color: rgba(34, 197, 94, 0.12); color: #22c55e; }
@@ -3188,7 +3189,13 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       el.style.setProperty('display', 'none', 'important');
       return;
     }
-    if (r.bg) el.style.setProperty('background', r.bg, 'important');
+    if (r.img && el.tagName === 'IMG') {
+      if (!el.dataset.voxSrc) el.dataset.voxSrc = el.getAttribute('src');
+      if (el.getAttribute('src') !== r.img) el.src = r.img;
+    } else if (r.img) {
+      el.style.setProperty('background', `${r.bg || 'transparent'} url("${r.img}") center / contain no-repeat`, 'important');
+      if (el.tagName.toLowerCase() === 'svg') el.querySelectorAll('*').forEach(c => c.style.setProperty('display', 'none', 'important'));
+    } else if (r.bg) el.style.setProperty('background', r.bg, 'important');
     if (r.w) {
       el.style.setProperty('width', r.w + 'px', 'important');
       el.style.setProperty('max-width', 'none', 'important');
@@ -3258,6 +3265,10 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     style.textContent = css;
 
     root.querySelectorAll('*').forEach(clearInlineRule);
+    root.querySelectorAll('img[data-vox-src]').forEach(i => {
+      const rr = theme.rules[keyOf(i)];
+      if (!(rr && rr.img)) { i.src = i.dataset.voxSrc; delete i.dataset.voxSrc; }
+    });
 
     for (const [sel, r] of Object.entries(theme.rules || {})) {
       try {
@@ -3390,6 +3401,12 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
         <hr style="margin:2px 0;border-color:#e2e8f0">
         <label class="row">Rộng (px) <input type="number" data-p="w" min="20"></label>
         <label class="row">Cao (px) <input type="number" data-p="h" min="20"></label>
+        <label class="row">Cỡ vuông (px) <input type="number" data-p="sq" min="8" placeholder="rộng = cao"></label>
+        <small style="font-weight:700;color:#334155">Thay icon / ảnh:</small>
+        <button data-a="pasteimg">📋 Dán ảnh từ clipboard</button>
+        <button data-a="pickimg">🖼 Chọn ảnh từ máy</button>
+        <button data-a="clearimg">Bỏ ảnh thay thế</button>
+        <input type="file" id="vt-file" accept="image/*" hidden>
         <button data-a="clear">Bỏ chỉnh ô này</button>
         <button data-a="del" class="danger">🗑 Xóa ô / khối này</button>
       </div>
@@ -3504,7 +3521,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       pushHistory();
       const r = rule();
       const p = t.dataset.p;
-      if (t.value !== '') {
+      if (p === 'sq') {
+        if (t.value !== '') { r.w = r.h = +t.value; } else { delete r.w; delete r.h; }
+      } else if (t.value !== '') {
         r[p] = t.type === 'number' ? +t.value : t.value;
         if ((p === 'bc' || p === 'bs') && (r.bw === undefined || r.bw === '')) {
           r.bw = 2;
@@ -3525,6 +3544,45 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     apply();
     place();
   }
+
+  function setImageFromBlob(blob) {
+    if (!sel) { msg('Hãy bấm chọn một icon hoặc ô trước.'); return; }
+    const url = URL.createObjectURL(blob), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 400 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * k));
+      c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      pushHistory();
+      rule().img = c.toDataURL('image/webp', 0.9);
+      apply();
+      select(sel);
+      msg('Đã thay ảnh. Bấm "Lưu giao diện" để giữ.');
+    };
+    img.onerror = () => msg('Không đọc được ảnh này.');
+    img.src = url;
+  }
+  async function pasteFromClipboard() {
+    try {
+      for (const it of await navigator.clipboard.read()) {
+        const type = it.types.find(x => x.startsWith('image/'));
+        if (type) { setImageFromBlob(await it.getType(type)); return; }
+      }
+      msg('Clipboard chưa có ảnh. Hãy copy ảnh rồi bấm lại (hoặc nhấn Ctrl+V).');
+    } catch (e) { msg('Trình duyệt chặn đọc clipboard. Hãy nhấn Ctrl+V trực tiếp.'); }
+  }
+  $('vt-file').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) setImageFromBlob(f);
+    e.target.value = '';
+  });
+  document.addEventListener('paste', e => {
+    if (!editing() || !sel || /INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+    const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
+    if (f) { e.preventDefault(); setImageFromBlob(f); }
+  });
 
   tool.addEventListener('input', e => {
     const t = e.target;
@@ -3557,6 +3615,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const a = e.target.dataset.a;
     if (!a) return;
     if (a === 'undo') { undo(); return; }
+    if (a === 'pasteimg') { pasteFromClipboard(); return; }
+    if (a === 'pickimg') { $('vt-file').click(); return; }
+    if (a === 'clearimg') { if (sel) { pushHistory(); delete rule().img; apply(); select(sel); } return; }
     if (a === 'min') tool.classList.toggle('min');
     if (a === 'side') tool.classList.toggle('left');
     if (a === 'parent' && sel && sel !== root) select(sel.parentElement);
@@ -3613,8 +3674,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
   document.addEventListener('pointerdown', e => {
     if (!editing()) return;
-    const t = e.target;
-    if (box.contains(t) && sel) {
+    const raw = e.target;
+    const t = (raw.closest && raw.closest('svg') && root.contains(raw)) ? raw.closest('svg') : raw;
+    if (box.contains(raw) && sel) {
       const r = sel.getBoundingClientRect();
       drag = { mode: 'size', x: e.clientX, y: e.clientY, w: r.width, h: r.height, saved: false };
       e.preventDefault();
@@ -3939,7 +4001,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
-  <!-- ===== GIỮ TRANG Ở VỊ TRÍ (0,0) KHI Ở GIAO DIỆN KHÁCH (tránh bị lệch logo / nút) ===== -->
+<!-- ===== GIỮ TRANG Ở VỊ TRÍ (0,0) KHI Ở GIAO DIỆN KHÁCH (tránh bị lệch logo / nút) ===== -->
 <script>
 (() => {
   const pin = () => {
