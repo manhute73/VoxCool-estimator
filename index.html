@@ -48,7 +48,7 @@
     /* Ẩn thanh cuộn ở khung giao diện khách (vẫn cuộn được) */
     #view-customer, #view-customer * { scrollbar-width: none; -ms-overflow-style: none; }
     #view-customer::-webkit-scrollbar, #view-customer *::-webkit-scrollbar { display: none; width: 0; height: 0; }
-    /* Giao diện khách: khóa cuộn cả trang (Edge hiện thanh cuộn ngang/dọc). Admin vẫn cuộn bình thường */
+    /* Giao diện khách: khóa cuộn cả trang. Admin vẫn cuộn bình thường */
     html:has(#view-customer:not(.hidden)) { overflow: hidden !important; }
     .numpad-btn { transition: all 0.1s ease; }
     .numpad-btn:active { transform: scale(0.95); background-color: #16a34a; color: white; }
@@ -3175,7 +3175,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     'translate', 'display', 'border', 'border-radius',
     'border-top-left-radius', 'border-top-right-radius',
     'border-bottom-right-radius', 'border-bottom-left-radius',
-    'box-sizing', 'color', '-webkit-text-fill-color', '-webkit-background-clip',
+    'box-sizing', 'max-height', 'position', 'z-index', 'color', '-webkit-text-fill-color', '-webkit-background-clip',
     'background-clip', 'font-family', 'font-size', 'font-weight', 'font-style'
   ];
   function clearInlineRule(el) {
@@ -3203,8 +3203,13 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (r.h) {
       el.style.setProperty('height', r.h + 'px', 'important');
       el.style.setProperty('min-height', '0', 'important');
+      el.style.setProperty('max-height', 'none', 'important');
     }
     if (r.x || r.y) el.style.setProperty('translate', `${r.x || 0}px ${r.y || 0}px`, 'important');
+    if ((r.x || r.y || r.w || r.h) && el.tagName === 'IMG') {
+      el.style.setProperty('position', 'relative', 'important');
+      el.style.setProperty('z-index', '20', 'important');
+    }
     if (r.inline) el.style.setProperty('display', 'inline-block', 'important');
 
     // Áp dụng viền cho ô
@@ -3373,6 +3378,8 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       <hr><b>Toàn trang</b>
       <label class="row">Màu nền <input type="color" data-g="pageBg" value="#f4f7f9"></label>
       <label class="row">Phông chữ <select data-g="font">${opts}</select></label>
+      <label class="row">Màu cột trái <input type="color" data-grp="side" value="#1e293b"></label>
+      <label class="row">Màu nút BACK / NEXT <input type="color" data-grp="nav" value="#43b05c"></label>
       <hr><b>Khối / Ô đang chọn</b>
       <small id="vt-name">Bấm vào một khối trên trang</small>
       <div id="vt-sel" hidden>
@@ -3446,6 +3453,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     refresh();
     if (sel && !document.body.contains(sel)) sel = null;
     select(sel);
+    syncGrpPickers();
     msg('Đã quay lại bước trước.');
   }
 
@@ -3514,6 +3522,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
 
   function handleFieldUpdate(t) {
+    if (t.dataset.grp) { applyGroupColor(t.dataset.grp, t.value); return; }
     if (t.dataset.g) {
       pushHistory();
       theme[t.dataset.g] = t.value;
@@ -3545,6 +3554,25 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     place();
   }
 
+  const GROUPS = { side: ['aside'], nav: ['#btn-prev', '#btn-next'] };
+  function applyGroupColor(g, color) {
+    pushHistory();
+    (GROUPS[g] || []).forEach(q => {
+      const el = root.querySelector(q);
+      if (!el) return;
+      const k = keyOf(el);
+      theme.rules[k] = { ...(theme.rules[k] || {}), bg: color };
+    });
+    apply();
+    place();
+  }
+  function syncGrpPickers() {
+    Object.entries(GROUPS).forEach(([g, qs]) => {
+      const el = root.querySelector(qs[0]), inp = tool.querySelector(`[data-grp="${g}"]`);
+      if (el && inp) inp.value = hex(getComputedStyle(el).backgroundColor);
+    });
+  }
+  syncGrpPickers();
   function setImageFromBlob(blob) {
     if (!sel) { msg('Hãy bấm chọn một icon hoặc ô trước.'); return; }
     const url = URL.createObjectURL(blob), img = new Image();
@@ -3661,6 +3689,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       theme = empty();
       select(null);
       refresh();
+      syncGrpPickers();
       msg('Đã về mặc định. Bấm "Lưu giao diện" để giữ.');
     }
   });
@@ -4001,7 +4030,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
-<!-- ===== GIỮ TRANG Ở VỊ TRÍ (0,0) KHI Ở GIAO DIỆN KHÁCH (tránh bị lệch logo / nút) ===== -->
+<!-- ===== GIỮ TRANG Ở VỊ TRÍ (0,0) KHI Ở GIAO DIỆN KHÁCH ===== -->
 <script>
 (() => {
   const pin = () => {
