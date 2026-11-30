@@ -1843,13 +1843,32 @@
 
     function selectMatchingPcm(t1, t2, catalog) {
   const list = (catalog && catalog.length > 0) ? catalog : DEFAULT_PCM_CATALOG;
-  const b = t2 ?? t1;
-  const min = Math.min(t1, b), max = Math.max(t1, b);
+  const n1 = (t1 === null || t1 === undefined || t1 === '') ? null : Number(t1);
+  const n2 = (t2 === null || t2 === undefined || t2 === '') ? null : Number(t2);
+  const baseTemp = (n1 !== null && !Number.isNaN(n1))
+    ? n1
+    : ((n2 !== null && !Number.isNaN(n2)) ? n2 : 0);
+  const a = (n1 !== null && !Number.isNaN(n1)) ? n1 : baseTemp;
+  const b = (n2 !== null && !Number.isNaN(n2)) ? n2 : baseTemp;
+
+  const minTemp = Math.min(a, b);
+  const maxTemp = Math.max(a, b);
   const sorted = [...list].sort((x, y) => Number(x.temp) - Number(y.temp));
-  const inRange = sorted.filter(p => Number(p.temp) >= min && Number(p.temp) <= max);
-  if (inRange.length > 0) return inRange[inRange.length - 1];
-  const above = sorted.filter(p => Number(p.temp) >= min);
-  return above.length > 0 ? above[0] : sorted[sorted.length - 1];
+
+  // 1. Mặc định: nằm trong dải kho [minTemp, maxTemp], dò từ sát minTemp nhất (-21 -> -20 -> -19...)
+  const inRange = sorted.filter(p => Number(p.temp) >= minTemp && Number(p.temp) <= maxTemp);
+  if (inRange.length > 0) {
+    return inRange[0];
+  }
+
+  // 2. Dự phòng: không nằm trong dải nhưng >= minTemp để kho vẫn sạc được
+  const chargeableAsc = sorted.filter(p => Number(p.temp) >= minTemp);
+  if (chargeableAsc.length > 0) {
+    return chargeableAsc[0];
+  }
+
+  // 3. Fallback cuối nếu toàn bộ catalog < minTemp
+  return sorted[sorted.length - 1];
 }
 
     function evaluateDynamicFormula(exprStr, vars, fallbackValue = 0) {
