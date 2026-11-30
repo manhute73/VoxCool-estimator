@@ -51,6 +51,9 @@
     /* Giao diện khách: khóa cuộn cả trang. Admin vẫn cuộn bình thường */
     html:has(#view-customer:not(.hidden)) { overflow: hidden !important; }
     .step-nav .nav-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
+    /* Icon co giãn theo khung .nav-ico (trước đây SVG bị cố định w-6 h-6 = 24px nên kéo khung to vẫn không to icon) */
+    #view-customer .step-nav .nav-ico { flex: none; }
+    #view-customer .step-nav .nav-ico > svg { width: 100%; height: 100%; }
     .numpad-btn { transition: all 0.1s ease; }
     .numpad-btn:active { transform: scale(0.95); background-color: #16a34a; color: white; }
     .step-active { border-left: 4px solid #22c55e; background-color: rgba(34, 197, 94, 0.12); color: #22c55e; }
@@ -3656,6 +3659,15 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     msg(`Đã canh ${items.length} ô. Bấm "Lưu giao diện" để giữ.`);
   }
 
+  // Gỡ toàn bộ nền / viền / kích thước / vị trí đã gán cho khung chung của BACK / NEXT
+  function resetFooterStyle() {
+    const ft = root.querySelector('#wizard-footer');
+    if (!ft) return;
+    delete theme.rules[keyOf(ft)];
+    ft.removeAttribute('style');
+    window.dispatchEvent(new Event('vox-reset-footer'));
+  }
+
   // Đưa BACK / NEXT về chỗ mặc định (giữ màu, cỡ, bo góc)
   function findNavButtons() {
     pushHistory();
@@ -3667,6 +3679,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       b.style.removeProperty('translate');
     });
     footer.removeAttribute('style');
+    window.dispatchEvent(new Event('vox-reset-footer'));
     multi = [];
     apply();
     select($('btn-next'));
@@ -3858,7 +3871,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (a === 'side') tool.classList.toggle('left');
     if (a === 'parent' && sel && sel !== root) {
       let up = sel.parentElement;
-      if (up.id === 'wizard-footer') up = up.parentElement;
       multi = [];
       select(up);
     }
@@ -3873,6 +3885,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       pushHistory();
       targets().forEach(el => {
         const k = keyOf(el);
+        if (el.id === 'wizard-footer') resetFooterStyle();
         delete theme.rules[k];
         if (theme.texts && k in theme.texts) delete theme.texts[k];
       });
@@ -3883,6 +3896,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       pushHistory();
       targets().forEach(el => {
         const k = keyOf(el);
+        if (el.id === 'wizard-footer') { resetFooterStyle(); return; }
         if (el.classList.contains('vox-block')) {
           theme.blocks = theme.blocks.filter(blk => blk.id !== el.id);
           delete theme.rules[k];
@@ -3933,7 +3947,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
     if (!root.contains(t)) return;
     e.preventDefault();
-    if (t.id === 'wizard-footer') return; // khung chung của BACK / NEXT: không chọn, không kéo
+    if (t.id === 'wizard-footer') { multi = []; select(t); return; } // khung chung BACK / NEXT: chọn được (để xóa nền/khung) nhưng không kéo
     startMove(e, t);
   }, true);
 
@@ -4206,6 +4220,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
 
   let savedFooter = {}, savedPrev = {}, savedNext = {};
+  window.addEventListener('vox-reset-footer', () => { savedFooter = {}; });
 
   function syncFreeBackNext() {
     const step1 = document.getElementById('step-1');
