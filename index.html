@@ -2249,7 +2249,7 @@ let lastRestartBackup = null;
       } else {
         doorAlpha = shieldType === 'airlock' ? (Number(params.ruleDoorLargeAirlock) || 0.115) : (Number(params.ruleDoorLargePvc) || 0.20);
       }
-      const doorVol = Math.round(volume) * doorAlpha;
+      const doorVol = volume * doorAlpha;
       const qDoor = (Number(params.doorOpenings) * doorVol * effectiveDoorKj * dT) / 3600;
       const qHuman = effectiveHumanCount * effectiveHumanHrs * effectiveHumanKw;
 
