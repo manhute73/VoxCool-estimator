@@ -2832,21 +2832,19 @@ function recalcAdmin() {
       const capacity = getNumSafe('adm-cap', 0);
       const doorOpenings = getNumSafe('adm-door-cnt', 0);
       const shiftHours = getNumSafe('adm-shift-hrs', 0);
-const admEquipEl = document.querySelector('input[name="adm-equip"]:checked');
-  const admEquip = admEquipEl
-    ? admEquipEl.value
-    : (document.getElementById('adm-equip')?.value || config.equipType || 'independent');
+const admCompType = document.querySelector('input[name="adm-comp-type"]:checked')?.value || 'independent';
+  const indCopInput = document.getElementById('adm-cop');
+  const cenCopInput = document.getElementById('adm-cop-central');
 
-  const admCentralCopInput = document.getElementById('adm-cop-central');
-  const isCopLocked = typeof isFieldLocked === 'function'
-    ? (isFieldLocked('adm-cop-central') || isFieldLocked('copCentral'))
-    : Boolean(config.lockedFields && (config.lockedFields['adm-cop-central'] || config.lockedFields.copCentral));
+  const indCopVal = (indCopInput && indCopInput.value !== '')
+    ? Number(indCopInput.value)
+    : (Number(config.copBase) > 0 ? Number(config.copBase) : 1.6);
 
-  const centralCopAdm = (!isCopLocked && admCentralCopInput && admCentralCopInput.value !== '')
-    ? Number(admCentralCopInput.value)
+  const cenCopVal = (cenCopInput && cenCopInput.value !== '')
+    ? Number(cenCopInput.value)
     : (Number(config.copCentral) > 0 ? Number(config.copCentral) : 1.2);
-  const independentCopAdm = Number(config.copBase) > 0 ? Number(config.copBase) : 1.6;
-  const adminEffectiveCop = admEquip === 'central' ? centralCopAdm : independentCopAdm;
+
+  const adminEffectiveCop = admCompType === 'central' ? cenCopVal : indCopVal;
 
   const res = runEngineeringCalculation({
     ...config,
