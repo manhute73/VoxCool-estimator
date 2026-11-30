@@ -2627,10 +2627,20 @@ function highlightRadioGroup(name) {
         ? { pPeak: 3640.0, pStd: 1997.0, pOff: 1304.0 }
         : { pPeak: config.pPeak, pStd: config.pStd, pOff: config.pOff };
 
-     const res = runEngineeringCalculation({
-    ...config, ...tariffOverride, dTCommodity, cpCommodity, perspirationRate,
+const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.value || 'independent';
+  const centralCop = Number(config.copCentral) > 0 ? Number(config.copCentral) : 1.2;
+  const independentCop = Number(config.copBase) > 0 ? Number(config.copBase) : 1.6;
+  const effectiveCop = custEquip === 'central' ? centralCop : independentCop;
+
+  const res = runEngineeringCalculation({
+    ...config,
+    ...tariffOverride,
+    dTCommodity,
+    cpCommodity,
+    perspirationRate,
     L, W, H, roomTemp, roomTempTo: t2, dT, capacity, doorOpenings,
-    shiftHours: selectedShiftHours, cop: config.copBase,
+    shiftHours: selectedShiftHours,
+    cop: effectiveCop,
     doorShield: custHasAirlock ? 'airlock' : 'pvc'
   });
 
@@ -2822,11 +2832,28 @@ function recalcAdmin() {
       const capacity = getNumSafe('adm-cap', 0);
       const doorOpenings = getNumSafe('adm-door-cnt', 0);
       const shiftHours = getNumSafe('adm-shift-hrs', 0);
+const admEquipEl = document.querySelector('input[name="adm-equip"]:checked');
+  const admEquip = admEquipEl
+    ? admEquipEl.value
+    : (document.getElementById('adm-equip')?.value || config.equipType || 'independent');
 
-      const res = runEngineeringCalculation({
-        ...config, L, W, H, roomTemp, roomTempTo: getNumSafe('adm-room-temp-to', null), dT, capacity, doorOpenings,
-        shiftHours, cop: config.copBase
-      });
+  const admCentralCopInput = document.getElementById('adm-cop-central');
+  const isCopLocked = typeof isFieldLocked === 'function'
+    ? (isFieldLocked('adm-cop-central') || isFieldLocked('copCentral'))
+    : Boolean(config.lockedFields && (config.lockedFields['adm-cop-central'] || config.lockedFields.copCentral));
+
+  const centralCopAdm = (!isCopLocked && admCentralCopInput && admCentralCopInput.value !== '')
+    ? Number(admCentralCopInput.value)
+    : (Number(config.copCentral) > 0 ? Number(config.copCentral) : 1.2);
+  const independentCopAdm = Number(config.copBase) > 0 ? Number(config.copBase) : 1.6;
+  const adminEffectiveCop = admEquip === 'central' ? centralCopAdm : independentCopAdm;
+
+  const res = runEngineeringCalculation({
+    ...config,
+    L, W, H, roomTemp, roomTempTo: getNumSafe('adm-room-temp-to', null), dT, capacity, doorOpenings,
+    shiftHours,
+    cop: adminEffectiveCop
+  });
 
       document.getElementById('out-rule-lights').textContent = res.ruleLights + ' đèn';
       document.getElementById('out-rule-humans').textContent = res.ruleHumans + ' người';
