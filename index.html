@@ -3135,7 +3135,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   const isPreview = new URLSearchParams(location.search).has('preview') && window.self !== window.top;
   const $ = id => document.getElementById(id);
 
-  const empty = () => ({ pageBg: '', font: '', rules: {}, texts: {}, blocks: [] });
+  const empty = () => ({ pageBg: '', font: '', rules: {}, texts: {}, blocks: [], locks: {}, lockAll: false });
   const clone = obj => JSON.parse(JSON.stringify(obj));
   const load = () => {
     let saved = null;
@@ -3162,6 +3162,15 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (el.classList.contains('vox-block')) return '#' + CSS.escape(el.id);
     if (!el.dataset.voxIdx) tagAllElements();
     return `[data-vox-idx="${el.dataset.voxIdx}"]`;
+  };
+
+  // Ô bị khoá cứng = chính nó, hoặc khối lớn chứa nó đang khoá, hoặc đang bật "Khoá tất cả"
+  const isLocked = el => {
+    if (!el) return false;
+    if (theme.lockAll) return true;
+    const L = theme.locks || {};
+    for (let n = el; n && n !== root; n = n.parentElement) { if (L[keyOf(n)]) return true; }
+    return false;
   };
 
   const origTexts = new WeakMap();
@@ -3279,6 +3288,11 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     style.textContent = css;
 
     root.querySelectorAll('*').forEach(clearInlineRule);
+    root.querySelectorAll('[data-vox-lock]').forEach(e => e.removeAttribute('data-vox-lock'));
+    for (const [k, v] of Object.entries(theme.locks || {})) {
+      if (!v) continue;
+      try { const e = root.querySelector(k); if (e) e.setAttribute('data-vox-lock', '1'); } catch (_) {}
+    }
     root.querySelectorAll('img[data-vox-src]').forEach(i => {
       const rr = theme.rules[keyOf(i)];
       if (!(rr && rr.img)) { i.src = i.dataset.voxSrc; delete i.dataset.voxSrc; }
@@ -3366,7 +3380,13 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     #vox-box i{position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#2563eb;pointer-events:auto;cursor:nwse-resize;touch-action:none}
     body.vox-editing #view-customer,body.vox-editing #view-customer *{cursor:move!important;user-select:none;touch-action:none}
     body.vox-editing .step-nav{outline:1px dashed #ef4444;outline-offset:-1px}
-    body.vox-editing .nav-ico,body.vox-editing .nav-txt{outline:1px dashed #f59e0b;outline-offset:-1px}`;
+    body.vox-editing .nav-ico,body.vox-editing .nav-txt{outline:1px dashed #f59e0b;outline-offset:-1px}
+    body.vox-editing [data-vox-lock]{outline:2px solid #dc2626!important;outline-offset:-2px}
+    #vox-box.locked{border:2px solid #dc2626}
+    #vox-box.locked::after{content:'🔒';position:absolute;left:-2px;top:-24px;font-size:15px}
+    #vox-tool button.lock{background:#fef3c7;border-color:#f59e0b;color:#92400e;font-weight:700}
+    #vox-tool button.lock.on{background:#dc2626;border-color:#dc2626;color:#fff}
+    #vox-tool .lockall{background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:5px 7px}`;
 
   const opts = '<option value="">Mặc định</option>' + FONTS.map(f => `<option>${f}</option>`).join('');
   const styleOpts = `
@@ -3387,6 +3407,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     <div class="row"><b>Chỉnh giao diện</b><span><button data-a="undo" id="vt-undo" class="undo" title="Quay lại thao tác trước (Ctrl+Z)" disabled>↶ Quay lại</button> <button data-a="side" title="Đổi bên">⇆</button> <button data-a="min" title="Thu gọn">—</button></span></div>
     <div class="body">
       <label class="row">Chế độ chỉnh <input type="checkbox" id="vt-edit" checked></label>
+      <label class="row lockall" title="Khoá nội dung, kích thước, vị trí của TẤT CẢ ô. Chỉ còn đổi màu / phông chữ.">🔒 Khoá cứng TẤT CẢ ô <input type="checkbox" id="vt-lockall"></label>
       <small>Bấm vào chữ hoặc ô bất kỳ để sửa. <b>Giữ Shift + bấm</b> để chọn nhiều ô, rồi kéo hoặc canh cùng lúc. Tắt chế độ chỉnh để chuyển bước.</small>
       <hr><b>Toàn trang</b>
       <label class="row">Màu nền <input type="color" data-g="pageBg" value="#f4f7f9"></label>
@@ -3396,6 +3417,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       <label class="row">Màu vạch mục đang chọn <input type="color" data-bar="color" value="#22c55e"></label>
       <label class="row">Độ dày vạch (px) <input type="number" data-bar="w" min="0" max="20" placeholder="4"></label>
       <button data-a="findnav">🔎 Tìm lại nút BACK / NEXT</button>
+      <button data-a="cleannav">🧹 Dọn khối thừa (chỉ giữ BACK / NEXT)</button>
       <hr><b>Canh đều nhóm ô</b>
       <small id="vt-grp">Chưa chọn ô: áp dụng cho menu trái.</small>
       <div class="grid2">
@@ -3413,6 +3435,8 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       <small id="vt-name">Bấm vào một khối trên trang</small>
       <div id="vt-sel" hidden>
         <button data-a="parent">↑ Chọn ô lớn hơn</button>
+        <button data-a="lock" id="vt-lock" class="lock">🔒 Khoá cứng ô này</button>
+        <small id="vt-lock-note" hidden style="color:#b91c1c;font-weight:700"></small>
         <div id="vt-text-wrap" style="display:flex;flex-direction:column;gap:3px">
           <small style="font-weight:700;color:#334155">Nội dung chữ:</small>
           <textarea id="vt-text" rows="2" placeholder="Nhập nội dung chữ..."></textarea>
@@ -3490,6 +3514,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     select(sel);
     syncGrpPickers();
     syncBarInputs();
+    syncLockAll();
     msg('Đã quay lại bước trước.');
   }
 
@@ -3529,7 +3554,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
   function place() {
     placeMarks();
-    box.firstElementChild.style.display = multi.length > 1 ? 'none' : '';
+    const lockedSel = !!sel && isLocked(sel);
+    box.classList.toggle('locked', lockedSel);
+    box.firstElementChild.style.display = (multi.length > 1 || lockedSel) ? 'none' : '';
     if (!sel || !editing() || !sel.getClientRects().length) { box.style.display = 'none'; return; }
     const r = sel.getBoundingClientRect();
     Object.assign(box.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
@@ -3576,6 +3603,19 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       $('vt-text-wrap').hidden = !editable;
       tool.querySelector('[data-a="del"]').hidden = (el === root);
       if (editable) $('vt-text').value = el.textContent;
+      const ts = targets(), lockedNow = ts.some(isLocked);
+      const ownAll = ts.length > 0 && ts.every(t => theme.locks && theme.locks[keyOf(t)]);
+      const lockBtn = $('vt-lock');
+      lockBtn.hidden = (el === root);
+      lockBtn.textContent = ownAll ? '🔓 Mở khoá ô này' : '🔒 Khoá cứng ô này';
+      lockBtn.classList.toggle('on', ownAll);
+      const note = $('vt-lock-note');
+      note.hidden = !lockedNow;
+      note.textContent = theme.lockAll ? '🔒 Đang khoá cứng TẤT CẢ ô.'
+        : ownAll ? '🔒 Ô này đang khoá: không sửa chữ/ảnh, không đổi kích thước, không kéo, không xoá.'
+        : '🔒 Ô này bị khoá vì nằm trong một khối đang khoá.';
+      tool.querySelectorAll('[data-p="w"],[data-p="h"],[data-p="sq"],#vt-text,[data-a="pasteimg"],[data-a="pickimg"],[data-a="clearimg"],[data-a="rmbg"],[data-a="clear"],[data-a="del"]')
+        .forEach(i => { i.disabled = lockedNow; });
     }
     const g = alignGroup();
     $('vt-grp').textContent = multi.length > 1 ? `Áp dụng cho ${g.items.length} ô đã chọn (ô chọn đầu tiên làm chuẩn).`
@@ -3589,7 +3629,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     tool.querySelector('[data-bar="color"]').value = bar.color || '#22c55e';
     tool.querySelector('[data-bar="w"]').value = bar.w !== undefined ? bar.w : '';
   }
+  function syncLockAll() { const c = $('vt-lockall'); if (c) c.checked = !!theme.lockAll; }
   syncBarInputs();
+  syncLockAll();
 
   // Nhóm cần canh: menu trái, hoặc các ô cùng cấp với ô đang chọn
   function alignGroup() {
@@ -3620,6 +3662,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   function arrange(action) {
     const { items, ref } = alignGroup();
     if (items.length < 2) { msg('Nhóm này chỉ có 1 ô. Bấm "↑ Chọn ô lớn hơn" rồi thử lại.'); return; }
+    if (items.some(isLocked)) { msg('Nhóm có ô đang khoá cứng. Hãy mở khoá trước khi canh / đổi kích thước.'); return; }
     pushHistory();
     const rects = new Map(items.map(el => [el, el.getBoundingClientRect()]));
     const base = rects.get(ref);
@@ -3659,6 +3702,32 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     msg(`Đã canh ${items.length} ô. Bấm "Lưu giao diện" để giữ.`);
   }
 
+  // Khối (khác chính 2 nút) đang chứa BACK hoặc NEXT bên trong
+  function holdsNavButtons(el) {
+    const a = $('btn-prev'), b = $('btn-next');
+    return !!el && el !== a && el !== b && ((a && el.contains(a)) || (b && el.contains(b)));
+  }
+  // Gỡ cờ "ẩn" ở nút BACK/NEXT và mọi khối bọc chúng (khôi phục nút bị mất do xóa khối cha)
+  function unhideNavChain() {
+    [$('btn-prev'), $('btn-next')].forEach(btn => {
+      for (let n = btn; n && n !== root; n = n.parentElement) {
+        const k = keyOf(n), r = theme.rules[k];
+        if (r && r.hidden) { delete r.hidden; if (!Object.keys(r).length) delete theme.rules[k]; }
+      }
+    });
+  }
+  // Dọn khối thừa quanh BACK / NEXT: giữ nguyên màu, cỡ, vị trí của 2 nút
+  function cleanNavWrapper() {
+    if (navLocked()) { msg('BACK / NEXT đang khoá cứng. Hãy mở khoá trước.'); return; }
+    pushHistory();
+    resetFooterStyle();
+    unhideNavChain();
+    multi = [];
+    apply();
+    select($('btn-next'));
+    msg('Đã dọn khối thừa, chỉ còn BACK / NEXT. Kiểm tra rồi bấm "Lưu giao diện".');
+  }
+
   // Gỡ toàn bộ nền / viền / kích thước / vị trí đã gán cho khung chung của BACK / NEXT
   function resetFooterStyle() {
     const ft = root.querySelector('#wizard-footer');
@@ -3669,7 +3738,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
 
   // Đưa BACK / NEXT về chỗ mặc định (giữ màu, cỡ, bo góc)
+  const navLocked = () => theme.lockAll || [root.querySelector('#wizard-footer'), $('btn-prev'), $('btn-next')].some(isLocked);
   function findNavButtons() {
+    if (navLocked()) { msg('BACK / NEXT đang khoá cứng. Hãy mở khoá trước.'); return; }
     pushHistory();
     const footer = root.querySelector('#wizard-footer');
     delete theme.rules[keyOf(footer)];
@@ -3680,6 +3751,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     });
     footer.removeAttribute('style');
     window.dispatchEvent(new Event('vox-reset-footer'));
+    unhideNavChain();
     multi = [];
     apply();
     select($('btn-next'));
@@ -3707,6 +3779,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       const p = t.dataset.p;
       const clearInput = k => { const i = tool.querySelector(`[data-p="${k}"]`); if (i) i.value = ''; };
       targets().forEach(el => {
+        if (['w', 'h', 'sq'].includes(p) && isLocked(el)) return;
         const r = ruleOf(el);
         if (p === 'sq') {
           if (t.value !== '') { r.w = r.h = +t.value; } else { delete r.w; delete r.h; }
@@ -3767,6 +3840,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     ctx.putImageData(d, 0, 0);
   }
   function removeBgOfStored() {
+    if (sel && isLocked(sel)) { msg('Ô đang khoá cứng.'); return; }
     const r0 = sel && theme.rules[keyOf(sel)];
     if (!r0 || !r0.img) { msg('Ô này chưa có ảnh dán. Hãy chọn ô đã dán ảnh.'); return; }
     const src = r0.img0 || r0.img, img = new Image();
@@ -3788,6 +3862,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
   function setImageFromBlob(blob) {
     if (!sel) { msg('Hãy bấm chọn một icon hoặc ô trước.'); return; }
+    if (isLocked(sel)) { msg('Ô đang khoá cứng, không thay ảnh được.'); return; }
     const url = URL.createObjectURL(blob), img = new Image();
     img.onload = () => {
       const k = Math.min(1, 400 / Math.max(img.width, img.height));
@@ -3832,6 +3907,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   tool.addEventListener('input', e => {
     const t = e.target;
     if (t.id === 'vt-text' && sel) {
+      if (isLocked(sel)) { t.value = sel.textContent; return; }
       if (!textInputTimer) pushHistory();
       clearTimeout(textInputTimer);
       textInputTimer = setTimeout(() => { textInputTimer = null; }, 600);
@@ -3851,6 +3927,14 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   });
 
   tool.addEventListener('change', e => {
+    if (e.target.id === 'vt-lockall') {
+      pushHistory();
+      theme.lockAll = e.target.checked;
+      apply();
+      select(sel);
+      msg(theme.lockAll ? 'Đã khoá cứng TẤT CẢ ô. Bấm "Lưu giao diện" để giữ.' : 'Đã mở khoá toàn bộ (các ô khoá riêng vẫn giữ khoá).');
+      return;
+    }
     if (e.target.id !== 'vt-text' && e.target.id !== 'vt-edit') {
       handleFieldUpdate(e.target);
     }
@@ -3861,10 +3945,22 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (!a) return;
     if (a === 'undo') { undo(); return; }
     if (a === 'findnav') { findNavButtons(); return; }
+    if (a === 'cleannav') { cleanNavWrapper(); return; }
+    if (a === 'lock' && sel && sel !== root) {
+      pushHistory();
+      theme.locks ||= {};
+      const ts = targets().filter(el => el !== root);
+      const allOwn = ts.every(el => theme.locks[keyOf(el)]);
+      ts.forEach(el => { const k = keyOf(el); if (allOwn) delete theme.locks[k]; else theme.locks[k] = true; });
+      apply();
+      select(sel);
+      msg(allOwn ? 'Đã mở khoá. Bấm "Lưu giao diện" để giữ.' : 'Đã khoá cứng ô (và mọi ô bên trong). Bấm "Lưu giao diện" để giữ.');
+      return;
+    }
     if (/^(al|gap)-/.test(a)) { arrange(a); return; }
     if (a === 'pasteimg') { pasteFromClipboard(); return; }
     if (a === 'pickimg') { $('vt-file').click(); return; }
-    if (a === 'clearimg') { if (sel) { pushHistory(); delete rule().img; delete rule().img0; apply(); select(sel); } return; }
+    if (a === 'clearimg') { if (sel && !isLocked(sel)) { pushHistory(); delete rule().img; delete rule().img0; apply(); select(sel); } return; }
     if (a === 'rmbg') { removeBgOfStored(); return; }
     if (a === 'nobg') { if (sel) { pushHistory(); targets().forEach(el => { ruleOf(el).bg = 'transparent'; }); apply(); select(sel); } return; }
     if (a === 'min') tool.classList.toggle('min');
@@ -3875,6 +3971,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       select(up);
     }
     if (a === 'add') {
+      if (theme.lockAll) { msg('Đang khoá cứng tất cả. Hãy mở khoá để thêm khối.'); return; }
       pushHistory();
       const b = { id: 'vox-block-' + Date.now(), text: 'Nội dung mới' };
       theme.blocks.push(b);
@@ -3885,6 +3982,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       pushHistory();
       targets().forEach(el => {
         const k = keyOf(el);
+        if (isLocked(el)) return;
         if (el.id === 'wizard-footer') resetFooterStyle();
         delete theme.rules[k];
         if (theme.texts && k in theme.texts) delete theme.texts[k];
@@ -3894,9 +3992,12 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
     if (a === 'del' && sel && sel !== root) {
       pushHistory();
+      let keptWrapper = false, skippedLock = false;
       targets().forEach(el => {
         const k = keyOf(el);
-        if (el.id === 'wizard-footer') { resetFooterStyle(); return; }
+        if (isLocked(el)) { skippedLock = true; return; }
+        if (el.id === 'wizard-footer') { resetFooterStyle(); keptWrapper = true; return; }
+        if (holdsNavButtons(el)) { delete theme.rules[k]; keptWrapper = true; return; }
         if (el.classList.contains('vox-block')) {
           theme.blocks = theme.blocks.filter(blk => blk.id !== el.id);
           delete theme.rules[k];
@@ -3907,7 +4008,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       multi = [];
       select(null);
       refresh();
-      msg('Đã xóa ô. Bấm "↶ Quay lại" nếu muốn hoàn tác.');
+      msg((skippedLock ? 'Ô đang khoá cứng nên không xoá được. ' : '') + (keptWrapper
+        ? 'Khối này đang bọc nút BACK / NEXT nên mình chỉ gỡ nền, viền, kích thước của khối, các nút vẫn giữ nguyên. Bấm "Lưu giao diện" để giữ.'
+        : 'Đã xóa ô. Bấm "↶ Quay lại" nếu muốn hoàn tác.'));
     }
     if (a === 'save') { localStorage.setItem(KEY, JSON.stringify(theme)); msg('Đã lưu trên trình duyệt này.'); }
     if (a === 'copy') {
@@ -3916,13 +4019,27 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
         .then(() => msg('Đã sao chép. Dán thay chữ null ở dòng const PUBLISHED.'))
         .catch(() => prompt('Bấm Ctrl+C để sao chép:', code));
     }
-    if (a === 'reset' && confirm('Xóa toàn bộ chỉnh sửa giao diện?')) {
+    if (a === 'reset') {
+      if (theme.lockAll) { msg('Đang khoá cứng tất cả. Hãy tắt khoá trước khi về mặc định.'); return; }
+      const lockedKept = k => { try { const e = root.querySelector(k); return !!e && isLocked(e); } catch (_) { return false; } };
+      const keepRules = Object.keys(theme.rules || {}).filter(lockedKept);
+      const keepTexts = Object.keys(theme.texts || {}).filter(lockedKept);
+      const keepBlocks = (theme.blocks || []).filter(b => { const e = $(b.id); return !!e && isLocked(e); });
+      const ownLocks = Object.keys(theme.locks || {}).filter(k => theme.locks[k]);
+      const hasLocks = ownLocks.length > 0;
+      if (!confirm(hasLocks ? 'Xóa chỉnh sửa giao diện? (Các ô đang khoá cứng sẽ được giữ nguyên)' : 'Xóa toàn bộ chỉnh sửa giao diện?')) return;
       pushHistory();
+      const old = theme;
       theme = empty();
+      ownLocks.forEach(k => { theme.locks[k] = true; });
+      keepRules.forEach(k => { theme.rules[k] = old.rules[k]; });
+      keepTexts.forEach(k => { theme.texts[k] = old.texts[k]; });
+      theme.blocks = keepBlocks;
       select(null);
       refresh();
       syncGrpPickers();
       syncBarInputs();
+      syncLockAll();
       msg('Đã về mặc định. Bấm "Lưu giao diện" để giữ.');
     }
   });
@@ -3939,7 +4056,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const raw = e.target;
     const cell = raw.closest && raw.closest('.nav-ico, .nav-txt');
     const t = (cell && root.contains(cell)) ? cell : ((raw.closest && raw.closest('svg') && root.contains(raw)) ? raw.closest('svg') : raw);
-    if (box.contains(raw) && sel) {
+    if (box.contains(raw) && sel && !isLocked(sel)) {
       const r = sel.getBoundingClientRect();
       drag = { mode: 'size', x: e.clientX, y: e.clientY, w: r.width, h: r.height, saved: false };
       e.preventDefault();
@@ -3977,7 +4094,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
         select(t);
       }
     }
-    const items = (multi.includes(hit) ? multi : [hit]).filter(el => el !== root).map(el => {
+    const items = (multi.includes(hit) ? multi : [hit]).filter(el => el !== root && !isLocked(el)).map(el => {
       const r = theme.rules[keyOf(el)] || {};
       return { el, ox: r.x || 0, oy: r.y || 0 };
     });
@@ -3990,7 +4107,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
     drag.moved = true;
     if (drag.mode === 'size') {
-      if (sel === root) return;
+      if (sel === root || isLocked(sel)) return;
       if (!drag.saved) { pushHistory(); drag.saved = true; }
       const r = rule();
       r.w = Math.max(20, Math.round(drag.w + dx));
