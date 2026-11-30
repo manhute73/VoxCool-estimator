@@ -3415,9 +3415,13 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
         <label class="row">Cao (px) <input type="number" data-p="h" min="20"></label>
         <label class="row">Cỡ vuông (px) <input type="number" data-p="sq" min="8" placeholder="rộng = cao"></label>
         <small style="font-weight:700;color:#334155">Thay icon / ảnh:</small>
+        <label class="row">Tự xóa nền khi dán <input type="checkbox" id="vt-bgrm" checked></label>
+        <label class="row">Độ nhạy xóa nền <input type="number" id="vt-tol" value="40" min="5" max="150"></label>
         <button data-a="pasteimg">📋 Dán ảnh từ clipboard</button>
         <button data-a="pickimg">🖼 Chọn ảnh từ máy</button>
         <button data-a="clearimg">Bỏ ảnh thay thế</button>
+        <button data-a="rmbg">✂ Xóa nền ảnh đã dán</button>
+        <button data-a="nobg">Nền ô trong suốt</button>
         <input type="file" id="vt-file" accept="image/*" hidden>
         <button data-a="clear">Bỏ chỉnh ô này</button>
         <button data-a="del" class="danger">🗑 Xóa ô / khối này</button>
@@ -3580,6 +3584,46 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     });
   }
   syncGrpPickers();
+  function removeBg(c, tol) {
+    const ctx = c.getContext('2d'), w = c.width, h = c.height;
+    const d = ctx.getImageData(0, 0, w, h), px = d.data;
+    const ref = [px[0], px[1], px[2], px[3]];
+    if (ref[3] < 10) return;
+    const seen = new Uint8Array(w * h), stack = [];
+    const near = i => Math.hypot(px[i] - ref[0], px[i + 1] - ref[1], px[i + 2] - ref[2]) <= tol;
+    const push = (x, y) => { const k = y * w + x; if (!seen[k]) { seen[k] = 1; if (near(k * 4)) stack.push(k); } };
+    for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+    for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+    while (stack.length) {
+      const k = stack.pop(), x = k % w, y = (k / w) | 0;
+      px[k * 4 + 3] = 0;
+      if (x > 0) push(x - 1, y);
+      if (x < w - 1) push(x + 1, y);
+      if (y > 0) push(x, y - 1);
+      if (y < h - 1) push(x, y + 1);
+    }
+    ctx.putImageData(d, 0, 0);
+  }
+  function removeBgOfStored() {
+    const r0 = sel && theme.rules[keyOf(sel)];
+    if (!r0 || !r0.img) { msg('Ô này chưa có ảnh dán. Hãy chọn ô đã dán ảnh.'); return; }
+    const src = r0.img0 || r0.img, img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.width;
+      c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      removeBg(c, +$('vt-tol').value || 40);
+      pushHistory();
+      const rr = rule();
+      if (!rr.img0) rr.img0 = src;
+      rr.img = c.toDataURL('image/webp', 0.92);
+      apply();
+      select(sel);
+      msg('Đã xóa nền. Chưa sạch thì tăng độ nhạy rồi bấm lại.');
+    };
+    img.src = src;
+  }
   function setImageFromBlob(blob) {
     if (!sel) { msg('Hãy bấm chọn một icon hoặc ô trước.'); return; }
     const url = URL.createObjectURL(blob), img = new Image();
@@ -3590,8 +3634,12 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       c.height = Math.max(1, Math.round(img.height * k));
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       URL.revokeObjectURL(url);
+      const rawData = c.toDataURL('image/webp', 0.92);
+      if ($('vt-bgrm').checked) removeBg(c, +$('vt-tol').value || 40);
       pushHistory();
-      rule().img = c.toDataURL('image/webp', 0.9);
+      const rr = rule();
+      rr.img = c.toDataURL('image/webp', 0.92);
+      rr.img0 = rawData;
       apply();
       select(sel);
       msg('Đã thay ảnh. Bấm "Lưu giao diện" để giữ.');
@@ -3652,7 +3700,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (a === 'undo') { undo(); return; }
     if (a === 'pasteimg') { pasteFromClipboard(); return; }
     if (a === 'pickimg') { $('vt-file').click(); return; }
-    if (a === 'clearimg') { if (sel) { pushHistory(); delete rule().img; apply(); select(sel); } return; }
+    if (a === 'clearimg') { if (sel) { pushHistory(); delete rule().img; delete rule().img0; apply(); select(sel); } return; }
+    if (a === 'rmbg') { removeBgOfStored(); return; }
+    if (a === 'nobg') { if (sel) { pushHistory(); rule().bg = 'transparent'; apply(); select(sel); } return; }
     if (a === 'min') tool.classList.toggle('min');
     if (a === 'side') tool.classList.toggle('left');
     if (a === 'parent' && sel && sel !== root) select(sel.parentElement);
