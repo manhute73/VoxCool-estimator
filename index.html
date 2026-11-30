@@ -3270,6 +3270,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     let css = '#view-customer{position:relative}.vox-block{position:absolute;left:24px;top:24px;z-index:30;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;padding:12px 16px;white-space:pre-wrap;overflow:hidden;min-width:60px;max-width:90%}';
     if (theme.pageBg) css += `#view-customer{background:${theme.pageBg}!important}`;
     if (theme.font) css += `#view-customer,#view-customer *{font-family:'${theme.font}',sans-serif!important}`;
+    const bar = theme.bar || {};
+    if (bar.color) css += `#view-customer .step-nav.step-active{border-left-color:${bar.color}!important}`;
+    if (bar.w !== undefined) css += `#view-customer .step-nav.step-active{border-left-width:${bar.w}px!important}`;
     style.textContent = css;
 
     root.querySelectorAll('*').forEach(clearInlineRule);
@@ -3342,6 +3345,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     #vox-tool.min .body{display:none}
     #vox-tool .body,#vt-sel{display:flex;flex-direction:column;gap:6px}
     #vox-tool [hidden]{display:none!important}
+    #vox-tool .grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px}
     #vox-tool .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
     #vox-tool .corners{display:grid;grid-template-columns:1fr 1fr;gap:4px}
     #vox-tool .corners label{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;color:#475569;background:#f8fafc;padding:3px 5px;border-radius:5px;border:1px solid #e2e8f0}
@@ -3385,6 +3389,21 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       <label class="row">Phông chữ <select data-g="font">${opts}</select></label>
       <label class="row">Màu cột trái <input type="color" data-grp="side" value="#1e293b"></label>
       <label class="row">Màu nút BACK / NEXT <input type="color" data-grp="nav" value="#43b05c"></label>
+      <label class="row">Màu vạch mục đang chọn <input type="color" data-bar="color" value="#22c55e"></label>
+      <label class="row">Độ dày vạch (px) <input type="number" data-bar="w" min="0" max="20" placeholder="4"></label>
+      <hr><b>Canh đều nhóm ô</b>
+      <small id="vt-grp">Chưa chọn ô: áp dụng cho menu trái.</small>
+      <div class="grid2">
+        <button data-a="al-col">┃ Thẳng cột</button>
+        <button data-a="al-row">━ Thẳng hàng</button>
+        <button data-a="al-size">⬚ Bằng kích thước</button>
+        <button data-a="al-center">◎ Icon/chữ về giữa</button>
+      </div>
+      <label class="row">Khoảng cách giữa ô (px) <input type="number" id="vt-gap" min="0" max="200" placeholder="trống = chia đều"></label>
+      <div class="grid2">
+        <button data-a="gap-y">↕ Cách đều dọc</button>
+        <button data-a="gap-x">↔ Cách đều ngang</button>
+      </div>
       <hr><b>Khối / Ô đang chọn</b>
       <small id="vt-name">Bấm vào một khối trên trang</small>
       <div id="vt-sel" hidden>
@@ -3463,6 +3482,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (sel && !document.body.contains(sel)) sel = null;
     select(sel);
     syncGrpPickers();
+    syncBarInputs();
     msg('Đã quay lại bước trước.');
   }
 
@@ -3529,10 +3549,97 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       tool.querySelector('[data-a="del"]').hidden = (el === root);
       if (editable) $('vt-text').value = el.textContent;
     }
+    const g = alignGroup();
+    $('vt-grp').textContent = g.isMenu ? `Áp dụng cho ${g.items.length} ô menu trái (lấy ô đang chọn làm chuẩn).`
+      : `Áp dụng cho ${g.items.length} ô cùng cấp (lấy ô đang chọn làm chuẩn).`;
     place();
   }
 
+  function syncBarInputs() {
+    const bar = theme.bar || {};
+    tool.querySelector('[data-bar="color"]').value = bar.color || '#22c55e';
+    tool.querySelector('[data-bar="w"]').value = bar.w !== undefined ? bar.w : '';
+  }
+  syncBarInputs();
+
+  // Nhóm cần canh: menu trái, hoặc các ô cùng cấp với ô đang chọn
+  function alignGroup() {
+    const menu = [...root.querySelectorAll('aside .step-nav')];
+    const aside = root.querySelector('aside');
+    let items, ref, isMenu = false;
+    const navItem = sel && sel.closest('.step-nav');
+    if (!sel || navItem || (aside && aside.contains(sel))) {
+      items = menu; ref = navItem || menu[0]; isMenu = true;
+    } else if (sel !== root) {
+      items = [...sel.parentElement.children].filter(el => !el.classList.contains('vox-block') || el === sel);
+      ref = sel;
+    } else items = [];
+    items = items.filter(el => el.getClientRects().length);
+    if (!items.includes(ref)) ref = items[0];
+    return { items, ref, isMenu };
+  }
+  function shift(el, dx, dy) {
+    dx = Math.round(dx); dy = Math.round(dy);
+    if (!dx && !dy) return;
+    const r = (theme.rules[keyOf(el)] ||= {});
+    r.x = (r.x || 0) + dx;
+    r.y = (r.y || 0) + dy;
+    if (getComputedStyle(el).display === 'inline') r.inline = true;
+  }
+  function arrange(action) {
+    const { items, ref } = alignGroup();
+    if (items.length < 2) { msg('Nhóm này chỉ có 1 ô. Bấm "↑ Chọn ô lớn hơn" rồi thử lại.'); return; }
+    pushHistory();
+    const rects = new Map(items.map(el => [el, el.getBoundingClientRect()]));
+    const base = rects.get(ref);
+    if (action === 'al-col') {
+      items.forEach(el => { const b = rects.get(el); shift(el, base.left + base.width / 2 - b.left - b.width / 2, 0); });
+    } else if (action === 'al-row') {
+      items.forEach(el => { const b = rects.get(el); shift(el, 0, base.top + base.height / 2 - b.top - b.height / 2); });
+    } else if (action === 'al-size') {
+      items.forEach(el => {
+        const r = (theme.rules[keyOf(el)] ||= {});
+        r.w = Math.round(base.width);
+        r.h = Math.round(base.height);
+      });
+    } else if (action === 'al-center') {
+      items.forEach(item => item.querySelectorAll('*').forEach(el => {
+        const r = theme.rules[keyOf(el)];
+        if (r) { delete r.x; delete r.y; }
+      }));
+    } else {
+      const vertical = action === 'gap-y';
+      const start = vertical ? 'top' : 'left', size = vertical ? 'height' : 'width';
+      const list = [...items].sort((a, b) => rects.get(a)[start] - rects.get(b)[start]);
+      const first = rects.get(list[0]), last = rects.get(list[list.length - 1]);
+      const typed = $('vt-gap').value;
+      const total = list.reduce((sum, el) => sum + rects.get(el)[size], 0);
+      const gap = typed !== '' ? Math.max(0, +typed || 0)
+        : Math.max(0, (last[start] + last[size] - first[start] - total) / (list.length - 1));
+      let pos = first[start];
+      list.forEach(el => {
+        const d = pos - rects.get(el)[start];
+        shift(el, vertical ? 0 : d, vertical ? d : 0);
+        pos += rects.get(el)[size] + gap;
+      });
+    }
+    apply();
+    place();
+    msg(`Đã canh ${items.length} ô. Bấm "Lưu giao diện" để giữ.`);
+  }
+
   function handleFieldUpdate(t) {
+    if (t.dataset.bar) {
+      const p = t.dataset.bar;
+      const v = t.value === '' ? undefined : (p === 'w' ? Math.max(0, +t.value) : t.value);
+      if ((theme.bar || {})[p] === v) return;
+      pushHistory();
+      theme.bar = { ...(theme.bar || {}), [p]: v };
+      if (v === undefined) delete theme.bar[p];
+      apply();
+      place();
+      return;
+    }
     if (t.dataset.grp) { applyGroupColor(t.dataset.grp, t.value); return; }
     if (t.dataset.g) {
       pushHistory();
@@ -3698,6 +3805,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const a = e.target.dataset.a;
     if (!a) return;
     if (a === 'undo') { undo(); return; }
+    if (/^(al|gap)-/.test(a)) { arrange(a); return; }
     if (a === 'pasteimg') { pasteFromClipboard(); return; }
     if (a === 'pickimg') { $('vt-file').click(); return; }
     if (a === 'clearimg') { if (sel) { pushHistory(); delete rule().img; delete rule().img0; apply(); select(sel); } return; }
@@ -3747,6 +3855,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       select(null);
       refresh();
       syncGrpPickers();
+      syncBarInputs();
       msg('Đã về mặc định. Bấm "Lưu giao diện" để giữ.');
     }
   });
