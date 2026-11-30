@@ -50,7 +50,6 @@
     #view-customer::-webkit-scrollbar, #view-customer *::-webkit-scrollbar { display: none; width: 0; height: 0; }
     /* Giao diện khách: khóa cuộn cả trang. Admin vẫn cuộn bình thường */
     html:has(#view-customer:not(.hidden)) { overflow: hidden !important; }
-    .step-nav .nav-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
     .numpad-btn { transition: all 0.1s ease; }
     .numpad-btn:active { transform: scale(0.95); background-color: #16a34a; color: white; }
     .step-active { border-left: 4px solid #22c55e; background-color: rgba(34, 197, 94, 0.12); color: #22c55e; }
@@ -242,28 +241,28 @@
       <aside class="w-full md:w-20 bg-[#1e293b] text-slate-400 flex md:flex-col justify-between py-3 md:py-6 px-4 md:px-0 items-center shrink-0 no-print">
         <div class="flex md:flex-col gap-2 md:gap-4 w-full justify-around md:justify-start">
           <button onclick="goToStep(1)" id="nav-step-1" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition step-active" title="1. Quy mô & Nhiệt độ">
-            <span class="nav-ico" data-vox-idx="nav-ico-1"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></span>
-            <span class="nav-txt text-[10px] mt-1 font-medium" data-vox-idx="nav-txt-1">Kho lạnh</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            <span class="text-[10px] mt-1 font-medium">Kho lạnh</span>
           </button>
           <button onclick="goToStep(2)" id="nav-step-2" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="2. Hàng hóa & Hoạt động">
-            <span class="nav-ico" data-vox-idx="nav-ico-2"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></span>
-            <span class="nav-txt text-[10px] mt-1 font-medium" data-vox-idx="nav-txt-2">Hàng hóa</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+            <span class="text-[10px] mt-1 font-medium">Hàng hóa</span>
           </button>
           <button onclick="goToStep(3)" id="nav-step-3" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="3. Thiết bị máy lạnh">
-            <span class="nav-ico" data-vox-idx="nav-ico-3"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
-            <span class="nav-txt text-[10px] mt-1 font-medium" data-vox-idx="nav-txt-3">Hệ lạnh</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span class="text-[10px] mt-1 font-medium">Hệ lạnh</span>
           </button>
           <button onclick="goToStep(4)" id="nav-step-4" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="4. Cắt tải & Điện mặt trời">
-            <span class="nav-ico" data-vox-idx="nav-ico-4"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg></span>
-            <span class="nav-txt text-[10px] mt-1 font-medium" data-vox-idx="nav-txt-4">Cắt tải</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <span class="text-[10px] mt-1 font-medium">Cắt tải</span>
           </button>
           <button onclick="goToStep(5)" id="nav-step-5" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="5. Biểu giá điện EVN">
-            <span class="nav-ico" data-vox-idx="nav-ico-5"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span>
-            <span class="nav-txt text-[10px] mt-1 font-medium" data-vox-idx="nav-txt-5">Giá điện</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span class="text-[10px] mt-1 font-medium">Giá điện</span>
           </button>
           <button onclick="calculateAndShowResult()" id="nav-step-6" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="6. Kết quả ước tính">
-            <span class="nav-ico" data-vox-idx="nav-ico-6"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
-            <span class="nav-txt text-[10px] mt-1 font-medium" data-vox-idx="nav-txt-6">Kết quả</span>
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-[10px] mt-1 font-medium">Kết quả</span>
           </button>
         </div>
       </aside>
@@ -3196,7 +3195,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     } else if (r.img) {
       el.style.setProperty('background', `${r.bg || 'transparent'} url("${r.img}") center / contain no-repeat`, 'important');
       if (el.tagName.toLowerCase() === 'svg') el.querySelectorAll('*').forEach(c => c.style.setProperty('display', 'none', 'important'));
-      else el.querySelectorAll(':scope > svg').forEach(c => c.style.setProperty('display', 'none', 'important'));
     } else if (r.bg) el.style.setProperty('background', r.bg, 'important');
     if (r.w) {
       el.style.setProperty('width', r.w + 'px', 'important');
@@ -3355,9 +3353,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     #vox-tool button.danger{background:#fef2f2;border-color:#fca5a5;color:#dc2626;font-weight:700}
     #vox-box{position:fixed;display:none;border:2px dashed #2563eb;pointer-events:none;z-index:99998}
     #vox-box i{position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#2563eb;pointer-events:auto;cursor:nwse-resize;touch-action:none}
-    body.vox-editing #view-customer,body.vox-editing #view-customer *{cursor:move!important;user-select:none;touch-action:none}
-    body.vox-editing .step-nav{outline:1px dashed #ef4444;outline-offset:-1px}
-    body.vox-editing .nav-ico,body.vox-editing .nav-txt{outline:1px dashed #f59e0b;outline-offset:-1px}`;
+    body.vox-editing #view-customer,body.vox-editing #view-customer *{cursor:move!important;user-select:none;touch-action:none}`;
 
   const opts = '<option value="">Mặc định</option>' + FONTS.map(f => `<option>${f}</option>`).join('');
   const styleOpts = `
@@ -3489,8 +3485,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     $('vt-sel').hidden = !el;
     const isBlock = !!el && el.classList.contains('vox-block');
     $('vt-name').textContent = !el ? 'Bấm vào một khối trên trang'
-      : el.classList.contains('nav-ico') ? 'Ô ẢNH của mục menu'
-      : el.classList.contains('nav-txt') ? 'Ô CHỮ của mục menu'
       : isBlock ? 'Khối chữ tự thêm'
       : `<${el.tagName.toLowerCase()}> ${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)}`;
     if (el) {
@@ -3710,8 +3704,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   document.addEventListener('pointerdown', e => {
     if (!editing()) return;
     const raw = e.target;
-    const cell = raw.closest && raw.closest('.nav-ico, .nav-txt');
-    const t = (cell && root.contains(cell)) ? cell : ((raw.closest && raw.closest('svg') && root.contains(raw)) ? raw.closest('svg') : raw);
+    const t = (raw.closest && raw.closest('svg') && root.contains(raw)) ? raw.closest('svg') : raw;
     if (box.contains(raw) && sel) {
       const r = sel.getBoundingClientRect();
       drag = { mode: 'size', x: e.clientX, y: e.clientY, w: r.width, h: r.height, saved: false };
