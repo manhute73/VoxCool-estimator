@@ -3265,8 +3265,21 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
 
   const style = document.head.appendChild(document.createElement('style'));
+  function normalizeFooter() {
+    const footer = root.querySelector('#wizard-footer');
+    if (!footer || !theme.rules) return;
+    const fk = keyOf(footer), fr = theme.rules[fk];
+    if (!fr) return;
+    if (fr.x || fr.y) footer.querySelectorAll(':scope > button').forEach(b => {
+      const r = (theme.rules[keyOf(b)] ||= {});
+      r.x = (r.x || 0) + (fr.x || 0);
+      r.y = (r.y || 0) + (fr.y || 0);
+    });
+    delete theme.rules[fk];
+  }
   function apply() {
     tagAllElements();
+    normalizeFooter();
     let css = '#view-customer{position:relative}.vox-block{position:absolute;left:24px;top:24px;z-index:30;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;padding:12px 16px;white-space:pre-wrap;overflow:hidden;min-width:60px;max-width:90%}';
     if (theme.pageBg) css += `#view-customer{background:${theme.pageBg}!important}`;
     if (theme.font) css += `#view-customer,#view-customer *{font-family:'${theme.font}',sans-serif!important}`;
@@ -3359,6 +3372,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     #vox-tool button.undo{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:700}
     #vox-tool button.danger{background:#fef2f2;border-color:#fca5a5;color:#dc2626;font-weight:700}
     #vox-box{position:fixed;display:none;border:2px dashed #2563eb;pointer-events:none;z-index:99998}
+    .vox-multi{position:fixed;display:none;border:2px solid #7c3aed;pointer-events:none;z-index:99997}
     #vox-box i{position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:50%;background:#2563eb;pointer-events:auto;cursor:nwse-resize;touch-action:none}
     body.vox-editing #view-customer,body.vox-editing #view-customer *{cursor:move!important;user-select:none;touch-action:none}
     body.vox-editing .step-nav{outline:1px dashed #ef4444;outline-offset:-1px}
@@ -3383,7 +3397,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     <div class="row"><b>Chỉnh giao diện</b><span><button data-a="undo" id="vt-undo" class="undo" title="Quay lại thao tác trước (Ctrl+Z)" disabled>↶ Quay lại</button> <button data-a="side" title="Đổi bên">⇆</button> <button data-a="min" title="Thu gọn">—</button></span></div>
     <div class="body">
       <label class="row">Chế độ chỉnh <input type="checkbox" id="vt-edit" checked></label>
-      <small>Bấm vào chữ hoặc ô bất kỳ để sửa. Tắt chế độ chỉnh để chuyển bước.</small>
+      <small>Bấm vào chữ hoặc ô bất kỳ để sửa. <b>Giữ Shift + bấm</b> để chọn nhiều ô, rồi kéo hoặc canh cùng lúc. Tắt chế độ chỉnh để chuyển bước.</small>
       <hr><b>Toàn trang</b>
       <label class="row">Màu nền <input type="color" data-g="pageBg" value="#f4f7f9"></label>
       <label class="row">Phông chữ <select data-g="font">${opts}</select></label>
@@ -3479,14 +3493,18 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     tool.querySelector('[data-g="pageBg"]').value = theme.pageBg || '#f4f7f9';
     tool.querySelector('[data-g="font"]').value = theme.font || '';
     refresh();
-    if (sel && !document.body.contains(sel)) sel = null;
+    const alive = el => !el ? null : document.body.contains(el) ? el : $(el.id);
+    sel = alive(sel);
+    multi = multi.map(alive).filter(Boolean);
     select(sel);
     syncGrpPickers();
     syncBarInputs();
     msg('Đã quay lại bước trước.');
   }
 
-  let sel = null, drag = null;
+  let sel = null, drag = null, multi = [];
+  const targets = () => multi.length > 1 ? multi : (sel ? [sel] : []);
+  const ruleOf = el => (theme.rules[keyOf(el)] ||= {});
   const editing = () => $('vt-edit').checked;
   const msg = text => { $('vt-msg').textContent = text; };
   const rule = () => (theme.rules[keyOf(sel)] ||= {});
@@ -3503,7 +3521,24 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     return el.children.length === 0;
   };
 
+  const marks = [];
+  function placeMarks() {
+    const list = editing() && multi.length > 1 ? multi.filter(el => el.getClientRects().length) : [];
+    while (marks.length < list.length) {
+      const m = document.body.appendChild(document.createElement('div'));
+      m.className = 'vox-multi';
+      marks.push(m);
+    }
+    marks.forEach((m, i) => {
+      if (!list[i]) { m.style.display = 'none'; return; }
+      const r = list[i].getBoundingClientRect();
+      Object.assign(m.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    });
+  }
+
   function place() {
+    placeMarks();
+    box.firstElementChild.style.display = multi.length > 1 ? 'none' : '';
     if (!sel || !editing() || !sel.getClientRects().length) { box.style.display = 'none'; return; }
     const r = sel.getBoundingClientRect();
     Object.assign(box.style, { display: 'block', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
@@ -3511,6 +3546,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
   function select(el) {
     sel = el;
+    if (!(multi.length > 1 && multi.includes(el))) multi = el ? [el] : [];
     $('vt-sel').hidden = !el;
     const isBlock = !!el && el.classList.contains('vox-block');
     $('vt-name').textContent = !el ? 'Bấm vào một khối trên trang'
@@ -3518,6 +3554,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       : el.classList.contains('nav-txt') ? 'Ô CHỮ của mục menu'
       : isBlock ? 'Khối chữ tự thêm'
       : `<${el.tagName.toLowerCase()}> ${el.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)}`;
+    if (multi.length > 1) $('vt-name').textContent = `Đang chọn ${multi.length} ô (chỉnh màu, viền, cỡ… áp dụng cho tất cả)`;
     if (el) {
       const r = theme.rules[keyOf(el)] || {}, cs = getComputedStyle(el), rect = el.getBoundingClientRect();
       const hints = {
@@ -3544,13 +3581,14 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
         }
         if (p in hints) i.placeholder = hints[p];
       });
-      const editable = canEditText(el);
+      const editable = multi.length < 2 && canEditText(el);
       $('vt-text-wrap').hidden = !editable;
       tool.querySelector('[data-a="del"]').hidden = (el === root);
       if (editable) $('vt-text').value = el.textContent;
     }
     const g = alignGroup();
-    $('vt-grp').textContent = g.isMenu ? `Áp dụng cho ${g.items.length} ô menu trái (lấy ô đang chọn làm chuẩn).`
+    $('vt-grp').textContent = multi.length > 1 ? `Áp dụng cho ${g.items.length} ô đã chọn (ô chọn đầu tiên làm chuẩn).`
+      : g.isMenu ? `Áp dụng cho ${g.items.length} ô menu trái (lấy ô đang chọn làm chuẩn).`
       : `Áp dụng cho ${g.items.length} ô cùng cấp (lấy ô đang chọn làm chuẩn).`;
     place();
   }
@@ -3568,7 +3606,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const aside = root.querySelector('aside');
     let items, ref, isMenu = false;
     const navItem = sel && sel.closest('.step-nav');
-    if (!sel || navItem || (aside && aside.contains(sel))) {
+    if (multi.length > 1) {
+      items = [...multi]; ref = multi[0];
+    } else if (!sel || navItem || (aside && aside.contains(sel))) {
       items = menu; ref = navItem || menu[0]; isMenu = true;
     } else if (sel !== root) {
       items = [...sel.parentElement.children].filter(el => !el.classList.contains('vox-block') || el === sel);
@@ -3646,27 +3686,24 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       theme[t.dataset.g] = t.value;
     } else if (t.dataset.p && sel) {
       pushHistory();
-      const r = rule();
       const p = t.dataset.p;
-      if (p === 'sq') {
-        if (t.value !== '') { r.w = r.h = +t.value; } else { delete r.w; delete r.h; }
-      } else if (t.value !== '') {
-        r[p] = t.type === 'number' ? +t.value : t.value;
-        if ((p === 'bc' || p === 'bs') && (r.bw === undefined || r.bw === '')) {
-          r.bw = 2;
-          const bwInput = tool.querySelector('[data-p="bw"]');
-          if (bwInput) bwInput.value = 2;
+      const clearInput = k => { const i = tool.querySelector(`[data-p="${k}"]`); if (i) i.value = ''; };
+      targets().forEach(el => {
+        const r = ruleOf(el);
+        if (p === 'sq') {
+          if (t.value !== '') { r.w = r.h = +t.value; } else { delete r.w; delete r.h; }
+        } else if (t.value !== '') {
+          r[p] = t.type === 'number' ? +t.value : t.value;
+          if ((p === 'bc' || p === 'bs') && (r.bw === undefined || r.bw === '')) {
+            r.bw = 2;
+            const bwInput = tool.querySelector('[data-p="bw"]');
+            if (bwInput) bwInput.value = 2;
+          }
+          if (p === 'br') ['brtl', 'brtr', 'brbl', 'brbr'].forEach(k => { delete r[k]; clearInput(k); });
+        } else {
+          delete r[p];
         }
-        if (p === 'br') {
-          ['brtl', 'brtr', 'brbl', 'brbr'].forEach(k => {
-            delete r[k];
-            const inp = tool.querySelector(`[data-p="${k}"]`);
-            if (inp) inp.value = '';
-          });
-        }
-      } else {
-        delete r[p];
-      }
+      });
     } else return;
     apply();
     place();
@@ -3810,10 +3847,15 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (a === 'pickimg') { $('vt-file').click(); return; }
     if (a === 'clearimg') { if (sel) { pushHistory(); delete rule().img; delete rule().img0; apply(); select(sel); } return; }
     if (a === 'rmbg') { removeBgOfStored(); return; }
-    if (a === 'nobg') { if (sel) { pushHistory(); rule().bg = 'transparent'; apply(); select(sel); } return; }
+    if (a === 'nobg') { if (sel) { pushHistory(); targets().forEach(el => { ruleOf(el).bg = 'transparent'; }); apply(); select(sel); } return; }
     if (a === 'min') tool.classList.toggle('min');
     if (a === 'side') tool.classList.toggle('left');
-    if (a === 'parent' && sel && sel !== root) select(sel.parentElement);
+    if (a === 'parent' && sel && sel !== root) {
+      let up = sel.parentElement;
+      if (up.id === 'wizard-footer') up = up.parentElement;
+      multi = [];
+      select(up);
+    }
     if (a === 'add') {
       pushHistory();
       const b = { id: 'vox-block-' + Date.now(), text: 'Nội dung mới' };
@@ -3823,21 +3865,26 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
     if (a === 'clear' && sel) {
       pushHistory();
-      const k = keyOf(sel);
-      delete theme.rules[k];
-      if (theme.texts && k in theme.texts) delete theme.texts[k];
+      targets().forEach(el => {
+        const k = keyOf(el);
+        delete theme.rules[k];
+        if (theme.texts && k in theme.texts) delete theme.texts[k];
+      });
       apply();
       select(sel);
     }
     if (a === 'del' && sel && sel !== root) {
       pushHistory();
-      const k = keyOf(sel);
-      if (sel.classList.contains('vox-block')) {
-        theme.blocks = theme.blocks.filter(b => b.id !== sel.id);
-        delete theme.rules[k];
-      } else {
-        theme.rules[k] = { hidden: true };
-      }
+      targets().forEach(el => {
+        const k = keyOf(el);
+        if (el.classList.contains('vox-block')) {
+          theme.blocks = theme.blocks.filter(blk => blk.id !== el.id);
+          delete theme.rules[k];
+        } else {
+          theme.rules[k] = { hidden: true };
+        }
+      });
+      multi = [];
       select(null);
       refresh();
       msg('Đã xóa ô. Bấm "↶ Quay lại" nếu muốn hoàn tác.');
@@ -3880,26 +3927,63 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
     if (!root.contains(t)) return;
     e.preventDefault();
-    if (sel !== t) select(t);
-    const r = theme.rules[keyOf(sel)] || {};
-    drag = { mode: 'move', target: t, x: e.clientX, y: e.clientY, ox: r.x || 0, oy: r.y || 0, moved: false, saved: false };
+    if (t.id === 'wizard-footer') return; // khung chung của BACK / NEXT: không chọn, không kéo
+    startMove(e, t);
   }, true);
+
+  function startMove(e, t) {
+    let hit = t, toggleOff = null, collapseTo = null;
+    if (e.shiftKey) {
+      if (t === root) return;
+      const nav = t.closest('.step-nav');
+      if (nav && multi[0] && multi[0].classList.contains('step-nav')) hit = nav;
+      const host = multi.find(m => m !== root && m.contains(hit));
+      if (host) {
+        hit = host;
+        toggleOff = host; // bấm lại (không kéo) thì bỏ chọn ô này
+      } else if (multi.some(m => hit.contains(m))) {
+        return; // bấm trúng vùng nền chứa các ô đã chọn: bỏ qua
+      } else {
+        multi = [...multi.filter(m => m !== root && !m.contains(hit)), hit];
+        select(hit);
+      }
+    } else {
+      const host = multi.length > 1 && multi.find(m => m.contains(t));
+      if (host) {
+        hit = host;
+        collapseTo = t; // bấm (không kéo) vào nhóm thì chỉ chọn riêng ô đó
+      } else if (sel !== t || multi.length > 1) {
+        multi = [];
+        select(t);
+      }
+    }
+    const items = (multi.includes(hit) ? multi : [hit]).filter(el => el !== root).map(el => {
+      const r = theme.rules[keyOf(el)] || {};
+      return { el, ox: r.x || 0, oy: r.y || 0 };
+    });
+    drag = { mode: 'move', items, x: e.clientX, y: e.clientY, moved: false, saved: false, toggleOff, collapseTo };
+  }
 
   document.addEventListener('pointermove', e => {
     if (!drag || !sel) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
     drag.moved = true;
-    if (sel === root) return;
-    if (!drag.saved) { pushHistory(); drag.saved = true; }
-    const r = rule();
     if (drag.mode === 'size') {
+      if (sel === root) return;
+      if (!drag.saved) { pushHistory(); drag.saved = true; }
+      const r = rule();
       r.w = Math.max(20, Math.round(drag.w + dx));
       r.h = Math.max(20, Math.round(drag.h + dy));
     } else {
-      r.x = Math.round(drag.ox + dx);
-      r.y = Math.round(drag.oy + dy);
-      if (getComputedStyle(sel).display === 'inline') r.inline = true;
+      if (!drag.items.length) return;
+      if (!drag.saved) { pushHistory(); drag.saved = true; }
+      drag.items.forEach(({ el, ox, oy }) => {
+        const r = ruleOf(el);
+        r.x = Math.round(ox + dx);
+        r.y = Math.round(oy + dy);
+        if (getComputedStyle(el).display === 'inline') r.inline = true;
+      });
     }
     apply();
     place();
@@ -3907,9 +3991,15 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
   document.addEventListener('pointerup', () => {
     if (!drag) return;
-    if (drag.mode === 'move' && !drag.moved) select(drag.target);
-    else if (sel) select(sel);
+    const d = drag;
     drag = null;
+    if (!d.moved && d.toggleOff) {
+      multi = multi.filter(m => m !== d.toggleOff);
+      select(multi[multi.length - 1] || null);
+    } else if (!d.moved && d.collapseTo) {
+      multi = [];
+      select(d.collapseTo);
+    } else if (sel) select(sel);
   });
 
   ['mousedown', 'click', 'dblclick'].forEach(type => document.addEventListener(type, e => {
@@ -4056,9 +4146,10 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   /* Phá bỏ lưới grid-cols-2 và chiều cao cố định h-14 của khung bao ngoài để 2 nút tự do hoàn toàn */
   #view-customer #wizard-footer {
     display: flex !important;
-    align-items: center !important;
+    align-items: flex-end !important; /* đổi cỡ một nút không đẩy nút kia */
     justify-content: space-between !important;
-    height: auto !important;
+    height: 48px !important; /* cố định để nút này đổi cỡ không đẩy nút kia */
+    flex-shrink: 0 !important;
     min-height: 0 !important;
     overflow: visible !important;
     background: transparent !important;
@@ -4067,6 +4158,13 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   #view-customer #wizard-footer #btn-next {
     flex: none !important;
     position: relative !important;
+  }
+  /* Cả ô là vùng bấm (cỡ tự chỉnh trong công cụ sẽ được ưu tiên) */
+  #view-customer #wizard-footer #btn-prev,
+  #view-customer #wizard-footer #btn-next {
+    height: 48px;
+    padding: 0 28px;
+    cursor: pointer;
   }
 </style>
 
