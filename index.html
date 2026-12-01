@@ -328,7 +328,7 @@
                 <label class="block text-sm font-semibold text-slate-700 mb-2">Kích thước lọt lòng kho (Dài × Rộng × Cao)</label>
                 <div class="grid grid-cols-3 gap-3">
                   <div class="relative">
-                   <input type="number" step="0.1" id="cust-length" value="2.5" onfocus="activeInputId='cust-length'"
+                   <input type="text" inputmode="decimal" id="cust-length" value="2.5" onfocus="activeInputId='cust-length'"
   class="w-full px-3 py-3 text-xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
                     <span class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500">m (Dài)</span>
                   </div>
@@ -338,7 +338,7 @@
                     <span class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500">m (Rộng)</span>
                   </div>
                   <div class="relative">
-                    <input type="number" step="0.1" id="cust-height" value="1.6" onfocus="activeInputId='cust-height'"
+                   <input type="text" inputmode="decimal" id="cust-height" value="1.6" onfocus="activeInputId='cust-height'"
                       class="w-full px-3 py-3 text-xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
                     <span class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500">m (Cao)</span>
                   </div>
@@ -349,13 +349,13 @@
                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Dải nhiệt độ vận hành kho (°C)</label>
 <div class="flex items-center gap-2 max-w-md">
   <div class="relative flex-1 min-w-0">
-    <input type="number" step="1" id="cust-temp" value="-18" onfocus="activeInputId='cust-temp'"
+    <input type="text" id="cust-temp" value="-18" onfocus="activeInputId='cust-temp'"
       class="w-full px-4 py-3 text-2xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
     <span class="absolute right-4 top-3.5 text-lg font-bold text-slate-600">°C</span>
   </div>
   <span class="text-sm font-semibold text-slate-500">đến</span>
   <div class="relative flex-1 min-w-0">
-    <input type="number" step="1" id="cust-temp-to" value="-21" onfocus="activeInputId='cust-temp-to'"
+  <input type="text" id="cust-temp-to" value="-21" onfocus="activeInputId='cust-temp-to'"
       class="w-full px-4 py-3 text-2xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
     <span class="absolute right-4 top-3.5 text-lg font-bold text-slate-600">°C</span>
   </div>
@@ -2361,9 +2361,7 @@ let lastRestartBackup = null;
             'Please enter valid Length, Width, and Height (> 0) of the cold room!'
           );
         }
-        const tFrom = document.getElementById('cust-temp')?.value?.trim();
-        const tTo = document.getElementById('cust-temp-to')?.value?.trim();
-        if (tFrom === '' || tTo === '') {
+if (getNumSafe('cust-temp', null) === null || getNumSafe('cust-temp-to', null) === null) {
           return showWarn(
             'Vui lòng nhập đầy đủ dải nhiệt độ vận hành kho (°C)!',
             'Please enter the full operating temperature range (°C)!'
@@ -2393,6 +2391,7 @@ let lastRestartBackup = null;
           // 1. Kiểm tra các ô nhập số/chữ đang hiển thị
           const inputs = panel.querySelectorAll('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
           for (const inp of inputs) {
+             if (inp.id === 'cust-shift-hours') continue; // <-- THÊM DÒNG NÀY
             if (inp.offsetParent !== null && !inp.disabled && inp.value.trim() === '') {
               inp.focus();
               return showWarn(
@@ -2558,7 +2557,7 @@ function highlightRadioGroup(name) {
       syncAdminDoorOpensFromRule();
     }
     
-    function pressNumpad(key) {
+       function pressNumpad(key) {
       const input = document.getElementById(activeInputId);
       if (!input || input.readOnly) return;
       let val = input.value.toString();
@@ -2566,9 +2565,21 @@ function highlightRadioGroup(name) {
       else if (key === '-') input.value = val.startsWith('-') ? val.slice(1) : ('-' + val);
       else {
         if (key === '.' && val.includes('.')) return;
+        if (key === '.' && (val === '' || val === '-')) val += '0';
         input.value = (val === '0' && key !== '.' ? '' : val) + key;
       }
     }
+
+    // Ô nhập bước 1: chỉ giữ số, một dấu chấm, dấu trừ ở đầu; dấu phẩy đổi thành dấu chấm
+    document.addEventListener('input', e => {
+      const el = e.target;
+      if (!/^cust-(length|width|height|temp|temp-to)$/.test(el.id)) return;
+      let v = el.value.replace(/,/g, '.').replace(/[^\d.\-]/g, '');
+      v = (v[0] === '-' ? '-' : '') + v.replace(/-/g, '');
+      const dot = v.indexOf('.');
+      if (dot >= 0) v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, '');
+      if (v !== el.value) el.value = v;
+    });
 
     function setShiftHighlight(mode) {
       const on = 'border-emerald-500 bg-emerald-50 text-emerald-800';
