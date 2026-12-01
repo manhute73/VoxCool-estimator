@@ -446,12 +446,12 @@
           <div id="step-4" class="hidden space-y-6 max-w-2xl">
             <div>
               <label class="block text-base font-bold text-slate-800 mb-2">Số giờ muốn tắt máy nén chạy bằng Pin lạnh VOX Cool mỗi ngày</label>
-              <p class="text-xs text-slate-500 mb-3">Mặc định theo Case I: cắt 5 giờ cao điểm mỗi ngày (17h30 – 22h30). Nếu muốn số giờ khác, nhập vào ô bên phải.</p>
+              <p class="text-xs text-slate-500 mb-3">Đề xuất theo Case I: cắt 5 giờ cao điểm mỗi ngày (17h30 – 22h30). Nếu muốn số giờ khác, nhập vào ô bên phải.</p>
               <div class="grid grid-cols-2 gap-3">
                 <button type="button" onclick="selectShiftHours(5)" id="btn-hrs-5"
-                  class="hrs-btn py-3 px-4 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-bold text-center">
+                 class="hrs-btn py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-bold text-center">
                   <div class="text-lg">5 giờ/ngày</div>
-                  <div class="text-xs font-normal">Case I (Mặc định)</div>
+                 <div class="text-xs font-normal">Case I (Khuyên dùng)</div>
                 </button>
                 <div id="box-hrs-custom" class="py-3 px-4 rounded-xl border-2 border-slate-200 bg-white text-slate-700 text-center">
                   <div class="flex items-center justify-center gap-2">
@@ -1811,7 +1811,7 @@
     let config = JSON.parse(JSON.stringify(DEFAULT_FIXED_CONFIG));
     let currentStep = 1;
     let activeInputId = 'cust-length';
-    let selectedShiftHours = 5;
+    let selectedShiftHours = null;
     let isAdminAuthenticated = false;
     let cashflowChartInstance = null;
     let currentClientLang = 'vi';
@@ -2481,7 +2481,7 @@ if (getNumSafe('cust-temp', null) === null || getNumSafe('cust-temp-to', null) =
 
       custTariffMode = null;
       resetRoomAndAirlockSelection();
-      selectShiftHours(5);
+      selectShiftHours(null);
       goToStep(1);
     }
 function highlightRadioGroup(name) {
@@ -2594,15 +2594,15 @@ function highlightRadioGroup(name) {
       selectedShiftHours = hrs;
       const inp = document.getElementById('cust-shift-hours');
       if (inp) inp.value = '';
-      setShiftHighlight('default');
+      setShiftHighlight(hrs ? 'default' : null);
     }
 
     function onCustomShiftHours() {
       const inp = document.getElementById('cust-shift-hours');
       let v = parseFloat(inp.value);
-      if (isNaN(v) || v <= 0) {      // để trống thì quay về mặc định 5 giờ
-        selectedShiftHours = 5;
-        setShiftHighlight('default');
+      if (isNaN(v) || v <= 0) {      // để trống thì coi như chưa chọn
+        selectedShiftHours = null;
+        setShiftHighlight(null);
         return;
       }
       if (v > 18) { v = 18; inp.value = 18; }
@@ -2615,6 +2615,7 @@ function highlightRadioGroup(name) {
 
   
     function calculateAndShowResult() {
+      if (!selectedShiftHours) return alert(currentClientLang === 'en' ? 'Please select load-shedding duration in step 4 first!' : 'Vui lòng chọn thời gian cắt tải ở bước 4 trước!');
       if (!validateStepInputs(5)) return;
       const L = getNumSafe('cust-length', 0);
       const W = getNumSafe('cust-width', 0);
