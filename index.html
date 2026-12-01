@@ -4508,5 +4508,182 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(pin, 300);
 })();
 </script>
+  <!-- ===================================================================== -->
+<!-- VOX PATCH: KHUNG THIẾT KẾ CỐ ĐỊNH (KHÁCH THẤY GIỐNG MÁY BẠN) + ĐỒNG BỘ CÓ BÁO LỖI -->
+<!-- ===================================================================== -->
+<style id="vox-stage-style">
+  /* Khách mới (chưa có giao diện lưu trên máy): ẩn tối đa 2,5 giây chờ tải giao diện từ cloud, tránh nháy giao diện mặc định */
+  html.vox-pending #view-customer { visibility: hidden; }
+  /* Khi bật khung thiết kế: cố định cỡ chữ gốc để rem giống nhau trên mọi máy */
+  html.vox-stage-on { font-size: 16px; }
+  html.vox-stage-on #view-customer { transform-origin: 0 0; max-width: none; }
+  html.vox-stage-on #view-customer > .grid { height: var(--vox-grid-h) !important; }
+  html.vox-stage-on #view-customer img[alt="Pin lạnh VOX Cool"] { max-height: var(--vox-img-maxh) !important; }
+  #vox-debug { position: fixed; left: 8px; bottom: 8px; z-index: 2147483647; background: rgba(15,23,42,.93); color: #e2e8f0;
+    font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 8px 10px; border-radius: 8px; white-space: pre; pointer-events: none; }
+</style>
+
+<script>
+(() => {
+  const SB_URL = 'https://mpjeonfkdhnimuaazxog.supabase.co/rest/v1/voxcool_settings';
+  const SB_KEY = 'sb_publishable_rfTySRdDFPTnh3UT-vJ-uw_SJ9-RbAP';
+  const KEY = 'voxcool_theme_v1';
+  const HEADER_H = 80;                         // chiều cao thanh đầu trang (h-20)
+  const qs = new URLSearchParams(location.search);
+  const isPreview = qs.has('preview') && window.self !== window.top;
+  const debugOn = qs.has('debug');
+  const root = document.documentElement;
+  const vc = document.getElementById('view-customer');
+  if (!vc) return;
+
+  const info = { cloud: 'chưa gọi', poll: '—', scale: '—' };
+  const readTheme = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  let hadLocal = false;
+  try { hadLocal = !!localStorage.getItem(KEY); } catch (e) {}
+
+  if (!isPreview && !hadLocal) {
+    root.classList.add('vox-pending');
+    setTimeout(() => root.classList.remove('vox-pending'), 2500);
+  }
+
+  /* ---------- 1. KHUNG THIẾT KẾ: co/giãn vừa màn hình của khách ---------- */
+  function clearStage() {
+    root.classList.remove('vox-stage-on');
+    ['width', 'height', 'transform', 'margin-left', 'margin-top', 'margin-bottom'].forEach(p => vc.style.removeProperty(p));
+  }
+  function fit() {
+    if (isPreview) return;                                  // khi đang chỉnh: giữ nguyên 1:1
+    if (vc.classList.contains('hidden')) { clearStage(); return; }   // đang ở Admin: không co
+    const stage = readTheme().stage;
+    if (!stage || !(stage.w >= 600) || !(stage.h >= 400)) { clearStage(); info.scale = 'tắt (chưa có khung thiết kế)'; paintDebug(); return; }
+    const W = Math.round(stage.w);
+    const H = Math.max(300, Math.round(stage.h) - HEADER_H);
+    const meta = document.querySelector('meta[name="viewport"]');
+    if (meta && screen.width < 1024 && !meta.dataset.voxSet) { meta.dataset.voxSet = '1'; meta.content = 'width=' + W; }
+    const hdr = document.querySelector('header');
+    const hh = hdr ? hdr.offsetHeight : HEADER_H;
+    const vw = root.clientWidth, vh = window.innerHeight - hh;
+    const s = Math.min(vw / W, vh / H);
+    root.classList.add('vox-stage-on');
+    vc.style.setProperty('--vox-grid-h', H + 'px');
+    vc.style.setProperty('--vox-img-maxh', Math.round(stage.h * 0.55) + 'px');
+    vc.style.setProperty('width', W + 'px', 'important');
+    vc.style.setProperty('height', H + 'px', 'important');
+    vc.style.setProperty('transform', 'scale(' + s + ')');
+    vc.style.setProperty('margin-left', Math.max(0, (vw - W * s) / 2) + 'px');
+    vc.style.setProperty('margin-top', Math.max(0, (vh - H * s) / 2) + 'px');
+    vc.style.setProperty('margin-bottom', (H * (s - 1)) + 'px');
+    info.scale = s.toFixed(3) + ' (khung ' + W + '×' + (H + HEADER_H) + ')';
+    paintDebug();
+  }
+  window.addEventListener('resize', fit);                   // đổi cỡ cửa sổ hoặc zoom trình duyệt
+  window.addEventListener('storage', e => { if (!e.key || e.key === KEY) fit(); });
+  new MutationObserver(fit).observe(vc, { attributes: true, attributeFilter: ['class'] });
+  [0, 300, 1200].forEach(t => setTimeout(fit, t));
+
+  /* ---------- 2. ĐỒNG BỘ: báo kết quả đẩy lên cloud (trước đây lỗi bị nuốt im) ---------- */
+  const _fetch = window.fetch.bind(window);
+  function reportPost(ok, status, size, init) {
+    let id = '';
+    try { id = JSON.parse(init.body).id; } catch (e) {}
+    const kb = Math.round(size / 1024);
+    const text = ok
+      ? '✓ Đã đẩy "' + id + '" lên cloud (' + kb + ' KB). Khách sẽ nhận trong vài giây.'
+      : '✗ KHÔNG đẩy được "' + id + '" lên cloud (' + status + ', ' + kb + ' KB). Khách CHƯA nhận được thay đổi này!';
+    const m = document.getElementById('vt-msg');
+    if (m) m.textContent = text;
+    if (typeof showToast === 'function') showToast(text);
+    if (!ok) { console.error(text); if (isPreview) alert(text); }
+  }
+  window.fetch = async function (input, init) {
+    const url = typeof input === 'string' ? input : ((input && input.url) || '');
+    if (url.indexOf('/rest/v1/voxcool_settings') < 0) return _fetch(input, init);
+    const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    const size = init && typeof init.body === 'string' ? init.body.length : 0;
+    try {
+      const res = await _fetch(input, init);
+      if (method === 'POST') reportPost(res.ok, 'HTTP ' + res.status, size, init);
+      else info.poll = (res.ok ? 'OK ' : 'LỖI HTTP ' + res.status + ' ') + new Date().toLocaleTimeString('vi-VN');
+      paintDebug();
+      return res;
+    } catch (e) {
+      if (method === 'POST') reportPost(false, 'lỗi mạng: ' + e.message, size, init);
+      else info.poll = 'KHÔNG kết nối được ' + new Date().toLocaleTimeString('vi-VN');
+      paintDebug();
+      throw e;
+    }
+  };
+
+  // Khi bấm "Lưu giao diện": ghi kèm kích thước khung đang chỉnh (chạy TRƯỚC lúc đẩy lên cloud 100ms)
+  if (isPreview) {
+    document.addEventListener('click', e => {
+      if (!(e.target && e.target.closest && e.target.closest('[data-a="save"]'))) return;
+      setTimeout(() => {
+        try {
+          const th = readTheme();
+          th.stage = { w: window.innerWidth, h: window.innerHeight };
+          localStorage.setItem(KEY, JSON.stringify(th));
+          const m = document.getElementById('vt-msg');
+          if (m) m.textContent = 'Đã lưu. Khung thiết kế ' + th.stage.w + '×' + th.stage.h + 'px: khách sẽ thấy đúng khung này (tự co vừa màn hình họ). Đang đẩy lên cloud…';
+        } catch (err) {}
+      }, 30);
+    }, true);
+  }
+
+  // Tải giao diện từ cloud ngay khi mở trang (không đợi vòng 5 giây)
+  async function bootstrap() {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 4000);
+    try {
+      const res = await _fetch(SB_URL + '?select=id,data,updated_at&id=eq.client_theme',
+        { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, cache: 'no-store', signal: ctl.signal });
+      if (!res.ok) { info.cloud = 'LỖI HTTP ' + res.status; return; }
+      const rows = await res.json();
+      const row = rows && rows[0];
+      if (!row || !row.data) { info.cloud = 'cloud KHÔNG có dòng client_theme (chưa từng đẩy thành công)'; return; }
+      const str = JSON.stringify(row.data);
+      info.cloud = 'OK, ' + Math.round(str.length / 1024) + ' KB, cập nhật ' + row.updated_at;
+      const bg = row.data.__pageBg;
+      if (bg) {
+        root.style.setProperty('--vox-page-bg', bg);
+        document.body.classList.add('vox-has-page-bg');
+        document.body.style.setProperty('background-color', bg, 'important');
+        vc.style.setProperty('background-color', bg, 'important');
+      }
+      if (localStorage.getItem(KEY) !== str) {
+        localStorage.setItem(KEY, str);
+        window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: str }));
+      }
+    } catch (e) {
+      info.cloud = 'KHÔNG kết nối được: ' + (e.name === 'AbortError' ? 'quá 4 giây' : e.message);
+    } finally {
+      clearTimeout(timer);
+      root.classList.remove('vox-pending');
+      fit();
+      paintDebug();
+    }
+  }
+  if (!isPreview) bootstrap();
+
+  /* ---------- 3. CHẨN ĐOÁN: mở link khách kèm ?debug=1 ---------- */
+  let badge = null;
+  function paintDebug() {
+    if (!debugOn) return;
+    if (!badge) { badge = document.createElement('div'); badge.id = 'vox-debug'; document.body.appendChild(badge); }
+    const th = readTheme();
+    const n = Object.keys(th.rules || {}).length;
+    badge.textContent = [
+      'VOX DEBUG',
+      'Giao diện trên máy này: ' + (n ? n + ' ô đã chỉnh' : 'KHÔNG CÓ (đang hiện giao diện mặc định)'),
+      'Cloud, lần tải đầu: ' + info.cloud,
+      'Cloud, định kỳ 5s: ' + info.poll,
+      'Khung thiết kế: ' + (th.stage ? th.stage.w + '×' + th.stage.h : 'CHƯA CÓ, hãy bấm Lưu giao diện ở Tab 3'),
+      'Cửa sổ khách: ' + root.clientWidth + '×' + window.innerHeight + ', DPR ' + (window.devicePixelRatio || 1).toFixed(2),
+      'Tỉ lệ co: ' + info.scale
+    ].join('\n');
+  }
+  window.addEventListener('load', paintDebug);
+})();
+</script>
 </body>
 </html>
