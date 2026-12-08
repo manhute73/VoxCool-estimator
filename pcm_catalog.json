@@ -1,0 +1,56 @@
+[
+  {
+    "id": "pcm_m26",
+    "temp": -26,
+    "name": "VOX ARCTIX",
+    "density": 0.081,
+    "weight": 2.6,
+    "price": 280000,
+    "locked": true
+  },
+  {
+    "id": "pcm_m21",
+    "temp": -21,
+    "name": "VOX STORA",
+    "density": 0.081,
+    "weight": 2.6,
+    "price": 166000,
+    "locked": true
+  },
+  {
+    "id": "pcm_m19",
+    "temp": -19,
+    "name": "VOX POLARA",
+    "density": 0.106,
+    "weight": 2.6,
+    "price": 202000,
+    "locked": true
+  },
+  {
+    "id": "pcm_m16",
+    "temp": -16,
+    "name": "VOX GLACIA",
+    "density": 0.094,
+    "weight": 2.6,
+    "price": 169000,
+    "locked": true
+  },
+  {
+    "id": "pcm_m10",
+    "temp": -10,
+    "name": "VOX FROSTA",
+    "density": 0.096,
+    "weight": 2.6,
+    "price": 207000,
+    "locked": true
+  },
+  {
+    "id": "pcm_m3",
+    "temp": -3,
+    "name": "VOX SEA",
+    "density": 0.084,
+    "weight": 2.6,
+    "price": 142000,
+    "locked": true
+  }
+]

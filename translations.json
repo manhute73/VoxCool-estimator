@@ -1,0 +1,447 @@
+{
+  "battery": {
+    "group": "Chung",
+    "vi": "Pin lạnh VOX Cool",
+    "en": "VOX Cool cold battery"
+  },
+  "heading": {
+    "group": "Chung",
+    "vi": "CÔNG CỤ ƯỚC TÍNH TIẾT KIỆM NĂNG LƯỢNG KHO LẠNH",
+    "en": "COLD STORAGE ENERGY SAVINGS ESTIMATOR"
+  },
+  "restart": {
+    "group": "Chung",
+    "vi": "RESTART",
+    "en": "RESTART"
+  },
+  "delete": {
+    "group": "Chung",
+    "vi": "DEL",
+    "en": "DEL"
+  },
+  "back": {
+    "group": "Chung",
+    "vi": "BACK",
+    "en": "BACK"
+  },
+  "next": {
+    "group": "Chung",
+    "vi": "NEXT",
+    "en": "NEXT"
+  },
+  "customer": {
+    "group": "Chung",
+    "vi": "Giao diện Khách hàng",
+    "en": "Customer portal"
+  },
+  "admin": {
+    "group": "Chung",
+    "vi": "Admin / R&D",
+    "en": "Admin / R&D"
+  },
+  "nav1": {
+    "group": "Điều hướng",
+    "vi": "Kho lạnh",
+    "en": "Cold storage"
+  },
+  "nav2": {
+    "group": "Điều hướng",
+    "vi": "Hàng hóa",
+    "en": "Commodity"
+  },
+  "nav3": {
+    "group": "Điều hướng",
+    "vi": "Hệ lạnh",
+    "en": "Cooling system"
+  },
+  "nav5": {
+    "group": "Điều hướng",
+    "vi": "Giá điện",
+    "en": "Electricity tariff"
+  },
+  "nav6": {
+    "group": "Điều hướng",
+    "vi": "Kết quả",
+    "en": "Results"
+  },
+  "roomtype": {
+    "group": "Bước 1",
+    "vi": "Loại kho lạnh",
+    "en": "Cold storage type"
+  },
+  "freezer": {
+    "group": "Bước 1",
+    "vi": "Kho đông (Freezer)",
+    "en": "Freezer"
+  },
+  "airlock": {
+    "group": "Bước 1",
+    "vi": "Phòng đệm:",
+    "en": "Airlock:"
+  },
+  "yes": {
+    "group": "Bước 1",
+    "vi": "Có",
+    "en": "Yes"
+  },
+  "no": {
+    "group": "Bước 1",
+    "vi": "Không",
+    "en": "No"
+  },
+  "dimensions": {
+    "group": "Bước 1",
+    "vi": "Kích thước lọt lòng kho (Dài × Rộng × Cao)",
+    "en": "Internal cold storage dimensions (L × W × H)"
+  },
+  "length": {
+    "group": "Bước 1",
+    "vi": "m (Dài)",
+    "en": "m (Length)"
+  },
+  "width": {
+    "group": "Bước 1",
+    "vi": "m (Rộng)",
+    "en": "m (Width)"
+  },
+  "height": {
+    "group": "Bước 1",
+    "vi": "m (Cao)",
+    "en": "m (Height)"
+  },
+  "temperature": {
+    "group": "Bước 1",
+    "vi": "Dải nhiệt độ vận hành kho (°C)",
+    "en": "Operating temperature range (°C)"
+  },
+  "to": {
+    "group": "Bước 1",
+    "vi": "đến",
+    "en": "to"
+  },
+  "capacity": {
+    "group": "Bước 2",
+    "vi": "1. Sức chứa hàng hóa của kho (Capacity of Cold Room)",
+    "en": "1. Cold storage capacity"
+  },
+  "product": {
+    "group": "Bước 2",
+    "vi": "2. Nhóm hàng hóa bảo quản",
+    "en": "2. Stored commodity type"
+  },
+  "meat": {
+    "group": "Bước 2",
+    "vi": "Thủy hải sản / Thịt cấp đông",
+    "en": "Frozen seafood / meat"
+  },
+  "produce": {
+    "group": "Bước 2",
+    "vi": "Rau củ / Trái cây",
+    "en": "Vegetables / fruit"
+  },
+  "processed": {
+    "group": "Bước 2",
+    "vi": "Sữa / Thực phẩm chế biến",
+    "en": "Dairy / processed foods"
+  },
+  "pharma": {
+    "group": "Bước 2",
+    "vi": "Dược phẩm / Vaccine",
+    "en": "Pharmaceuticals / vaccines"
+  },
+  "door": {
+    "group": "Bước 2",
+    "vi": "3. Tần suất mở cửa kho mỗi ngày",
+    "en": "3. Daily door opening frequency"
+  },
+  "tons": {
+    "group": "Bước 2",
+    "vi": "tấn",
+    "en": "tonnes"
+  },
+  "low": {
+    "group": "Bước 2",
+    "vi": "Thấp",
+    "en": "Low"
+  },
+  "medium": {
+    "group": "Bước 2",
+    "vi": "Trung bình",
+    "en": "Medium"
+  },
+  "high": {
+    "group": "Bước 2",
+    "vi": "Cao",
+    "en": "High"
+  },
+  "lowrange": {
+    "group": "Bước 2",
+    "vi": "(1–5 lần)",
+    "en": "(1–5 times)"
+  },
+  "medrange": {
+    "group": "Bước 2",
+    "vi": "(6–15 lần)",
+    "en": "(6–15 times)"
+  },
+  "highrange": {
+    "group": "Bước 2",
+    "vi": "(>15 lần)",
+    "en": "(>15 times)"
+  },
+  "equipment": {
+    "group": "Bước 3",
+    "vi": "Hệ thống máy nén lạnh (Freezer Equipment)",
+    "en": "Refrigeration equipment"
+  },
+  "independent": {
+    "group": "Bước 3",
+    "vi": "Máy nén độc lập",
+    "en": "Independent compressor"
+  },
+  "central": {
+    "group": "Bước 3",
+    "vi": "Máy nén trung tâm",
+    "en": "Central compressor"
+  },
+  "tariff": {
+    "group": "Bước 4",
+    "vi": "Chọn biểu giá điện đang áp dụng cho kho lạnh (Đã bao gồm 10% VAT)",
+    "en": "Select the applicable electricity tariff (including 10% VAT)"
+  },
+  "business": {
+    "group": "Bước 4",
+    "vi": "Giá bán lẻ điện Kinh doanh",
+    "en": "Commercial electricity tariff"
+  },
+  "industrial": {
+    "group": "Bước 4",
+    "vi": "Giá bán lẻ điện Sản xuất công nghiệp",
+    "en": "Industrial electricity tariff"
+  },
+  "peak": {
+    "group": "Bước 4",
+    "vi": "Cao điểm:",
+    "en": "Peak:"
+  },
+  "standard": {
+    "group": "Bước 4",
+    "vi": "Bình thường:",
+    "en": "Standard:"
+  },
+  "offpeak": {
+    "group": "Bước 4",
+    "vi": "Thấp điểm:",
+    "en": "Off-peak:"
+  },
+  "result": {
+    "group": "Bước 5",
+    "vi": "Ước tính Tiết kiệm Năng lượng",
+    "en": "Energy savings estimate"
+  },
+  "solution": {
+    "group": "Bước 5",
+    "vi": "Giải pháp Pin Lạnh thông minh VOX Cool",
+    "en": "VOX Cool Smart Cold Battery Solution"
+  },
+  "saving": {
+    "group": "Bước 5",
+    "vi": "Tiết kiệm",
+    "en": "Savings"
+  },
+  "costcut": {
+    "group": "Bước 5",
+    "vi": "Giảm chi phí điện vận hành:",
+    "en": "Operating electricity cost reduction:"
+  },
+  "annual": {
+    "group": "Bước 5",
+    "vi": "Tiền điện tiết kiệm hàng năm:",
+    "en": "Annual electricity cost savings:"
+  },
+  "baseline": {
+    "group": "Bước 5",
+    "vi": "*Dựa trên mức tiêu thụ cơ sở ước tính",
+    "en": "*Based on estimated baseline consumption"
+  },
+  "monthunit": {
+    "group": "Bước 5",
+    "vi": "kWh/tháng",
+    "en": "kWh/month"
+  },
+  "investment": {
+    "group": "Bước 5",
+    "vi": "Tổng mức đầu tư dự kiến & Hoàn vốn:",
+    "en": "Estimated total investment & payback:"
+  },
+  "leadheading": {
+    "group": "Liên hệ",
+    "vi": "Nhận báo cáo phân tích kỹ thuật chi tiết & Khảo sát miễn phí",
+    "en": "Request a detailed technical report & free survey"
+  },
+  "send": {
+    "group": "Liên hệ",
+    "vi": "GỬI BÁO CÁO",
+    "en": "REQUEST REPORT"
+  },
+  "capacityph": {
+    "group": "Bước 2",
+    "vi": "Ví dụ: 2",
+    "en": "Example: 2"
+  },
+  "nameph": {
+    "group": "Liên hệ",
+    "vi": "Họ và tên *",
+    "en": "Full name *"
+  },
+  "companyph": {
+    "group": "Liên hệ",
+    "vi": "Tên công ty / Kho *",
+    "en": "Company / cold storage name *"
+  },
+  "contactph": {
+    "group": "Liên hệ",
+    "vi": "Số điện thoại / Email *",
+    "en": "Phone number / email *"
+  },
+  "batteryalt": {
+    "group": "Chung",
+    "vi": "Pin lạnh VOX Cool",
+    "en": "VOX Cool cold battery"
+  },
+  "navtitle1": {
+    "group": "Điều hướng",
+    "vi": "1. Quy mô & Nhiệt độ",
+    "en": "1. Dimensions & temperature"
+  },
+  "navtitle2": {
+    "group": "Điều hướng",
+    "vi": "2. Hàng hóa & Hoạt động",
+    "en": "2. Commodity & operations"
+  },
+  "navtitle3": {
+    "group": "Điều hướng",
+    "vi": "3. Thiết bị máy lạnh",
+    "en": "3. Refrigeration equipment"
+  },
+  "navtitle5": {
+    "group": "Điều hướng",
+    "vi": "4. Biểu giá điện EVN",
+    "en": "4. Electricity tariff"
+  },
+  "navtitle6": {
+    "group": "Điều hướng",
+    "vi": "5. Kết quả ước tính",
+    "en": "5. Estimation results"
+  },
+  "title1": {
+    "group": "Bước 1",
+    "vi": "Bước 1: Kích thước & Nhiệt độ vận hành kho",
+    "en": "Step 1: Cold storage dimensions & operating temperature"
+  },
+  "title2": {
+    "group": "Bước 2",
+    "vi": "Bước 2: Quy mô hàng hóa & Tần suất mở cửa",
+    "en": "Step 2: Commodity capacity & door openings"
+  },
+  "title3": {
+    "group": "Bước 3",
+    "vi": "Bước 3: Cấu hình Hệ thống lạnh hiện hữu",
+    "en": "Step 3: Existing refrigeration system"
+  },
+  "title5": {
+    "group": "Bước 4",
+    "vi": "Bước 4: Biểu giá điện áp dụng",
+    "en": "Step 4: Applicable electricity tariff"
+  },
+  "title6": {
+    "group": "Bước 5",
+    "vi": "Kết quả Ước tính Tiết kiệm Năng lượng",
+    "en": "Energy savings estimation results"
+  },
+  "calculate": {
+    "group": "Chung",
+    "vi": "TÍNH TIẾT KIỆM",
+    "en": "CALCULATE SAVINGS"
+  },
+  "pcm": {
+    "group": "Bước 5",
+    "vi": "Đề xuất sử dụng: {name} ({count} viên)",
+    "en": "Recommended use: {name} ({count} units)"
+  },
+  "payback": {
+    "group": "Bước 5",
+    "vi": "Hoàn vốn dự kiến: ~{years} năm",
+    "en": "Estimated payback: ~{years} years"
+  },
+  "currency": {
+    "group": "Bước 5",
+    "vi": "VNĐ",
+    "en": "VND"
+  },
+  "tariffunit": {
+    "group": "Bước 4",
+    "vi": "đ/kWh",
+    "en": "VND/kWh"
+  },
+  "leadmissing": {
+    "group": "Liên hệ",
+    "vi": "Vui lòng nhập Họ tên và Số điện thoại / Email để nhận báo cáo.",
+    "en": "Please enter your name and phone number / email to receive the report."
+  },
+  "leadsuccess": {
+    "group": "Liên hệ",
+    "vi": "Đã ghi nhận thông tin! Đội ngũ kỹ thuật VOX Cool sẽ gửi báo cáo chi tiết cho bạn.",
+    "en": "Your details have been recorded! The VOX Cool technical team will send you a detailed report."
+  },
+  "warn1": {
+    "group": "Thông báo",
+    "vi": "Vui lòng chọn trạng thái Phòng đệm (Có hoặc Không) trước khi tiếp tục!",
+    "en": "Please select Airlock status (Yes or No) before continuing!"
+  },
+  "warn2": {
+    "group": "Thông báo",
+    "vi": "Vui lòng nhập đầy đủ kích thước Dài, Rộng, Cao (> 0) của kho!",
+    "en": "Please enter valid Length, Width, and Height (> 0) of the cold room!"
+  },
+  "warn3": {
+    "group": "Thông báo",
+    "vi": "Vui lòng nhập đầy đủ dải nhiệt độ vận hành kho (°C)!",
+    "en": "Please enter the full operating temperature range (°C)!"
+  },
+  "warn4": {
+    "group": "Thông báo",
+    "vi": "Vui lòng nhập sức chứa hàng hóa của kho (tấn)!",
+    "en": "Please enter the cold room storage capacity (tons)!"
+  },
+  "warn5": {
+    "group": "Thông báo",
+    "vi": "Vui lòng chọn tần suất mở cửa kho mỗi ngày (Thấp, Trung bình hoặc Cao)!",
+    "en": "Please select daily door opening frequency (Low, Medium, or High)!"
+  },
+  "warn6": {
+    "group": "Thông báo",
+    "vi": "Vui lòng điền đầy đủ tất cả thông tin ở bước hiện tại trước khi bấm NEXT!",
+    "en": "Please fill in all required fields in the current step before clicking NEXT!"
+  },
+  "warn7": {
+    "group": "Thông báo",
+    "vi": "Vui lòng chọn đầy đủ các tùy chọn ở bước hiện tại trước khi bấm NEXT!",
+    "en": "Please complete all selections in the current step before clicking NEXT!"
+  },
+  "co2shift": {
+    "group": "Bước 5",
+    "vi": "Ước tính lượng CO₂ giảm phát thải mỗi năm:",
+    "en": "Estimated Annual CO₂ Emission Reduction:"
+  },
+  "co2value": {
+    "group": "Bước 5",
+    "vi": "{value} tấn CO₂",
+    "en": "{value} tonnes CO₂"
+  },
+  "co2note": {
+    "group": "Bước 5",
+    "vi": "{kwh} kWh/năm · Chưa trừ điện nạp pin",
+    "en": "{kwh} kWh/year · Before recharge energy"
+  }
+}
