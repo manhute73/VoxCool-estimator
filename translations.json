@@ -443,5 +443,145 @@
     "group": "Bước 5",
     "vi": "{kwh} kWh/năm · Chưa trừ điện nạp pin",
     "en": "{kwh} kWh/year · Before recharge energy"
+  },
+  "enterpriseBrand": {
+    "group": "Giao diện khách hàng",
+    "vi": "Nền tảng tối ưu năng lượng",
+    "en": "Energy optimization platform"
+  },
+  "enterpriseTechnology": {
+    "group": "Giao diện khách hàng",
+    "vi": "VOX COOL TECHNOLOGY",
+    "en": "VOX COOL TECHNOLOGY"
+  },
+  "enterpriseShowcaseInfo": {
+    "group": "Giao diện khách hàng",
+    "vi": "Giải pháp lưu trữ nhiệt cho kho lạnh hiệu suất cao.",
+    "en": "Thermal energy storage for high-efficiency cold rooms."
+  },
+  "enterpriseEnergy": {
+    "group": "Giao diện khách hàng",
+    "vi": "HIỆU QUẢ NĂNG LƯỢNG",
+    "en": "ENERGY INTELLIGENCE"
+  },
+  "enterpriseLength": {
+    "group": "Giao diện khách hàng",
+    "vi": "Chiều dài",
+    "en": "Length"
+  },
+  "enterpriseWidth": {
+    "group": "Giao diện khách hàng",
+    "vi": "Chiều rộng",
+    "en": "Width"
+  },
+  "enterpriseHeight": {
+    "group": "Giao diện khách hàng",
+    "vi": "Chiều cao",
+    "en": "Height"
+  },
+  "enterpriseVolume": {
+    "group": "Giao diện khách hàng",
+    "vi": "Thể tích kho",
+    "en": "Room volume"
+  },
+  "enterpriseKeypad": {
+    "group": "Giao diện khách hàng",
+    "vi": "Bàn phím số",
+    "en": "Numeric keypad"
+  },
+  "enterpriseRecommendation": {
+    "group": "Giao diện khách hàng",
+    "vi": "Giải pháp đề xuất",
+    "en": "Recommended solution"
+  },
+  "enterpriseComparison": {
+    "group": "Giao diện khách hàng",
+    "vi": "Chi phí vận hành tương đối",
+    "en": "Relative operating cost"
+  },
+  "enterpriseCurrent": {
+    "group": "Giao diện khách hàng",
+    "vi": "Hiện tại",
+    "en": "Current"
+  },
+  "enterpriseProjected": {
+    "group": "Giao diện khách hàng",
+    "vi": "Với VOX Cool",
+    "en": "With VOX Cool"
+  },
+  "enterpriseLead": {
+    "group": "Giao diện khách hàng",
+    "vi": "Nhận báo cáo kỹ thuật",
+    "en": "Request a technical report"
+  },
+  "enterpriseLeadName": {
+    "group": "Giao diện khách hàng",
+    "vi": "Họ và tên *",
+    "en": "Full name *"
+  },
+  "enterpriseLeadCompany": {
+    "group": "Giao diện khách hàng",
+    "vi": "Công ty / Kho",
+    "en": "Company / Cold room"
+  },
+  "enterpriseLeadContact": {
+    "group": "Giao diện khách hàng",
+    "vi": "Số điện thoại / Email *",
+    "en": "Phone / Email *"
+  },
+  "enterpriseEstimate": {
+    "group": "Giao diện khách hàng",
+    "vi": "Kết quả mang tính ước tính. Hiệu quả thực tế tùy thuộc điều kiện vận hành của kho.",
+    "en": "Estimated results. Actual savings depend on cold room operating conditions."
+  },
+  "enterpriseEdit": {
+    "group": "Giao diện khách hàng",
+    "vi": "Điều chỉnh cấu hình",
+    "en": "Adjust configuration"
+  },
+  "enterpriseRestart": {
+    "group": "Giao diện khách hàng",
+    "vi": "Bắt đầu lại",
+    "en": "Start over"
+  },
+  "enterpriseBack": {
+    "group": "Giao diện khách hàng",
+    "vi": "Quay lại",
+    "en": "Back"
+  },
+  "enterpriseNext": {
+    "group": "Giao diện khách hàng",
+    "vi": "Tiếp theo",
+    "en": "Next"
+  },
+  "enterpriseReportCTA": {
+    "group": "Giao diện khách hàng",
+    "vi": "Yêu cầu báo cáo & tư vấn",
+    "en": "Request report & consultation"
+  },
+  "enterpriseRoomTitle": {
+    "group": "Giao diện khách hàng",
+    "vi": "Cấu hình kho lạnh",
+    "en": "Cold room configuration"
+  },
+  "enterpriseRoomSubtitle": {
+    "group": "Giao diện khách hàng",
+    "vi": "Thiết lập kích thước và dải nhiệt độ vận hành.",
+    "en": "Set room dimensions and operating temperatures."
+  },
+  "enterpriseResultTitle": {
+    "group": "Giao diện khách hàng",
+    "vi": "Tiềm năng tiết kiệm của kho lạnh",
+    "en": "Cold room savings potential"
+  },
+  "enterpriseLower": {
+    "group": "Giao diện khách hàng",
+    "vi": "Nhiệt độ đầu dải",
+    "en": "First temperature"
+  },
+  "enterpriseUpper": {
+    "group": "Giao diện khách hàng",
+    "vi": "Nhiệt độ cuối dải",
+    "en": "Second temperature"
   }
 }

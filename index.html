@@ -45,286 +45,11 @@
   #admin-panel-calc table tbody tr.bg-slate-900 td { color: #ffffff; }
   #admin-panel-calc table tbody td .text-slate-500 { color: #64748b; }
     
-    /* Ẩn thanh cuộn ở khung giao diện khách (vẫn cuộn được) */
-    #view-customer, #view-customer * { scrollbar-width: none; -ms-overflow-style: none; }
-    #view-customer::-webkit-scrollbar, #view-customer *::-webkit-scrollbar { display: none; width: 0; height: 0; }
-    /* Giao diện khách: khóa cuộn cả trang. Admin vẫn cuộn bình thường */
-    html:has(#view-customer:not(.hidden)) { overflow: hidden !important; }
-    .step-nav .nav-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; }
-    /* Icon co giãn theo khung .nav-ico (trước đây SVG bị cố định w-6 h-6 = 24px nên kéo khung to vẫn không to icon) */
-    #view-customer .step-nav .nav-ico { flex: none; }
-    #view-customer .step-nav .nav-ico > svg { width: 100%; height: 100%; }
-    /* Keep five navigation cells aligned, with a two-line label budget. */
-    #view-customer aside > div:has(> .step-nav) {
-      display:grid !important; grid-template-columns:repeat(5,minmax(0,1fr));
-      gap:0 !important; width:100% !important; min-width:0;
-    }
-    #view-customer aside .step-nav {
-      display:flex !important; flex-direction:column !important; align-items:center !important;
-      justify-content:center !important; width:100% !important; height:100% !important;
-      min-width:0; min-height:0 !important; padding:2px !important; gap:3px;
-      overflow:hidden; box-sizing:border-box;
-    }
-    #view-customer aside .step-nav .nav-ico { flex:0 0 auto; max-width:100% !important; }
-    #view-customer aside .step-nav .nav-txt {
-      display:block !important; width:100% !important; max-width:100% !important; height:2.2em !important;
-      min-height:0 !important; max-height:none !important; margin:0 !important; flex:0 0 auto;
-      white-space:normal !important; overflow-wrap:normal !important; word-break:normal !important;
-      overflow:visible !important; text-align:center; line-height:1.1 !important;
-      font-size:var(--vox-nav-shared-size,var(--vox-nav-base-size,10px)) !important;
-      align-content:center;
-    }
-    @media (min-width:768px) {
-      #view-customer aside > div:has(> .step-nav) {
-        grid-template-columns:minmax(0,1fr); grid-template-rows:repeat(5,minmax(0,1fr));
-        height:100% !important; min-height:0 !important; flex:1 1 0;
-      }
-    }
-    .numpad-btn { transition: all 0.1s ease; }
-    .numpad-btn:active { transform: scale(0.95); background-color: #16a34a; color: white; }
-    .step-active { border-left: 4px solid #22c55e; background-color: rgba(34, 197, 94, 0.12); color: #22c55e; }
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
     .formula-box { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
     .field-locked { background-color: #e2e8f0 !important; border-color: #cbd5e1 !important; cursor: not-allowed; }
     .formula-error { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
-      /* ===== HỆ CHỮ & BỐ CỤC THỐNG NHẤT - GIAO DIỆN KHÁCH ===== */
-  :root {
-    --fs-title: 1.5rem;
-    --fs-label: 1rem;
-    --fs-body: 0.9375rem;
-    --fs-help: 0.8125rem;
-    --fs-input: 1.25rem;
-  }
-
-  #view-customer,
-  #view-customer input,
-  #view-customer select,
-  #view-customer button { font-family: 'Inter', sans-serif; }
-
-  /* Tiêu đề bước */
-  #view-customer #step-title {
-    font-size: var(--fs-title); font-weight: 700; line-height: 1.3;
-    letter-spacing: -0.01em; color: #0f172a;
-  }
-
-  /* Khung nội dung mỗi bước: căn giữa, rộng đồng đều */
-  #view-customer div[id^="step-"]:not(#step-6) {
-    width: 100%; max-width: 960px; margin-left: auto; margin-right: auto;
-  }
-  #view-customer div[id^="step-"]:not(#step-6).grid {
-    column-gap: 2.5rem; row-gap: 1.75rem;
-  }
-
-  /* Tên mục (câu hỏi) */
-  #view-customer div[id^="step-"]:not(#step-6) label.block,
-  #view-customer div[id^="step-"]:not(#step-6) h3 {
-    font-size: var(--fs-label); font-weight: 700; line-height: 1.4;
-    color: #1e293b; margin-bottom: 0.625rem;
-  }
-
-  /* Ghi chú */
-  #view-customer div[id^="step-"]:not(#step-6) p {
-    font-size: var(--fs-help); font-weight: 400; line-height: 1.5; color: #64748b;
-  }
-
-  /* Chữ trong các lựa chọn và nút */
-  #view-customer div[id^="step-"]:not(#step-6) label.flex > span,
-  #view-customer div[id^="step-"]:not(#step-6) button:not(.numpad-btn) {
-    font-size: var(--fs-body);
-  }
-  #view-customer div[id^="step-"]:not(#step-6) label.flex {
-    padding: 0.875rem 1rem; border-radius: 0.75rem;
-  }
-
-  /* Ô nhập số và ô chọn */
-  #view-customer div[id^="step-"]:not(#step-6) input[type="number"],
-  #view-customer div[id^="step-"]:not(#step-6) input[type="text"] {
-    font-size: var(--fs-input); font-weight: 700; min-height: 3.25rem;
-  }
-  #view-customer div[id^="step-"]:not(#step-6) select {
-    font-size: 1rem; font-weight: 600; min-height: 3.25rem;
-  }
-
-  /* Đơn vị nằm trong ô nhập (m, °C, kg): luôn giữa theo chiều dọc */
-  #view-customer div[id^="step-"]:not(#step-6) .relative > span.absolute {
-    top: 50%; transform: translateY(-50%);
-    font-size: 0.875rem; font-weight: 600; color: #64748b;
-  }
-
-  /* Bàn phím số: to và cân đối hơn */
-  #view-customer div:has(> .numpad-btn) {
-    width: 100%; max-width: 20rem; gap: 0.75rem; padding: 1rem;
-  }
-  #view-customer .numpad-btn {
-    height: 3.5rem; font-size: 1.125rem; border-radius: 0.625rem;
-  }
-      /* ===== BỐ CỤC CÂN ĐỐI: MỖI BƯỚC LÀ CÁC THẺ ĐỀU NHAU ===== */
-
-  /* Thẻ chung cho mọi bước */
-  #view-customer div#step-1[id].grid > div,
-  #view-customer div#step-3[id].grid > div,
-  #view-customer div#step-2[id],
-  #view-customer div#step-5[id] {
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 1rem;
-    padding: 1.75rem;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
-  }
-
-  /* Độ rộng: bước 1 và 3 có 2 thẻ nên rộng hơn; bước 2, 4, 5 có 1 thẻ */
-  #view-customer div#step-1[id],
-  #view-customer div#step-3[id] { max-width: 1100px; }
-  #view-customer div#step-2[id],
-  #view-customer div#step-5[id] { max-width: 880px; }
-
-  @media (min-width: 1024px) {
-    /* Bước 1: thẻ form giãn hết chỗ, thẻ bàn phím rộng cố định 340px, cao bằng nhau */
-    #view-customer div#step-1[id].grid {
-      grid-template-columns: minmax(0, 1fr) 340px;
-      align-items: stretch;
-      column-gap: 1.5rem;
-    }
-    #view-customer div#step-1[id].grid > div { grid-column: auto; }
-
-    /* Bước 3: hai thẻ cao bằng nhau */
-    #view-customer div#step-3[id].grid {
-      align-items: stretch;
-      column-gap: 1.5rem;
-    }
-  }
-
-  /* Thẻ bàn phím: bàn phím nằm chính giữa thẻ */
-  #view-customer div#step-1[id].grid > div:last-child {
-    display: flex; align-items: center; justify-content: center;
-  }
-  #view-customer #step-1 div:has(> .numpad-btn) {
-    background: transparent; border: 0; padding: 0;
-    width: 100%; max-width: 17rem;
-  }
-     /* Bước 6 (Kết quả): luôn ẩn hẳn ... */
-  body.vox-step6 #wizard-footer,
-  body.vox-step6 #wizard-footer * {
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
-
-    body.vox-step6 #view-customer #step-6[data-result-fit] > div:last-child {
-      top: var(--vox-contact-shift, 0px);
-      position: relative !important;
-    }
-    body.vox-step6 #view-customer #step-6[data-result-fit="compact"] > div:first-child,
-    body.vox-step6 #view-customer #step-6[data-result-fit="scroll"] > div:first-child {
-      transform: scale(var(--vox-result-scale, 1));
-      transform-origin: top center;
-    }
-    body.vox-step6 #view-customer #step-6[data-result-fit="scroll"] {
-      overflow-y: auto !important;
-      max-height: calc(100dvh - 160px) !important;
-      scrollbar-width: thin !important;
-    }
-    /* Step 6: preserve the designed result card and separate contact area.
-       Only the unused vertical gap is flexible; the contact form stays at the bottom. */
-    body.vox-step6 #view-customer #step-6:not(.hidden) {
-      gap: 8px;
-    }
-    body.vox-step6 #view-customer #step-6 > div:first-child {
-      flex-shrink: 0;
-    }
-    /* Step 6 contact form: a scoped layout contract, independent of legacy theme geometry. */
-    #view-customer #step-6 > .vox-lead-form {
-      flex: 0 0 auto;
-      box-sizing: border-box;
-      width: auto;
-      min-width: 0;
-      max-width: none;
-      height: auto;
-      margin: auto 16px 16px;
-      padding: 16px;
-      background: #fff;
-      border: 1px solid #dcebea;
-      border-radius: 16px;
-      color: #007d77;
-      container-type: inline-size;
-    }
-    #view-customer #step-6 .vox-lead-form > [data-i18n-text="0:leadheading"] {
-      display: block;
-      width: 100%;
-      height: auto;
-      margin: 0 0 12px;
-      padding: 0;
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.4;
-      letter-spacing: .025em;
-      white-space: normal;
-      overflow-wrap: anywhere;
-      color: #007d77;
-    }
-    #view-customer #step-6 .vox-lead-form > .grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      width: 100%;
-      gap: 12px;
-      align-items: stretch;
-    }
-    #view-customer #step-6 .vox-lead-form > .grid > * {
-      box-sizing: border-box;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      height: auto;
-      min-height: 40px;
-      margin: 0;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      line-height: 1.35;
-    }
-    #view-customer #step-6 .vox-lead-form input {
-      background: #eff9fc;
-      border: 1px solid #b8dfe8;
-      color: #007d77;
-      -webkit-text-fill-color: #007d77;
-      font-weight: 500;
-    }
-    #view-customer #step-6 .vox-lead-form input::placeholder {
-      color: #487f83;
-      -webkit-text-fill-color: #487f83;
-      opacity: 1;
-    }
-    #view-customer #step-6 .vox-lead-form button {
-      background: #007d77;
-      border: 1px solid transparent;
-      color: #fff;
-      -webkit-text-fill-color: #fff;
-      font-weight: 700;
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-    #view-customer #step-6 .vox-lead-form button:hover { background: #00635e; }
-    #view-customer #step-6 .vox-lead-form :is(input, button):focus-visible {
-      outline: 2px solid #007d77;
-      outline-offset: 2px;
-    }
-    #view-customer #step-6 .vox-lead-form #lead-msg {
-      color: #007d77;
-      -webkit-text-fill-color: #007d77;
-      overflow-wrap: anywhere;
-    }
-    @container (max-width: 740px) {
-      #view-customer #step-6 .vox-lead-form > .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @container (max-width: 360px) {
-      #view-customer #step-6 .vox-lead-form > .grid { grid-template-columns: minmax(0, 1fr); }
-    }
-    body.vox-step6 #view-customer #step-6 > div:first-child #res-annual-savings {
-      white-space: nowrap;
-    }
-    body.vox-step6 #view-customer #wizard-footer {
-      display: none !important;
-    }
     @media print {
       header, #wizard-footer, #admin-modal, #toast-banner, .no-print { display: none !important; }
       body { background-color: #fff !important; }
@@ -332,20 +57,22 @@
     }
     #view-customer #res-co2-note { display: none !important; }
 </style>
+  <link rel="stylesheet" href="customer.css">
 </head>
 <body class="text-slate-800 antialiased">
 
   <!-- TOP NAVIGATION BAR -->
-  <header class="bg-white shadow-md border-b border-slate-200 sticky top-0 z-50">
-    <div class="w-full px-6 h-20 flex items-center justify-between">
-      <div class="flex items-center gap-4">
+  <header class="vox-site-header bg-white shadow-md border-b border-slate-200 sticky top-0 z-50">
+    <div class="vox-header-inner w-full flex items-center justify-between">
+      <div class="vox-brand flex items-center gap-4">
         <img src="logo-voxcool.jpg" alt="VOX Cool" class="h-12 w-auto">
         <span class="hidden sm:inline-block text-xs text-emerald-600 font-semibold uppercase tracking-widest border-l border-slate-300 pl-4">
           Thermal Cold Storage
+          <small data-vox-idx="brand-caption" data-i18n-text="0:enterpriseBrand">Nền tảng tối ưu năng lượng</small>
         </span>
       </div>
 
-      <div class="flex items-center space-x-3">
+      <div class="vox-header-actions flex items-center space-x-3">
         <button id="btn-switch-customer" onclick="switchMode('customer')"
           class="px-3.5 py-1.5 rounded-md text-sm font-semibold bg-emerald-500 text-slate-950 shadow transition" data-i18n-text="0:customer">
           Giao diện Khách hàng
@@ -357,6 +84,12 @@
           </svg>
           <span data-i18n-text="0:admin">Admin / R&D</span>
         </button>
+          <div data-vox-idx="v42" class="vox-language">
+            <button data-vox-idx="v43" type="button" id="btn-lang-vi" onclick="setClientLanguage('vi')"
+              class="px-2.5 py-1 rounded-md bg-white text-emerald-700 shadow-sm transition">VI</button>
+            <button data-vox-idx="v44" type="button" id="btn-lang-en" onclick="setClientLanguage('en')"
+              class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">EN</button>
+          </div>
       </div>
     </div>
   </header>
@@ -365,76 +98,84 @@
   <!-- VIEW 1: CUSTOMER / PARTNER ESTIMATOR (CHẠY THEO CÔNG THỨC ADMIN LƯU)  -->
   <!-- ===================================================================== -->
   <main id="view-customer" class="w-full">
-  <div data-vox-idx="v1" class="grid grid-cols-1 lg:grid-cols-10 lg:h-[calc(100vh_-_5rem)]">
+  <div data-vox-idx="v1" class="vox-shell">
 
     <!-- KHỐI TRÁI 3/10: ẢNH PIN LẠNH -->
-    <div data-vox-idx="v2" class="lg:col-span-3 flex flex-col items-center justify-center p-6 lg:p-8 no-print">
+    <div data-vox-idx="v2" class="vox-showcase lg:col-span-3 flex flex-col items-center justify-center p-6 lg:p-8 no-print">
+      <div class="vox-showcase-copy" data-vox-idx="showcase-copy">
+        <p data-vox-idx="showcase-kicker" data-i18n-text="0:enterpriseTechnology">VOX COOL TECHNOLOGY</p>
+        <p data-vox-idx="showcase-description" data-i18n-text="0:enterpriseShowcaseInfo">Giải pháp lưu trữ nhiệt cho kho lạnh hiệu suất cao.</p>
+      </div>
+      <div class="vox-product-art" data-vox-idx="showcase-art">
       <img data-vox-idx="v3" src="vox-battery.jpg" alt="Pin lạnh VOX Cool"
-        class="w-full max-w-md max-h-[260px] lg:max-h-[55vh] object-contain mix-blend-multiply">
-      <div data-vox-idx="v4" class="mt-6 text-center">
+        class="vox-battery w-full max-w-md max-h-[260px] lg:max-h-[55vh] object-contain">
+      </div>
+      <div data-vox-idx="v4" class="vox-showcase-caption mt-6 text-center">
         <div data-vox-idx="v5" class="text-slate-800 font-extrabold text-xl" data-i18n-text="0:battery">Pin lạnh VOX Cool</div>
-        <!-- <div class="text-emerald-600 text-sm font-semibold mt-1">Giải pháp trữ lạnh thông minh PCM</div> -->
+        <p data-vox-idx="showcase-caption">THERMAL ENERGY STORAGE</p>
         <div data-vox-idx="v6" class="text-emerald-600 text-sm font-semibold mt-1 hidden"></div>
       </div>
     </div>
 
     <!-- KHỐI PHẢI 7/10: BẢNG TÍNH -->
-    <div data-vox-idx="v7" class="lg:col-span-7 p-4 lg:p-6 flex flex-col lg:overflow-hidden">
-      <div data-vox-idx="v8" class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200 flex-1 min-h-[580px] flex flex-col md:flex-row">
+    <div data-vox-idx="v7" class="vox-workspace">
+      <div data-vox-idx="v8" class="vox-workbench">
       
-      <!-- LEFT SIDEBAR STEPPER -->
-      <aside data-vox-idx="v9" class="w-full md:w-20 bg-[#1e293b] text-slate-400 flex md:flex-col justify-between py-3 md:py-6 px-4 md:px-0 items-center shrink-0 no-print">
-        <div data-vox-idx="v10" class="flex md:flex-col gap-2 md:gap-4 w-full justify-around md:justify-start">
-          <button data-vox-idx="v11" onclick="goToStep(1)" id="nav-step-1" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition step-active" title="1. Quy mô & Nhiệt độ">
-            <span class="nav-ico" data-vox-idx="nav-ico-1"><svg data-vox-idx="v12" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v13" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></span>
-            <span data-vox-idx="v14" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav1">Kho lạnh</span>
-          </button>
-          <button data-vox-idx="v15" onclick="goToStep(2)" id="nav-step-2" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="2. Hàng hóa & Hoạt động">
-            <span class="nav-ico" data-vox-idx="nav-ico-2"><svg data-vox-idx="v16" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v17" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></span>
-            <span data-vox-idx="v18" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav2">Hàng hóa</span>
-          </button>
-          <button data-vox-idx="v19" onclick="goToStep(3)" id="nav-step-3" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="3. Thiết bị máy lạnh">
-            <span class="nav-ico" data-vox-idx="nav-ico-3"><svg data-vox-idx="v20" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v21" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path data-vox-idx="v22" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
-            <span data-vox-idx="v23" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav3">Hệ lạnh</span>
-          </button>
-          <button data-vox-idx="v28" onclick="goToStep(5)" id="nav-step-5" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="4. Biểu giá điện EVN">
-            <span class="nav-ico" data-vox-idx="nav-ico-5"><svg data-vox-idx="v29" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v30" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span>
-            <span data-vox-idx="v31" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav5">Giá điện</span>
-          </button>
-          <button data-vox-idx="v32" onclick="calculateAndShowResult()" id="nav-step-6" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="5. Kết quả ước tính">
-            <span class="nav-ico" data-vox-idx="nav-ico-6"><svg data-vox-idx="v33" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v34" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
-            <span data-vox-idx="v35" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav6">Kết quả</span>
-          </button>
-        </div>
-      </aside>
-
       <!-- MAIN CONTENT AREA -->
-      <div data-vox-idx="v36" class="flex-1 flex flex-col justify-between bg-white">
+      <div data-vox-idx="v36" class="vox-workflow">
         <!-- Top Header inside Card -->
-        <div data-vox-idx="v37" class="px-8 pt-6 pb-4 border-b border-slate-100 flex justify-between items-center">
+        <div data-vox-idx="v37" class="vox-page-intro px-8 pt-6 pb-4 border-b border-slate-100 flex justify-between items-center">
           <div data-vox-idx="v38">
-            <p data-vox-idx="v39" class="text-xs font-bold tracking-widest text-sky-600 uppercase" data-i18n-text="0:heading">CÔNG CỤ ƯỚC TÍNH TIẾT KIỆM NĂNG LƯỢNG KHO LẠNH</p>
+            <p data-vox-idx="result-eyebrow" data-i18n-text="0:enterpriseEnergy" class="vox-result-eyebrow">HIỆU QUẢ NĂNG LƯỢNG</p>
+            <p data-vox-idx="v39" class="vox-estimator-eyebrow text-xs font-bold tracking-widest text-sky-600 uppercase" data-i18n-text="0:heading">CÔNG CỤ ƯỚC TÍNH TIẾT KIỆM NĂNG LƯỢNG KHO LẠNH</p>
             <h1 data-vox-idx="v40" id="step-title" class="text-xl font-bold text-slate-800 mt-0.5">Bước 1: Kích thước & Nhiệt độ vận hành kho</h1>
+            <p class="vox-room-subtitle" data-vox-idx="room-subtitle"></p>
+            <p class="vox-result-subtitle" data-vox-idx="result-subtitle"></p>
           </div>
-         <div data-vox-idx="v41" class="flex items-center gap-2 no-print">
-          <div data-vox-idx="v42" class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs font-bold mr-2">
-            <button data-vox-idx="v43" type="button" id="btn-lang-vi" onclick="setClientLanguage('vi')"
-              class="px-2.5 py-1 rounded-md bg-white text-emerald-700 shadow-sm transition">VI</button>
-            <button data-vox-idx="v44" type="button" id="btn-lang-en" onclick="setClientLanguage('en')"
-              class="px-2.5 py-1 rounded-md text-slate-500 hover:text-slate-800 transition">EN</button>
-          </div>
+         <div data-vox-idx="v41" class="vox-page-actions flex items-center gap-2 no-print">
           <button data-vox-idx="v45" onclick="resetCustomerForm()" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold tracking-wider uppercase rounded shadow-sm transition" data-i18n-text="0:restart">
             RESTART
           </button>
         </div>
         </div>
 
+      <!-- CUSTOMER STEPPER -->
+      <aside data-vox-idx="v9" class="vox-stepper w-full md:w-20 bg-[#1e293b] text-slate-400 flex md:flex-col justify-between py-3 md:py-6 px-4 md:px-0 items-center shrink-0 no-print">
+        <div data-vox-idx="v10" class="vox-stepper-grid flex md:flex-col gap-2 md:gap-4 w-full justify-around md:justify-start">
+          <button data-vox-idx="v11" onclick="goToStep(1)" id="nav-step-1" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition step-active" title="1. Quy mô & Nhiệt độ">
+            <span class="vox-nav-number" data-vox-idx="step-order-1" aria-hidden="true">01</span>
+            <span class="nav-ico" data-vox-idx="nav-ico-1"><svg data-vox-idx="v12" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v13" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg></span>
+            <span data-vox-idx="v14" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav1">Kho lạnh</span>
+          </button>
+          <button data-vox-idx="v15" onclick="goToStep(2)" id="nav-step-2" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="2. Hàng hóa & Hoạt động">
+            <span class="vox-nav-number" data-vox-idx="step-order-2" aria-hidden="true">02</span>
+            <span class="nav-ico" data-vox-idx="nav-ico-2"><svg data-vox-idx="v16" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v17" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg></span>
+            <span data-vox-idx="v18" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav2">Hàng hóa</span>
+          </button>
+          <button data-vox-idx="v19" onclick="goToStep(3)" id="nav-step-3" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="3. Thiết bị máy lạnh">
+            <span class="vox-nav-number" data-vox-idx="step-order-3" aria-hidden="true">03</span>
+            <span class="nav-ico" data-vox-idx="nav-ico-3"><svg data-vox-idx="v20" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v21" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path data-vox-idx="v22" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg></span>
+            <span data-vox-idx="v23" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav3">Hệ lạnh</span>
+          </button>
+          <button data-vox-idx="v28" onclick="goToStep(5)" id="nav-step-5" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="4. Biểu giá điện EVN">
+            <span class="vox-nav-number" data-vox-idx="step-order-5" aria-hidden="true">04</span>
+            <span class="nav-ico" data-vox-idx="nav-ico-5"><svg data-vox-idx="v29" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v30" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg></span>
+            <span data-vox-idx="v31" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav5">Giá điện</span>
+          </button>
+          <button data-vox-idx="v32" onclick="calculateAndShowResult()" id="nav-step-6" class="step-nav p-3 flex flex-col items-center justify-center hover:text-white transition" title="5. Kết quả ước tính">
+            <span class="vox-nav-number" data-vox-idx="step-order-6" aria-hidden="true">05</span>
+            <span class="nav-ico" data-vox-idx="nav-ico-6"><svg data-vox-idx="v33" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path data-vox-idx="v34" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></span>
+            <span data-vox-idx="v35" class="nav-txt text-[10px] mt-1 font-medium" data-i18n-text="0:nav6">Kết quả</span>
+          </button>
+        </div>
+      </aside>
+
         <!-- STEP PANELS -->
-        <div data-vox-idx="v46" class="p-8 flex-1 flex flex-col justify-center">
+        <div data-vox-idx="v46" class="vox-panel-area">
           
           <!-- STEP 1: DIMENSIONS & TEMPERATURE -->
           <div data-vox-idx="v47" id="step-1" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div data-vox-idx="v48" class="lg:col-span-7 space-y-5">
+            <div data-vox-idx="v48" class="vox-room-card lg:col-span-7">
              <div data-vox-idx="v49">
             <label data-vox-idx="v50" class="block text-sm font-semibold text-slate-700 mb-2" data-i18n-text="0:roomtype">Loại kho lạnh</label>
             <div data-vox-idx="v51" class="grid grid-cols-2 gap-3">
@@ -463,28 +204,31 @@
 
               <div data-vox-idx="v59">
                 <label data-vox-idx="v60" class="block text-sm font-semibold text-slate-700 mb-2" data-i18n-text="0:dimensions">Kích thước lọt lòng kho (Dài × Rộng × Cao)</label>
-                <div data-vox-idx="v61" class="grid grid-cols-3 gap-3">
+                <div data-vox-idx="v61" class="vox-dimensions grid grid-cols-3 gap-3">
                   <div data-vox-idx="v62" class="relative">
-                   <input data-vox-idx="v63" type="text" inputmode="decimal" id="cust-length" value="2.5" onfocus="activeInputId='cust-length'"
+                   <label data-vox-idx="room-length-label" data-i18n-text="0:enterpriseLength" for="cust-length">Chiều dài</label>
+                    <input data-vox-idx="v63" type="text" inputmode="decimal" id="cust-length" value="2.5" onfocus="activeInputId='cust-length'"
   class="w-full px-3 py-3 text-xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
-                    <span data-vox-idx="v64" class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500" data-i18n-text="0:length">m (Dài)</span>
+                    <span data-vox-idx="v64" class="vox-legacy-unit absolute right-3 top-3.5 text-sm font-semibold text-slate-500" data-i18n-text="0:length">m (Dài)</span><span class="vox-unit" data-vox-idx="room-unit-length" aria-hidden="true">m</span>
                   </div>
                   <div data-vox-idx="v65" class="relative">
+                    <label data-vox-idx="room-width-label" data-i18n-text="0:enterpriseWidth" for="cust-width">Chiều rộng</label>
                     <input data-vox-idx="v66" type="number" step="0.1" id="cust-width" value="2.0" onfocus="activeInputId='cust-width'"
                       class="w-full px-3 py-3 text-xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
-                    <span data-vox-idx="v67" class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500" data-i18n-text="0:width">m (Rộng)</span>
+                    <span data-vox-idx="v67" class="vox-legacy-unit absolute right-3 top-3.5 text-sm font-semibold text-slate-500" data-i18n-text="0:width">m (Rộng)</span><span class="vox-unit" data-vox-idx="room-unit-width" aria-hidden="true">m</span>
                   </div>
                   <div data-vox-idx="v68" class="relative">
-                   <input data-vox-idx="v69" type="text" inputmode="decimal" id="cust-height" value="1.6" onfocus="activeInputId='cust-height'"
+                   <label data-vox-idx="room-height-label" data-i18n-text="0:enterpriseHeight" for="cust-height">Chiều cao</label>
+                    <input data-vox-idx="v69" type="text" inputmode="decimal" id="cust-height" value="1.6" onfocus="activeInputId='cust-height'"
                       class="w-full px-3 py-3 text-xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
-                    <span data-vox-idx="v70" class="absolute right-3 top-3.5 text-sm font-semibold text-slate-500" data-i18n-text="0:height">m (Cao)</span>
+                    <span data-vox-idx="v70" class="vox-legacy-unit absolute right-3 top-3.5 text-sm font-semibold text-slate-500" data-i18n-text="0:height">m (Cao)</span><span class="vox-unit" data-vox-idx="room-unit-height" aria-hidden="true">m</span>
                   </div>
                 </div>
               </div>
 
               <div data-vox-idx="v71">
                <label data-vox-idx="v72" class="block text-sm font-semibold text-slate-700 mb-1.5" data-i18n-text="0:temperature">Dải nhiệt độ vận hành kho (°C)</label>
-<div data-vox-idx="v73" class="flex items-center gap-2 max-w-md">
+<div data-vox-idx="v73" class="vox-temperature flex items-center gap-2 max-w-md">
   <div data-vox-idx="v74" class="relative flex-1 min-w-0">
     <input data-vox-idx="v75" type="text" id="cust-temp" value="-18" onfocus="activeInputId='cust-temp'"
       class="w-full px-4 py-3 text-2xl font-bold text-emerald-600 bg-slate-100 border-2 border-transparent focus:border-emerald-500 rounded-lg focus:outline-none">
@@ -498,11 +242,17 @@
   </div>
 </div>
               </div>
+              <div class="vox-room-summary" data-vox-idx="room-summary">
+                <div data-vox-idx="room-summary-volume"><span data-vox-idx="room-volume-label" data-i18n-text="0:enterpriseVolume">Thể tích kho</span><strong data-vox-idx="room-volume"></strong></div>
+              </div>
             </div>
 
             <!-- KEYPAD -->
-            <div data-vox-idx="v81" class="lg:col-span-5 flex justify-center no-print">
-              <div data-vox-idx="v82" class="grid grid-cols-3 gap-2 w-56 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div data-vox-idx="v81" class="vox-keypad lg:col-span-5 flex justify-center no-print">
+              <h2 data-vox-idx="keypad-title" data-i18n-text="0:enterpriseKeypad">Bàn phím số</h2>
+              <p data-vox-idx="keypad-field"></p>
+              <output class="vox-keypad-display" data-vox-idx="keypad-value">—</output>
+              <div data-vox-idx="v82" class="vox-keypad-grid grid grid-cols-3 gap-2 w-56 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <button data-vox-idx="v83" type="button" onclick="pressNumpad('1')" class="numpad-btn h-12 bg-slate-200 hover:bg-slate-300 rounded font-bold text-slate-700">1</button>
                 <button data-vox-idx="v84" type="button" onclick="pressNumpad('2')" class="numpad-btn h-12 bg-slate-200 hover:bg-slate-300 rounded font-bold text-slate-700">2</button>
                 <button data-vox-idx="v85" type="button" onclick="pressNumpad('3')" class="numpad-btn h-12 bg-slate-200 hover:bg-slate-300 rounded font-bold text-slate-700">3</button>
@@ -515,6 +265,7 @@
                 <button data-vox-idx="v92" type="button" onclick="pressNumpad('.')" class="numpad-btn h-12 bg-slate-200 hover:bg-slate-300 rounded font-bold text-slate-700">.</button>
                 <button data-vox-idx="v93" type="button" onclick="pressNumpad('0')" class="numpad-btn h-12 bg-slate-200 hover:bg-slate-300 rounded font-bold text-slate-700">0</button>
                 <button data-vox-idx="v94" type="button" onclick="pressNumpad('DEL')" class="numpad-btn h-12 bg-slate-900 hover:bg-slate-800 text-white rounded font-bold text-xs" data-i18n-text="0:delete">DEL</button>
+                <button class="numpad-btn" data-vox-idx="keypad-negative" type="button" onclick="pressNumpad('-')">±</button>
               </div>
             </div>
           </div>
@@ -545,15 +296,15 @@
                 <label data-vox-idx="v110" class="block text-sm font-bold text-slate-800 mb-2" data-i18n-text="0:door">3. Tần suất mở cửa kho mỗi ngày</label>
                 <input data-vox-idx="v111" type="hidden" id="cust-door-opens" value="">
                 <div data-vox-idx="v112" class="grid grid-cols-3 gap-2">
-                  <button data-vox-idx="v113" type="button" id="btn-door-low" onclick="selectDoorFrequency('low')"
+                  <button data-vox-idx="v113" type="button" id="btn-door-low" aria-pressed="false" onclick="selectDoorFrequency('low')"
                     class="py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition" data-i18n-text="0:low">
                     Thấp<span data-vox-idx="v114" class="block text-[10px] font-normal text-slate-400 mt-0.5" data-i18n-text="0:lowrange">(1–5 lần)</span>
                   </button>
-                  <button data-vox-idx="v115" type="button" id="btn-door-med" onclick="selectDoorFrequency('med')"
+                  <button data-vox-idx="v115" type="button" id="btn-door-med" aria-pressed="false" onclick="selectDoorFrequency('med')"
                     class="py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition" data-i18n-text="0:medium">
                     Trung bình<span data-vox-idx="v116" class="block text-[10px] font-normal text-slate-400 mt-0.5" data-i18n-text="0:medrange">(6–15 lần)</span>
                   </button>
-                  <button data-vox-idx="v117" type="button" id="btn-door-high" onclick="selectDoorFrequency('high')"
+                  <button data-vox-idx="v117" type="button" id="btn-door-high" aria-pressed="false" onclick="selectDoorFrequency('high')"
                     class="py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition" data-i18n-text="0:high">
                     Cao<span data-vox-idx="v118" class="block text-[10px] font-normal text-slate-400 mt-0.5" data-i18n-text="0:highrange">(&gt;15 lần)</span>
                   </button>
@@ -612,39 +363,53 @@
           </div>
 
           <!-- STEP 6: RESULT SCREEN -->
-          <div data-vox-idx="v168" id="step-6" class="hidden -m-8 bg-[#3bb55d] text-white p-8 md:p-10 flex-1 flex flex-col justify-between">
-            <div data-vox-idx="v169">
-              <div data-vox-idx="v170" class="flex flex-wrap items-center justify-between gap-2">
+          <div data-vox-idx="v168" id="step-6" class="hidden">
+            <div data-vox-idx="v169" class="vox-results-main">
+              <div data-vox-idx="v170" class="vox-recommendation flex flex-wrap items-center justify-between gap-2">
                 <div data-vox-idx="v171">
+                  <div class="vox-card-heading" data-vox-idx="recommendation-title"><svg data-vox-idx="recommendation-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path data-vox-idx="recommendation-icon-path" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zm-8 4.5L12 12l8-4.5M12 12v9"/></svg><span data-vox-idx="recommendation-label" data-i18n-text="0:enterpriseRecommendation">Giải pháp đề xuất</span></div>
                   <h2 data-vox-idx="v172" class="text-3xl md:text-4xl font-extrabold tracking-tight" data-i18n-text="0:result">Ước tính Tiết kiệm Năng lượng</h2>
                   <p data-vox-idx="v173" class="text-emerald-100 text-sm mt-1" data-i18n-text="0:solution">Giải pháp Pin trữ lạnh thông minh VOX Cool PCM</p>
                 </div>
                 <span data-vox-idx="v174" id="res-pcm-badge" class="px-3 py-1.5 rounded-full bg-emerald-950/35 border border-emerald-200/40 text-xs font-bold tracking-wide">
                   Đề xuất: PCM -18 (44 viên)
                 </span>
+                <div class="vox-comparison" data-vox-idx="result-comparison" hidden>
+                  <h3 data-vox-idx="comparison-title" data-i18n-text="0:enterpriseComparison">Chi phí vận hành tương đối</h3>
+                  <div class="vox-comparison-row" data-vox-idx="comparison-baseline">
+                    <span data-vox-idx="comparison-baseline-label" data-i18n-text="0:enterpriseCurrent">Hiện tại</span>
+                    <span class="vox-cost-track" data-vox-idx="comparison-baseline-bar" aria-hidden="true"></span>
+                    <strong data-vox-idx="comparison-baseline-value">100%</strong>
+                  </div>
+                  <div class="vox-comparison-row" data-vox-idx="comparison-projected">
+                    <span data-vox-idx="comparison-projected-label" data-i18n-text="0:enterpriseProjected">Với VOX Cool</span>
+                    <span class="vox-cost-track vox-cost-projected" data-vox-idx="comparison-projected-bar" aria-hidden="true"></span>
+                    <strong data-vox-idx="comparison-projected-value"></strong>
+                  </div>
+                </div>
               </div>
 
-              <div data-vox-idx="v175" class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center mt-8">
-                <div data-vox-idx="v176" class="md:col-span-4 flex justify-center">
+              <div data-vox-idx="v175" class="vox-kpis">
+                <div data-vox-idx="v176" class="vox-duplicate-kpi md:col-span-4 flex justify-center">
                   <div data-vox-idx="v177" class="w-40 h-40 rounded-full border-[14px] border-white flex flex-col items-center justify-center bg-[#3bb55d] shadow-inner">
                     <span data-vox-idx="v178" id="res-pct-circle" class="text-3xl font-extrabold">19%</span>
                     <span data-vox-idx="v179" class="text-[11px] uppercase tracking-wider text-emerald-100" data-i18n-text="0:saving">Tiết kiệm</span>
                   </div>
                 </div>
 
-                <div data-vox-idx="v180" class="md:col-span-8 space-y-5">
-                  <div data-vox-idx="v181" class="flex items-center justify-between border-b border-emerald-400/50 pb-3">
+                <div data-vox-idx="v180" class="vox-kpi-grid">
+                  <div data-vox-idx="v181" class="vox-kpi vox-kpi-savings flex items-center justify-between border-b border-emerald-400/50 pb-3"><svg data-vox-idx="kpi-cost-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path data-vox-idx="kpi-cost-icon-path" d="M4 5v14h16M7 9l4 4 4-3 5 5m0-5v5h-5"/></svg>
                     <span data-vox-idx="v182" class="text-lg font-medium" data-i18n-text="0:costcut">Giảm chi phí điện vận hành:</span>
                     <span data-vox-idx="v183" id="res-pct-text" class="text-3xl font-extrabold">&darr; 19%</span>
                   </div>
-                  <div data-vox-idx="v184" class="flex items-center justify-between border-b border-emerald-400/50 pb-3">
-                    <div data-vox-idx="v185">
+                  <div data-vox-idx="v184" class="vox-kpi vox-kpi-money flex items-center justify-between border-b border-emerald-400/50 pb-3">
+                    <svg data-vox-idx="kpi-energy-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path data-vox-idx="kpi-energy-icon-path" d="M13 2L4 14h7l-1 8 10-12h-7l1-8z"/></svg><div data-vox-idx="v185" class="vox-kpi-money-copy">
                       <div data-vox-idx="v186" class="text-lg font-medium" data-i18n-text="0:annual">Tiền điện tiết kiệm hàng năm:</div>
-                      <div data-vox-idx="v187" class="text-xs text-emerald-100" data-i18n-text="0:baseline,1:monthunit">*Dựa trên mức tiêu thụ cơ sở ước tính <strong data-vox-idx="v188" id="res-base-kwh">798</strong> kWh/tháng</div>
+                      <div data-vox-idx="v187" class="vox-baseline-note text-xs text-emerald-100" data-i18n-text="0:baseline,1:monthunit">*Dựa trên mức tiêu thụ cơ sở ước tính <strong data-vox-idx="v188" id="res-base-kwh">798</strong> kWh/tháng</div>
                     </div>
                     <span data-vox-idx="v189" id="res-annual-savings" class="text-3xl font-extrabold">&darr; 6,15 triệu VNĐ</span>
                   </div>
-                  <div data-vox-idx="v190" class="flex items-center justify-between">
+                  <div data-vox-idx="v190" class="vox-kpi vox-kpi-carbon flex items-center justify-between"><svg data-vox-idx="kpi-carbon-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path data-vox-idx="kpi-carbon-icon-path" d="M4 20c2-6 6-10 12-13M6 15c-4-8 5-12 14-12 0 10-5 16-14 12z"/></svg>
                     <span data-vox-idx="v191" class="text-lg font-medium" data-i18n-text="0:co2shift">CO₂ quy đổi từ cắt tải/năm:</span>
                     <div data-vox-idx="v192" class="text-right min-w-0">
                       <div data-vox-idx="v193" id="res-co2-value" class="text-xl font-extrabold">—</div>
@@ -657,11 +422,12 @@
 
             <!-- Lead Capture Form -->
             <div data-vox-idx="v195" class="vox-lead-form no-print">
+              <div class="vox-card-heading" data-vox-idx="lead-title"><svg data-vox-idx="lead-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path data-vox-idx="lead-icon-path" d="M6 3h8l4 4v14H6V3zm8 0v5h4M9 12h6m-6 4h6"/></svg><span data-vox-idx="lead-title-label" data-i18n-text="0:enterpriseLead">Nhận báo cáo kỹ thuật</span></div>
               <div data-vox-idx="v196" class="text-sm font-bold uppercase tracking-wider mb-3" data-i18n-text="0:leadheading">Nhận báo cáo phân tích kỹ thuật chi tiết & Khảo sát miễn phí</div>
               <div data-vox-idx="v197" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <input data-vox-idx="v198" type="text" id="lead-name" placeholder="Họ và tên *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none">
-                <input data-vox-idx="v199" type="text" id="lead-company" placeholder="Tên công ty / Kho *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none">
-                <input data-vox-idx="v200" type="text" id="lead-contact" placeholder="Số điện thoại / Email *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none">
+                <div class="vox-lead-field" data-vox-idx="lead-field-name"><label data-vox-idx="lead-label-name" data-i18n-text="0:enterpriseLeadName" for="lead-name">Họ và tên *</label><input data-vox-idx="v198" type="text" id="lead-name" placeholder="Họ và tên *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
+                <div class="vox-lead-field" data-vox-idx="lead-field-company"><label data-vox-idx="lead-label-company" data-i18n-text="0:enterpriseLeadCompany" for="lead-company">Công ty / Kho</label><input data-vox-idx="v199" type="text" id="lead-company" placeholder="Tên công ty / Kho *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
+                <div class="vox-lead-field" data-vox-idx="lead-field-contact"><label data-vox-idx="lead-label-contact" data-i18n-text="0:enterpriseLeadContact" for="lead-contact">Số điện thoại / Email *</label><input data-vox-idx="v200" type="text" id="lead-contact" placeholder="Số điện thoại / Email *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
                 <button data-vox-idx="v201" onclick="submitCustomerLead()" class="px-4 py-2 bg-slate-900 hover:bg-slate-950 text-white font-bold text-sm rounded transition" data-i18n-text="0:send">
                   GỬI BÁO CÁO
                 </button>
@@ -673,13 +439,17 @@
         </div>
 
         <!-- BOTTOM BACK / NEXT BUTTONS -->
-          <div data-vox-idx="v203" id="wizard-footer" class="contents no-print">
+          <div data-vox-idx="v203" id="wizard-footer" class="no-print">
           <button data-vox-idx="v204" id="btn-prev" onclick="prevStep()" class="bg-[#2e6f40] hover:bg-[#255b34] text-white font-bold tracking-widest text-sm uppercase transition" data-i18n-text="0:back">
             BACK
           </button>
           <button data-vox-idx="v205" id="btn-next" onclick="nextStep()" class="bg-[#43b05c] hover:bg-[#389a4e] text-white font-bold tracking-widest text-sm uppercase transition" data-i18n-text="0:next">
-            NEXT
+            Tiếp theo
           </button>
+        </div>
+        <div class="vox-result-footer no-print" data-vox-idx="result-footer">
+          <p data-vox-idx="result-disclaimer" data-i18n-text="0:enterpriseEstimate">Kết quả mang tính ước tính. Hiệu quả thực tế tùy thuộc điều kiện vận hành của kho.</p>
+          <button type="button" class="vox-secondary" data-vox-idx="edit-configuration" onclick="goToStep(1)"><span data-vox-idx="edit-configuration-label" data-i18n-text="0:enterpriseEdit">Điều chỉnh cấu hình</span></button>
         </div>
       </div>
     </div>
@@ -2001,7 +1771,7 @@
     const CLIENT_LANGUAGE_REQUIRED_KEYS = ["battery","heading","restart","delete","back","next","customer","admin","nav1","nav2","nav3","nav5","nav6","roomtype","freezer","airlock","yes","no","dimensions","length","width","height","temperature","to","capacity","product","meat","produce","processed","pharma","door","tons","low","medium","high","lowrange","medrange","highrange","equipment","independent","central","tariff","business","industrial","peak","standard","offpeak","result","solution","saving","costcut","annual","baseline","monthunit","investment","co2shift","co2value","co2note","leadheading","send","capacityph","nameph","companyph","contactph","batteryalt","navtitle1","navtitle2","navtitle3","navtitle5","navtitle6","title1","title2","title3","title5","title6","calculate","pcm","payback","currency","tariffunit","leadmissing","leadsuccess","warn1","warn2","warn3","warn4","warn5","warn6","warn7"];
     const CLIENT_LANGUAGE_CACHE='voxcool_translation_defaults_v1';
     // Minimal Vietnamese fallback for dynamic labels when both JSON and cache are unavailable.
-    const CLIENT_LANGUAGE_FALLBACK_VI={"co2shift":"CO₂ quy đổi từ cắt tải/năm:","co2value":"{value} tấn CO₂","co2note":"{kwh} kWh/năm · Chưa trừ điện nạp pin","next":"NEXT","title1":"Bước 1: Kích thước & Nhiệt độ vận hành kho","title2":"Bước 2: Quy mô hàng hóa & Tần suất mở cửa","title3":"Bước 3: Cấu hình Hệ thống lạnh hiện hữu","title4":"Bước 4: Thời gian cắt tải cao điểm & Điện mặt trời","title5":"Bước 4: Biểu giá điện áp dụng","title6":"Kết quả Ước tính Tiết kiệm Năng lượng","calculate":"TÍNH TIẾT KIỆM","pcm":"Đề xuất: {name} ({count} viên)","payback":"Hoàn vốn dự kiến: ~{years} năm","currency":"VNĐ","tariffunit":"đ/kWh","leadmissing":"Vui lòng nhập Họ tên và Số điện thoại / Email để nhận báo cáo.","leadsuccess":"Đã ghi nhận thông tin! Đội ngũ kỹ thuật VOX Cool sẽ gửi báo cáo chi tiết cho bạn.","warnshift":"Vui lòng chọn thời gian cắt tải ở bước 4 trước!","warn1":"Vui lòng chọn trạng thái Phòng đệm (Có hoặc Không) trước khi tiếp tục!","warn2":"Vui lòng nhập đầy đủ kích thước Dài, Rộng, Cao (> 0) của kho!","warn3":"Vui lòng nhập đầy đủ dải nhiệt độ vận hành kho (°C)!","warn4":"Vui lòng nhập sức chứa hàng hóa của kho (tấn)!","warn5":"Vui lòng chọn tần suất mở cửa kho mỗi ngày (Thấp, Trung bình hoặc Cao)!","warn6":"Vui lòng điền đầy đủ tất cả thông tin ở bước hiện tại trước khi bấm NEXT!","warn7":"Vui lòng chọn đầy đủ các tùy chọn ở bước hiện tại trước khi bấm NEXT!","warn8":"Vui lòng chọn thời gian cắt tải trước khi bấm NEXT!"};
+    const CLIENT_LANGUAGE_FALLBACK_VI={"co2shift":"CO₂ quy đổi từ cắt tải/năm:","co2value":"{value} tấn CO₂","co2note":"{kwh} kWh/năm · Chưa trừ điện nạp pin","next":"Tiếp theo","title1":"Bước 1: Kích thước & Nhiệt độ vận hành kho","title2":"Bước 2: Quy mô hàng hóa & Tần suất mở cửa","title3":"Bước 3: Cấu hình Hệ thống lạnh hiện hữu","title4":"Bước 4: Thời gian cắt tải cao điểm & Điện mặt trời","title5":"Bước 4: Biểu giá điện áp dụng","title6":"Kết quả Ước tính Tiết kiệm Năng lượng","calculate":"TÍNH TIẾT KIỆM","pcm":"Đề xuất: {name} ({count} viên)","payback":"Hoàn vốn dự kiến: ~{years} năm","currency":"VNĐ","tariffunit":"đ/kWh","leadmissing":"Vui lòng nhập Họ tên và Số điện thoại / Email để nhận báo cáo.","leadsuccess":"Đã ghi nhận thông tin! Đội ngũ kỹ thuật VOX Cool sẽ gửi báo cáo chi tiết cho bạn.","warnshift":"Vui lòng chọn thời gian cắt tải ở bước 4 trước!","warn1":"Vui lòng chọn trạng thái Phòng đệm (Có hoặc Không) trước khi tiếp tục!","warn2":"Vui lòng nhập đầy đủ kích thước Dài, Rộng, Cao (> 0) của kho!","warn3":"Vui lòng nhập đầy đủ dải nhiệt độ vận hành kho (°C)!","warn4":"Vui lòng nhập sức chứa hàng hóa của kho (tấn)!","warn5":"Vui lòng chọn tần suất mở cửa kho mỗi ngày (Thấp, Trung bình hoặc Cao)!","warn6":"Vui lòng điền đầy đủ tất cả thông tin ở bước hiện tại trước khi bấm NEXT!","warn7":"Vui lòng chọn đầy đủ các tùy chọn ở bước hiện tại trước khi bấm NEXT!","warn8":"Vui lòng chọn thời gian cắt tải trước khi bấm NEXT!"};
     let languageDefaultsReady=false,pendingCloudTranslations=null,pendingCloudReceived=false;
     const CLIENT_LANGUAGE_ATTRIBUTES = [["#cust-capacity","placeholder","capacityph"],["#lead-name","placeholder","nameph"],["#lead-company","placeholder","companyph"],["#lead-contact","placeholder","contactph"],["#view-customer img[src='vox-battery.jpg']","alt","batteryalt"],["#nav-step-1","title","navtitle1"],["#nav-step-2","title","navtitle2"],["#nav-step-3","title","navtitle3"],["#nav-step-5","title","navtitle5"],["#nav-step-6","title","navtitle6"]];
     const CLIENT_LANGUAGE_KEY='voxcool_client_translations_v1';
@@ -2062,7 +1832,7 @@
       renderCustomerCO2(res);
     }
     function refreshClientLanguage(){
-      if(!languageDefaultsReady){scheduleSidebarFit();return;}
+      if(!languageDefaultsReady)return;
       document.querySelectorAll('[data-i18n-text]').forEach(el=>{
         if(el.id==='btn-next')return;
         const nodes=[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE);
@@ -2073,7 +1843,6 @@
       });
       CLIENT_LANGUAGE_ATTRIBUTES.forEach(([selector,attr,key])=>document.querySelectorAll(selector).forEach(el=>el.setAttribute(attr,clientText(key))));
       document.getElementById('step-title').textContent=clientText('title'+currentStep);
-      document.getElementById('btn-next').textContent=clientText(currentStep===5?'calculate':'next');
       syncTariffLabelsToCustomer();
       document.querySelectorAll('#step-5 strong:not([id])').forEach(el=>{const n=el.textContent.match(/^[\d.,]+/);if(n)el.textContent=n[0]+' '+clientText('tariffunit');});
       const msg=document.getElementById('lead-msg');if(msg.dataset.i18nMessage)msg.textContent=clientText(msg.dataset.i18nMessage);
@@ -2083,8 +1852,7 @@
         renderCustomerResult({selectedPcm:{name:'PCM -18'},pctSavings:0.193,eMonth:798,savingsYear:6152559,shiftCO2Year:0},44);
         renderCustomerCO2(null);
       }
-      scheduleSidebarFit();
-      scheduleResultFit();
+      refreshCustomerPresentation();
     }
     function setClientLanguage(lang){
       if(!languageDefaultsReady){if(lang==='en')showToast('Chưa tải được từ điển. Vui lòng tải lại trang.');return;}
@@ -2116,7 +1884,7 @@
         if(defaults.pcm.vi==='Đề xuất dòng pin: {name} ({count} viên)') defaults.pcm.vi='Đề xuất: {name} ({count} viên)';
         if(defaults.pcm.en==='Recommended PCM battery: {name} ({count} units)') defaults.pcm.en='Recommended: {name} ({count} units)';
       }
-      if(!defaults){enButton.title='Không tải được từ điển. Vui lòng tải lại trang.';document.getElementById('language-status').textContent='Không tải được translations.json. Vui lòng tải lại trang.';scheduleSidebarFit();return;}
+      if(!defaults){enButton.title='Không tải được từ điển. Vui lòng tải lại trang.';document.getElementById('language-status').textContent='Không tải được translations.json. Vui lòng tải lại trang.';return;}
       CLIENT_LANGUAGE_DEFAULTS=defaults;languageDefaultsReady=true;
       try{clientTranslations=normalizeTranslations(JSON.parse(localStorage.getItem(CLIENT_LANGUAGE_KEY)||'{}'));}catch(_){}
       if(pendingCloudReceived){clientTranslations=normalizeTranslations(pendingCloudTranslations);try{localStorage.setItem(CLIENT_LANGUAGE_KEY,JSON.stringify(clientTranslations));}catch(_){}}
@@ -2690,6 +2458,86 @@ let lastRestartBackup = null;
       };
     }
 
+    // Companion readouts use the existing form fields and last calculated result.
+    const customerView = document.getElementById('view-customer');
+    const presentationLabels = {
+      'cust-length': ['enterpriseLength', 'm'],
+      'cust-width': ['enterpriseWidth', 'm'],
+      'cust-height': ['enterpriseHeight', 'm'],
+      'cust-temp': ['enterpriseLower', '°C'],
+      'cust-temp-to': ['enterpriseUpper', '°C']
+    };
+    const presentationElement = key => customerView.querySelector('[data-vox-idx="' + key + '"]');
+
+    function refreshRoomReadouts() {
+      const dimensions = ['cust-length', 'cust-width', 'cust-height'].map(id => getNumSafe(id, null));
+      const volume = dimensions.every(n => n > 0) ? dimensions.reduce((a, b) => a * b) : null;
+      const temperatures = ['cust-temp', 'cust-temp-to'].map(id => getNumSafe(id, null));
+      const range = temperatures.every(Number.isFinite)
+        ? temperatures.sort((a, b) => a - b).map(n => formatCustomerNumber(n, 0, 2)).join(' ' + clientText('to') + ' ') + ' °C'
+        : '—';
+      const volumeText = volume === null ? '—' : formatCustomerNumber(volume, 0, 2) + ' m³';
+      presentationElement('room-volume').textContent = volumeText;
+      presentationElement('result-subtitle').textContent = [clientText('freezer'), volumeText, range].join(' / ');
+      const field = presentationLabels[activeInputId];
+      presentationElement('keypad-field').textContent = field ? clientText(field[0]) : '';
+      const value = field && document.getElementById(activeInputId).value;
+      presentationElement('keypad-value').textContent = value ? value + ' ' + field[1] : '—';
+      Object.keys(presentationLabels).forEach(id => {
+        const input = document.getElementById(id);
+        input.classList.toggle('vox-keypad-target', id === activeInputId);
+        input.setAttribute('aria-label', clientText(presentationLabels[id][0]));
+      });
+    }
+
+    function refreshCustomerPresentation() {
+      if (!languageDefaultsReady) return;
+      const index = CUSTOMER_STEPS.indexOf(currentStep);
+      customerView.dataset.step = currentStep;
+      document.documentElement.lang = currentClientLang;
+      CUSTOMER_STEPS.forEach((step, position) => {
+        const nav = document.getElementById('nav-step-' + step);
+        nav.classList.toggle('vox-step-complete', position < index);
+        if (step === currentStep) nav.setAttribute('aria-current', 'step');
+        else nav.removeAttribute('aria-current');
+      });
+      document.getElementById('btn-prev').disabled = index === 0;
+      ['vi', 'en'].forEach(lang => {
+        document.getElementById('btn-lang-' + lang).setAttribute('aria-pressed', String(currentClientLang === lang));
+      });
+      const customerLabel = (key, fallback) => clientText(clientTranslations[key] ? key : fallback);
+      presentationElement('v45').textContent = customerLabel('restart', 'enterpriseRestart');
+      document.getElementById('btn-prev').textContent = customerLabel('back', 'enterpriseBack');
+      const nextLabel = customerLabel('next', 'enterpriseNext');
+      document.getElementById('btn-next').textContent = currentStep === 5 ? clientText('calculate')
+        : currentClientLang === 'vi' && /^next$/i.test(nextLabel.trim()) ? clientText('enterpriseNext') : nextLabel;
+      presentationElement('v201').textContent = customerLabel('send', 'enterpriseReportCTA');
+      const title = document.getElementById('step-title');
+      const titleKey = 'title' + currentStep;
+      const presentationTitle = {1: 'enterpriseRoomTitle', 6: 'enterpriseResultTitle'}[currentStep];
+      title.textContent = clientText(clientTranslations[titleKey] || !presentationTitle ? titleKey : presentationTitle);
+      presentationElement('room-subtitle').textContent = clientText('enterpriseRoomSubtitle');
+      refreshRoomReadouts();
+
+      const comparison = presentationElement('result-comparison');
+      const remaining = (1 - lastCustomerResult?.res.pctSavings) * 100;
+      comparison.hidden = !Number.isFinite(remaining);
+      if (comparison.hidden) return;
+      const domain = Math.max(100, remaining);
+      presentationElement('comparison-baseline-bar').style.setProperty('--vox-bar', 10000 / domain + '%');
+      presentationElement('comparison-projected-bar').style.setProperty('--vox-bar', Math.max(0, remaining) * 100 / domain + '%');
+      presentationElement('comparison-projected-value').textContent = formatCustomerNumber(remaining) + '%';
+    }
+
+    function initCustomerPresentation() {
+      const room = document.getElementById('step-1');
+      room.addEventListener('input', () => queueMicrotask(refreshRoomReadouts));
+      room.addEventListener('focusin', refreshRoomReadouts);
+      room.addEventListener('click', event => {
+        if (event.target.closest('.numpad-btn')) refreshRoomReadouts();
+      });
+    }
+
     const stepTitles = {
       1: 'Bước 1: Kích thước & Nhiệt độ vận hành kho',
       2: 'Bước 2: Quy mô hàng hóa & Tần suất mở cửa',
@@ -2775,8 +2623,7 @@ if (getNumSafe('cust-temp', null) === null || getNumSafe('cust-temp-to', null) =
       document.getElementById('step-title').textContent = clientText('title' + step);
       document.getElementById('wizard-footer').classList.toggle('hidden', step === 6);
       document.body.classList.toggle('vox-step6', step === 6);
-      if (step === 6) scheduleResultFit();
-      document.getElementById('btn-next').textContent = clientText(step === 5 ? 'calculate' : 'next');
+      refreshCustomerPresentation();
     }
 
     function nextStep() {
@@ -2795,12 +2642,7 @@ if (getNumSafe('cust-temp', null) === null || getNumSafe('cust-temp-to', null) =
       });
 
       // Reset Bước 2: Tần suất mở cửa (Thấp / Trung bình / Cao)
-      custDoorFreqLevel = null;
-      const neutralDoorCls = 'py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition';
-      ['low', 'med', 'high'].forEach(lv => {
-        const b = document.getElementById(`btn-door-${lv}`);
-        if (b) b.className = neutralDoorCls;
-      });
+      selectDoorFrequency(null);
 
       // Reset Bước 3, 4, 5: Bỏ tick toàn bộ radio/checkbox và đưa nhãn về viền xám
       document.querySelectorAll('#step-3 input[type="radio"], #step-5 input[type="radio"]').forEach(r => {
@@ -2858,11 +2700,8 @@ function highlightRadioGroup(name) {
     }
     function selectDoorFrequency(level) {
       custDoorFreqLevel = level;
-      const activeCls = 'py-3 px-2 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold text-xs text-center transition';
-      const inactiveCls = 'py-3 px-2 rounded-lg border-2 border-slate-200 bg-white text-slate-600 font-semibold text-xs text-center hover:border-slate-300 transition';
-      ['low', 'med', 'high'].forEach(lv => {
-        const btn = document.getElementById(`btn-door-${lv}`);
-        if (btn) btn.className = (lv === level) ? activeCls : inactiveCls;
+      ['low', 'med', 'high'].forEach(option => {
+        document.getElementById(`btn-door-${option}`).setAttribute('aria-pressed', String(option === level));
       });
     }
 
@@ -3030,7 +2869,7 @@ const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.va
       const isCust = mode === 'customer';
       document.getElementById('view-customer').classList.toggle('hidden', !isCust);
       document.getElementById('view-admin').classList.toggle('hidden', isCust);
-      if(isCust)scheduleSidebarFit();
+      if(isCust)refreshCustomerPresentation();
 
       document.getElementById('btn-switch-customer').className = isCust
         ? 'px-3.5 py-1.5 rounded-md text-sm font-semibold bg-emerald-500 text-slate-950 shadow transition'
@@ -3425,137 +3264,8 @@ const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.v
     }
 
 
-    let resultFitFrame = 0;
-    let resultFitObserver;
-    function scheduleResultFit() {
-      if (resultFitFrame) return;
-      resultFitFrame = requestAnimationFrame(() => {
-        resultFitFrame = 0;
-        fitResultContact();
-      });
-    }
-    function fitResultContact() {
-      const panel = document.getElementById('step-6');
-      if (!panel || panel.classList.contains('hidden') || !panel.getClientRects().length) return;
-      const result = panel.firstElementChild, contact = panel.lastElementChild;
-      const card = panel.closest('[class~="overflow-hidden"]');
-      if (!result || !contact || !card) return;
-      // Remove only previous runtime adjustments before measuring the original design.
-      panel.removeAttribute('data-result-fit');
-      panel.style.removeProperty('--vox-result-height');
-      panel.style.removeProperty('--vox-contact-shift');
-      panel.style.removeProperty('--vox-result-scale');
-      const bounds = card.getBoundingClientRect();
-      const scale = card.offsetHeight ? bounds.height / card.offsetHeight : 1;
-      if (!(scale > 0)) return;
-      const p = panel.getBoundingClientRect();
-      const c = contact.getBoundingClientRect();
-      const r = result.getBoundingClientRect();
-      const grid = contact.querySelector('.grid');
-      const controls = grid ? Array.from(grid.children).map(el => el.getBoundingClientRect()) : [];
-      const bottom = Math.max(c.bottom, ...controls.map(x => x.bottom));
-      const limit = Math.min(bounds.bottom - 8 * scale, p.bottom - 16 * scale);
-      const excess = Math.max(0, (bottom - limit) / scale);
-      if (excess <= 1) return;
-      // First consume only the existing gap, without moving or resizing the result card.
-      const gap = Math.max(0, (c.top - r.bottom) / scale - 8);
-      const shift = Math.min(excess, gap);
-      panel.style.setProperty('--vox-contact-shift', -shift + 'px');
-      panel.setAttribute('data-result-fit', 'gap');
-      const remaining = excess - shift;
-      if (remaining <= 1) return;
-      // If the old design cannot fit, modestly compress the result block vertically
-      // by scaling its contents uniformly. Keep the original width and its background.
-      const resultHeight = r.height / scale;
-      const factor = Math.max(0.85, 1 - remaining / Math.max(1, resultHeight));
-      panel.style.setProperty('--vox-result-scale', String(factor));
-      panel.style.setProperty('--vox-result-height', Math.max(1, resultHeight * factor) + 'px');
-      panel.style.setProperty('--vox-contact-shift', -(shift + resultHeight * (1-factor)) + 'px');
-      panel.setAttribute('data-result-fit', 'compact');
-      // Extreme custom text or tiny viewport: allow scrolling rather than cutting fields.
-      const after = contact.getBoundingClientRect();
-      if (after.bottom > limit + scale) panel.setAttribute('data-result-fit', 'scroll');
-    }
-    function initResultFit() {
-      const panel = document.getElementById('step-6');
-      if (!panel) return;
-      if (typeof ResizeObserver === 'function') {
-        resultFitObserver = new ResizeObserver(scheduleResultFit);
-        const card = panel.closest('[class~="overflow-hidden"]');
-        if (card) resultFitObserver.observe(card);
-      }
-      window.addEventListener('resize', scheduleResultFit);
-      if (document.fonts) document.fonts.ready.then(scheduleResultFit);
-      scheduleResultFit();
-    }
-    let sidebarFitFrame=0;
-    function scheduleSidebarFit(){
-      if(sidebarFitFrame)return;
-      sidebarFitFrame=requestAnimationFrame(()=>{sidebarFitFrame=0;fitSidebarLabels();});
-    }
-    // Measure both languages without changing live label text or triggering repeated layout.
-    function sidebarTextFits(ctx,text,width){
-      const words=String(text).trim().split(/\s+/).filter(Boolean);
-      let line='',lines=1;
-      for(const word of words){
-        if(ctx.measureText(word).width>width)return false;
-        const next=line?line+' '+word:word;
-        if(ctx.measureText(next).width<=width)line=next;
-        else{lines++;line=word;if(lines>2)return false;}
-      }
-      return true;
-    }
-    function sharedSidebarSize(metrics,measure){
-      if(!metrics.length)return 10;
-      let high=Math.min(...metrics.map(m=>Math.min(m.base,m.space/2.2)));
-      high=Math.max(0.1,high);
-      const fits=size=>metrics.every(m=>m.texts.every(text=>measure(m,text,size)));
-      if(fits(high))return high;
-      let low=0.1;
-      for(let i=0;i<14;i++){const mid=(low+high)/2;if(fits(mid))low=mid;else high=mid;}
-      return Math.max(0.1,Math.floor(low*100)/100);
-    }
-    const sidebarMeasureCanvas=document.createElement('canvas');
-    const sidebarMeasureContext=sidebarMeasureCanvas.getContext('2d');
-    function fitSidebarLabels(){
-      const sidebar=document.querySelector('#view-customer aside');
-      if(!sidebar||!sidebar.clientWidth||!sidebarMeasureContext)return;
-      const metrics=[];
-      sidebar.querySelectorAll('.step-nav .nav-txt').forEach(label=>{
-        const item=label.closest('.step-nav'),icon=item.querySelector('.nav-ico');
-        if(!item.clientWidth||!item.clientHeight)return;
-        const css=getComputedStyle(label),itemCss=getComputedStyle(item);
-        const key=label.dataset.i18nText?.split(':')[1];
-        const texts=languageDefaultsReady&&key?['vi','en'].map(lang=>clientTranslations[key]?.[lang]??CLIENT_LANGUAGE_DEFAULTS[key]?.[lang]??label.textContent):[label.textContent];
-        const base=parseFloat(css.getPropertyValue('--vox-nav-base-size'))||10;
-        const border=Math.max(parseFloat(itemCss.borderLeftWidth)||0,parseFloat(itemCss.borderRightWidth)||0,4);
-        const width=Math.max(1,Math.min(label.clientWidth,item.offsetWidth-2*border-(parseFloat(itemCss.paddingLeft)||0)-(parseFloat(itemCss.paddingRight)||0))-1);
-        const space=Math.max(1,item.clientHeight-(icon?icon.offsetHeight:0)-(parseFloat(itemCss.paddingTop)||0)-(parseFloat(itemCss.paddingBottom)||0)-(parseFloat(itemCss.rowGap)||0));
-        metrics.push({base,width,space,texts,fontFamily:css.fontFamily,fontWeight:css.fontWeight,fontStyle:css.fontStyle,letterSpacing:css.letterSpacing});
-      });
-      if(!metrics.length)return;
-      const ctx=sidebarMeasureContext;
-      const size=sharedSidebarSize(metrics,(m,text,size)=>{
-        ctx.font=m.fontStyle+' '+m.fontWeight+' '+size+'px '+m.fontFamily;
-        if('letterSpacing' in ctx)ctx.letterSpacing=m.letterSpacing==='normal'?'0px':m.letterSpacing;
-        return sidebarTextFits(ctx,text,m.width);
-      });
-      const value=size+'px';
-      if(sidebar.style.getPropertyValue('--vox-nav-shared-size')!==value)sidebar.style.setProperty('--vox-nav-shared-size',value);
-    }
-    function initSidebarFit(){
-      const sidebar=document.querySelector('#view-customer aside');if(!sidebar)return;
-      if(typeof ResizeObserver==='function'){
-        const observer=new ResizeObserver(scheduleSidebarFit);observer.observe(sidebar);
-        sidebar.querySelectorAll('.step-nav,.nav-ico').forEach(el=>observer.observe(el));
-      }
-      window.addEventListener('resize',scheduleSidebarFit);
-      if(document.fonts){document.fonts.ready.then(scheduleSidebarFit);document.fonts.addEventListener?.('loadingdone',scheduleSidebarFit);}
-      scheduleSidebarFit();
-    }
     loadAdminBg();
-    initSidebarFit();
-    initResultFit();
+    initCustomerPresentation();
     initClientLanguage();
     async function initializePcmConfig() {
     if (!await loadPcmCatalog()) return;
@@ -3572,15 +3282,24 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   </script>
 <!-- ===== VOX: XEM TRƯỚC & CHỈNH GIAO DIỆN KHÁCH ===== -->
 <script>
+  // Saved layout rules belong to the layout they were authored against.
+  const CUSTOMER_THEME_STORAGE_KEY = 'voxcool_theme_dark_industrial_v1';
+  const CUSTOMER_THEME_CLOUD_ID = 'client_theme_dark_industrial_v1';
+
 (() => {
   // Muốn mọi khách thấy giao diện mới: bấm "Sao chép mã giao diện", dán thay chữ null bên dưới rồi Commit
   const PUBLISHED = null;
 
-  const KEY = 'voxcool_theme_v1';
+  const KEY = CUSTOMER_THEME_STORAGE_KEY;
   const FONTS = ['Inter', 'Be Vietnam Pro', 'Roboto', 'Montserrat', 'Open Sans', 'Arial', 'Times New Roman'];
   const root = document.getElementById('view-customer');
   const isPreview = new URLSearchParams(location.search).has('preview') && window.self !== window.top;
   const $ = id => document.getElementById(id);
+  const languageControls = document.querySelector('.vox-language');
+  const themeElements = () => [...root.querySelectorAll('*'), languageControls, ...languageControls.querySelectorAll('*')];
+  const themeContains = el => root.contains(el) || languageControls.contains(el);
+  const findThemeElement = selector => root.querySelector(selector) ||
+    (languageControls.matches(selector) ? languageControls : languageControls.querySelector(selector));
 
   const empty = () => ({ pageBg: '', font: '', rules: {}, texts: {}, blocks: [], locks: {}, lockAll: false });
   const clone = obj => JSON.parse(JSON.stringify(obj));
@@ -3601,7 +3320,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   let runtimeThemeId = 0;
   const runtimeThemePrefix = 'runtime-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-';
   function tagAllElements() {
-    const elements = Array.from(root.querySelectorAll('*')).filter(el => !el.classList.contains('vox-block'));
+    const elements = themeElements().filter(el => !el.classList.contains('vox-block'));
     const reserved = new Set(elements.map(el => el.dataset.voxIdx).filter(Boolean));
     const seen = new Set();
     for (const el of elements) {
@@ -3649,7 +3368,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     el.textContent = val;
   }
   function restoreAllTexts() {
-    root.querySelectorAll('*').forEach(el => {
+    themeElements().forEach(el => {
       if (origTexts.has(el)) el.textContent = origTexts.get(el);
     });
   }
@@ -3738,8 +3457,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       }
       if (r.font) t.style.setProperty('font-family', `'${r.font}', sans-serif`, 'important');
       if (r.size) {
-        if(t.classList.contains('nav-txt'))t.style.setProperty('--vox-nav-base-size',r.size+'px');
-        else t.style.setProperty('font-size', r.size + 'px', 'important');
+        t.style.setProperty('font-size', r.size + 'px', 'important');
       }
       if (r.style === 'normal') {
         t.style.setProperty('font-weight', '400', 'important');
@@ -3768,11 +3486,11 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (bar.w !== undefined) css += `#view-customer .step-nav.step-active{border-left-width:${bar.w}px!important}`;
     style.textContent = css;
 
-    root.querySelectorAll('*').forEach(clearInlineRule);
-    root.querySelectorAll('[data-vox-lock]').forEach(e => e.removeAttribute('data-vox-lock'));
+    themeElements().forEach(clearInlineRule);
+    themeElements().filter(el => el.hasAttribute('data-vox-lock')).forEach(e => e.removeAttribute('data-vox-lock'));
     for (const [k, v] of Object.entries(theme.locks || {})) {
       if (!v) continue;
-      try { const e = root.querySelector(k); if (e) e.setAttribute('data-vox-lock', '1'); } catch (_) {}
+      try { const e = findThemeElement(k); if (e) e.setAttribute('data-vox-lock', '1'); } catch (_) {}
     }
     root.querySelectorAll('img[data-vox-src]').forEach(i => {
       const rr = theme.rules[keyOf(i)];
@@ -3781,7 +3499,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
     for (const [sel, r] of Object.entries(theme.rules || {})) {
       try {
-        const el = root.querySelector(sel);
+        const el = findThemeElement(sel);
         if (el) applyInlineRule(el, r);
       } catch (e) {}
     }
@@ -3797,13 +3515,12 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     restoreAllTexts();
     for (const [sel, txt] of Object.entries(theme.texts || {})) {
       try {
-        const el = root.querySelector(sel);
+        const el = findThemeElement(sel);
         // The current step title is runtime state, not a saved theme label.
         if (el && el.id !== 'step-title' && !el.classList.contains('vox-block')) setLeafText(el, txt);
       } catch (e) {}
     }
-    scheduleSidebarFit();
-    scheduleResultFit();
+    refreshCustomerPresentation();
   }
 
   function renderBlocks() {
@@ -3844,7 +3561,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
 
   /* ---------- Trang xem trước: công cụ chỉnh sửa ---------- */
-  document.querySelector('header').style.display = 'none';
+  document.querySelector('header').classList.add('vox-editor-header');
   window.validateStepInputs = () => true;
   switchMode('customer');
 
@@ -3902,7 +3619,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       <label class="row lockall" title="Khoá nội dung, kích thước, vị trí của TẤT CẢ ô. Chỉ còn đổi màu / phông chữ.">🔒 Khoá cứng TẤT CẢ ô <input type="checkbox" id="vt-lockall"></label>
       <small>Bấm vào chữ hoặc ô bất kỳ để sửa. <b>Giữ Shift + bấm</b> để chọn nhiều ô, rồi kéo hoặc canh cùng lúc. Tắt chế độ chỉnh để chuyển bước.</small>
       <hr><b>Toàn trang</b>
-      <label class="row">Màu nền <input type="color" data-g="pageBg" value="#f4f7f9"></label>
+      <label class="row">Màu nền <input type="color" data-g="pageBg" value="#030b18"></label>
       <label class="row">Phông chữ <select data-g="font">${opts}</select></label>
       <label class="row">Màu cột trái <input type="color" data-grp="side" value="#1e293b"></label>
       <label class="row">Màu nút BACK / NEXT <input type="color" data-grp="nav" value="#43b05c"></label>
@@ -3977,7 +3694,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   const box = document.body.appendChild(document.createElement('div'));
   box.id = 'vox-box';
   box.innerHTML = '<i title="Kéo để đổi kích thước"></i>';
-  tool.querySelector('[data-g="pageBg"]').value = theme.pageBg || '#f4f7f9';
+  tool.querySelector('[data-g="pageBg"]').value = theme.pageBg || '#030b18';
   tool.querySelector('[data-g="font"]').value = theme.font || '';
 
   const history = [];
@@ -3997,7 +3714,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (!history.length) return;
     theme = JSON.parse(history.pop());
     updateUndoBtn();
-    tool.querySelector('[data-g="pageBg"]').value = theme.pageBg || '#f4f7f9';
+    tool.querySelector('[data-g="pageBg"]').value = theme.pageBg || '#030b18';
     tool.querySelector('[data-g="font"]').value = theme.font || '';
     refresh();
     const alive = el => !el ? null : document.body.contains(el) ? el : $(el.id);
@@ -4296,7 +4013,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   function applyGroupColor(g, color) {
     pushHistory();
     (GROUPS[g] || []).forEach(q => {
-      const el = root.querySelector(q);
+      const el = findThemeElement(q);
       if (!el) return;
       const k = keyOf(el);
       theme.rules[k] = { ...(theme.rules[k] || {}), bg: color };
@@ -4306,7 +4023,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
   function syncGrpPickers() {
     Object.entries(GROUPS).forEach(([g, qs]) => {
-      const el = root.querySelector(qs[0]), inp = tool.querySelector(`[data-grp="${g}"]`);
+      const el = findThemeElement(qs[0]), inp = tool.querySelector(`[data-grp="${g}"]`);
       if (el && inp) inp.value = hex(getComputedStyle(el).backgroundColor);
     });
   }
@@ -4513,7 +4230,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     }
     if (a === 'reset') {
       if (theme.lockAll) { msg('Đang khoá cứng tất cả. Hãy tắt khoá trước khi về mặc định.'); return; }
-      const lockedKept = k => { try { const e = root.querySelector(k); return !!e && isLocked(e); } catch (_) { return false; } };
+      const lockedKept = k => { try { const e = findThemeElement(k); return !!e && isLocked(e); } catch (_) { return false; } };
       const keepRules = Object.keys(theme.rules || {}).filter(lockedKept);
       const keepTexts = Object.keys(theme.texts || {}).filter(lockedKept);
       const keepBlocks = (theme.blocks || []).filter(b => { const e = $(b.id); return !!e && isLocked(e); });
@@ -4547,14 +4264,14 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (!editing()) return;
     const raw = e.target;
     const cell = raw.closest && raw.closest('.nav-ico, .nav-txt');
-    const t = (cell && root.contains(cell)) ? cell : ((raw.closest && raw.closest('svg') && root.contains(raw)) ? raw.closest('svg') : raw);
+    const t = (cell && themeContains(cell)) ? cell : ((raw.closest && raw.closest('svg') && themeContains(raw)) ? raw.closest('svg') : raw);
     if (box.contains(raw) && sel && !isLocked(sel)) {
       const r = sel.getBoundingClientRect();
       drag = { mode: 'size', x: e.clientX, y: e.clientY, w: r.width, h: r.height, saved: false };
       e.preventDefault();
       return;
     }
-    if (!root.contains(t)) return;
+    if (!themeContains(t)) return;
     e.preventDefault();
     if (t.id === 'wizard-footer') { multi = []; select(t); return; } // khung chung BACK / NEXT: chọn được (để xóa nền/khung) nhưng không kéo
     startMove(e, t);
@@ -4632,7 +4349,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   });
 
   ['mousedown', 'click', 'dblclick'].forEach(type => document.addEventListener(type, e => {
-    if (editing() && root.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+    if (editing() && themeContains(e.target)) { e.preventDefault(); e.stopPropagation(); }
   }, true));
   $('vt-edit').addEventListener('change', () => { document.body.classList.toggle('vox-editing', editing()); place(); });
   document.body.classList.add('vox-editing');
@@ -4690,9 +4407,9 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     if (!el || el.dataset.g !== 'pageBg') return;   // chỉ ô "Màu nền toàn trang" của công cụ chỉnh giao diện
     applyGlobalPageBg(el.value);
     try {
-      const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+      const theme = JSON.parse(localStorage.getItem(CUSTOMER_THEME_STORAGE_KEY) || '{}');
       theme.__pageBg = el.value;
-      localStorage.setItem('voxcool_theme_v1', JSON.stringify(theme));
+      localStorage.setItem(CUSTOMER_THEME_STORAGE_KEY, JSON.stringify(theme));
     } catch (_) {}
   }, true);
 
@@ -4713,7 +4430,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   };
   async function sbFetchAll() {
     try {
-      const res = await fetch(SB_URL + '?select=id,data,updated_at', { headers: HEADERS });
+      const res = await fetch(SB_URL + '?select=id,data,updated_at&id=in.(fixed_config,client_translations,' + CUSTOMER_THEME_CLOUD_ID + ')', { headers: HEADERS });
       return res.ok ? await res.json() : null;
     } catch (e) { return null; }
   }
@@ -4736,11 +4453,11 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   document.addEventListener('click', (e) => {
     if (e.target && e.target.dataset && e.target.dataset.a === 'save') {
       setTimeout(async () => {
-        const theme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+        const theme = JSON.parse(localStorage.getItem(CUSTOMER_THEME_STORAGE_KEY) || '{}');
         const curBg = getComputedStyle(document.documentElement).getPropertyValue('--vox-page-bg').trim();
         if (curBg) theme.__pageBg = curBg;
-        localStorage.setItem('voxcool_theme_v1', JSON.stringify(theme));
-        await sbUpsert('client_theme', theme);
+        localStorage.setItem(CUSTOMER_THEME_STORAGE_KEY, JSON.stringify(theme));
+        await sbUpsert(CUSTOMER_THEME_CLOUD_ID, theme);
       }, 100);
     }
   }, true);
@@ -4766,19 +4483,19 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       if (typeof recalcAdmin === 'function') recalcAdmin();
     }
 
-    const themeRow = rows.find(r => r.id === 'client_theme');
+    const themeRow = rows.find(r => r.id === CUSTOMER_THEME_CLOUD_ID);
     if (themeRow && themeRow.data) {
       if (themeRow.data.__pageBg) applyGlobalPageBg(themeRow.data.__pageBg);
       const themeStr = JSON.stringify(themeRow.data);
-      if (localStorage.getItem('voxcool_theme_v1') !== themeStr) {
-        localStorage.setItem('voxcool_theme_v1', themeStr);
-        window.dispatchEvent(new StorageEvent('storage', { key: 'voxcool_theme_v1', newValue: themeStr }));
+      if (localStorage.getItem(CUSTOMER_THEME_STORAGE_KEY) !== themeStr) {
+        localStorage.setItem(CUSTOMER_THEME_STORAGE_KEY, themeStr);
+        window.dispatchEvent(new StorageEvent('storage', { key: CUSTOMER_THEME_STORAGE_KEY, newValue: themeStr }));
       }
     }
   }
 
   try {
-    const savedTheme = JSON.parse(localStorage.getItem('voxcool_theme_v1') || '{}');
+    const savedTheme = JSON.parse(localStorage.getItem(CUSTOMER_THEME_STORAGE_KEY) || '{}');
     if (savedTheme.__pageBg) applyGlobalPageBg(savedTheme.__pageBg);
   } catch (_) {}
 
@@ -4787,30 +4504,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 })();
 </script>
 <!-- ===== NÚT BACK / NEXT: GIỮ ĐỊNH DẠNG TỰ CHỈNH Ở BƯỚC 1 CHO CÁC BƯỚC 2 -> 5 ===== -->
-<style id="vox-free-back-next">
-  /* Phá bỏ lưới grid-cols-2 và chiều cao cố định h-14 của khung bao ngoài để 2 nút tự do hoàn toàn */
-  #view-customer #wizard-footer {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    height: auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    background: transparent !important;
-  }
-  #view-customer #wizard-footer #btn-prev,
-  #view-customer #wizard-footer #btn-next {
-    flex: none !important;
-    position: relative !important;
-  }
-  /* Cả ô là vùng bấm (cỡ tự chỉnh trong công cụ sẽ được ưu tiên) */
-  #view-customer #wizard-footer #btn-prev,
-  #view-customer #wizard-footer #btn-next {
-    height: 48px;
-    padding: 0 28px;
-    cursor: pointer;
-  }
-</style>
+
 
 <script>
 (() => {
@@ -4861,9 +4555,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     writeInlineMap(btnPrev, savedPrev);
     writeInlineMap(btnNext, savedNext);
 
-    btnNext.style.setProperty('white-space', 'nowrap', 'important');
-    btnNext.style.setProperty('overflow', 'hidden', 'important');
-    btnNext.style.setProperty('text-overflow', 'ellipsis', 'important');
   }
 
   ['input', 'change', 'pointerup', 'mouseup'].forEach(ev => {
@@ -4930,7 +4621,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
         });
       }
     });
-    scheduleSidebarFit();
   }
 
   // Bắt mọi thao tác chọn phông chữ, đổi màu chữ, kéo thả hoặc chuyển bước
@@ -4941,30 +4631,12 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   setTimeout(syncSidebarColumn, 350);
 })();
 </script>
-<!-- ===== GIỮ TRANG Ở VỊ TRÍ (0,0) KHI Ở GIAO DIỆN KHÁCH ===== -->
-<script>
-(() => {
-  const pin = () => {
-    const vc = document.getElementById('view-customer');
-    if (vc && !vc.classList.contains('hidden') && (window.scrollX || window.scrollY)) window.scrollTo(0, 0);
-  };
-  window.addEventListener('scroll', pin, { passive: true });
-  window.addEventListener('load', pin);
-  window.addEventListener('resize', pin);
-  setTimeout(pin, 300);
-})();
-</script>
   <!-- ===================================================================== -->
 <!-- VOX PATCH: KHUNG THIẾT KẾ CỐ ĐỊNH (KHÁCH THẤY GIỐNG MÁY BẠN) + ĐỒNG BỘ CÓ BÁO LỖI -->
 <!-- ===================================================================== -->
 <style id="vox-stage-style">
   /* Khách mới (chưa có giao diện lưu trên máy): ẩn tối đa 2,5 giây chờ tải giao diện từ cloud, tránh nháy giao diện mặc định */
   html.vox-pending #view-customer { visibility: hidden; }
-  /* Khi bật khung thiết kế: cố định cỡ chữ gốc để rem giống nhau trên mọi máy */
-  html.vox-stage-on { font-size: 16px; }
-  html.vox-stage-on #view-customer { transform-origin: 0 0; max-width: none; }
-  html.vox-stage-on #view-customer > .grid { height: var(--vox-grid-h) !important; }
-  html.vox-stage-on #view-customer img[src="vox-battery.jpg"], html.vox-stage-on #view-customer img[data-vox-src="vox-battery.jpg"] { max-height: var(--vox-img-maxh) !important; }
   #vox-debug { position: fixed; left: 8px; bottom: 8px; z-index: 2147483647; background: rgba(15,23,42,.93); color: #e2e8f0;
     font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 8px 10px; border-radius: 8px; white-space: pre; pointer-events: none; }
 </style>
@@ -4973,8 +4645,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 (() => {
   const SB_URL = 'https://mpjeonfkdhnimuaazxog.supabase.co/rest/v1/voxcool_settings';
   const SB_KEY = 'sb_publishable_rfTySRdDFPTnh3UT-vJ-uw_SJ9-RbAP';
-  const KEY = 'voxcool_theme_v1';
-  const HEADER_H = 80;                         // chiều cao thanh đầu trang (h-20)
+  const KEY = CUSTOMER_THEME_STORAGE_KEY;
   const qs = new URLSearchParams(location.search);
   const isPreview = qs.has('preview') && window.self !== window.top;
   const debugOn = qs.has('debug');
@@ -4982,7 +4653,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   const vc = document.getElementById('view-customer');
   if (!vc) return;
 
-  const info = { cloud: 'chưa gọi', poll: '—', scale: '—' };
+  const info = { cloud: 'chưa gọi', poll: '—' };
   const readTheme = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   let hadLocal = false;
   try { hadLocal = !!localStorage.getItem(KEY); } catch (e) {}
@@ -4991,41 +4662,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     root.classList.add('vox-pending');
     setTimeout(() => root.classList.remove('vox-pending'), 2500);
   }
-
-  /* ---------- 1. KHUNG THIẾT KẾ: co/giãn vừa màn hình của khách ---------- */
-  function clearStage() {
-    root.classList.remove('vox-stage-on');
-    ['width', 'height', 'transform', 'margin-left', 'margin-top', 'margin-bottom'].forEach(p => vc.style.removeProperty(p));
-  }
-  function fit() {
-    if (isPreview) return;                                  // khi đang chỉnh: giữ nguyên 1:1
-    if (vc.classList.contains('hidden')) { clearStage(); return; }   // đang ở Admin: không co
-    const stage = readTheme().stage;
-    if (!stage || !(stage.w >= 600) || !(stage.h >= 400)) { clearStage(); info.scale = 'tắt (chưa có khung thiết kế)'; paintDebug(); return; }
-    const W = Math.round(stage.w);
-    const H = Math.max(300, Math.round(stage.h) - HEADER_H);
-    const meta = document.querySelector('meta[name="viewport"]');
-    if (meta && screen.width < 1024 && !meta.dataset.voxSet) { meta.dataset.voxSet = '1'; meta.content = 'width=' + W; }
-    const hdr = document.querySelector('header');
-    const hh = hdr ? hdr.offsetHeight : HEADER_H;
-    const vw = root.clientWidth, vh = window.innerHeight - hh;
-    const s = Math.min(vw / W, vh / H);
-    root.classList.add('vox-stage-on');
-    vc.style.setProperty('--vox-grid-h', H + 'px');
-    vc.style.setProperty('--vox-img-maxh', Math.round(stage.h * 0.55) + 'px');
-    vc.style.setProperty('width', W + 'px', 'important');
-    vc.style.setProperty('height', H + 'px', 'important');
-    vc.style.setProperty('transform', 'scale(' + s + ')');
-    vc.style.setProperty('margin-left', Math.max(0, (vw - W * s) / 2) + 'px');
-    vc.style.setProperty('margin-top', Math.max(0, (vh - H * s) / 2) + 'px');
-    vc.style.setProperty('margin-bottom', (H * (s - 1)) + 'px');
-    info.scale = s.toFixed(3) + ' (khung ' + W + '×' + (H + HEADER_H) + ')';
-    paintDebug();
-  }
-  window.addEventListener('resize', fit);                   // đổi cỡ cửa sổ hoặc zoom trình duyệt
-  window.addEventListener('storage', e => { if (!e.key || e.key === KEY) fit(); });
-  new MutationObserver(fit).observe(vc, { attributes: true, attributeFilter: ['class'] });
-  [0, 300, 1200].forEach(t => setTimeout(fit, t));
 
   /* ---------- 2. ĐỒNG BỘ: báo kết quả đẩy lên cloud (trước đây lỗi bị nuốt im) ---------- */
   const _fetch = window.fetch.bind(window);
@@ -5070,7 +4706,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
           th.stage = { w: window.innerWidth, h: window.innerHeight };
           localStorage.setItem(KEY, JSON.stringify(th));
           const m = document.getElementById('vt-msg');
-          if (m) m.textContent = 'Đã lưu. Khung thiết kế ' + th.stage.w + '×' + th.stage.h + 'px: khách sẽ thấy đúng khung này (tự co vừa màn hình họ). Đang đẩy lên cloud…';
+          if (m) m.textContent = 'Đã lưu. Khung thiết kế ' + th.stage.w + '×' + th.stage.h + 'px: bố cục thích ứng với màn hình khách. Đang đẩy lên cloud…';
         } catch (err) {}
       }, 30);
     }, true);
@@ -5081,12 +4717,12 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 4000);
     try {
-      const res = await _fetch(SB_URL + '?select=id,data,updated_at&id=eq.client_theme',
+      const res = await _fetch(SB_URL + '?select=id,data,updated_at&id=eq.' + CUSTOMER_THEME_CLOUD_ID,
         { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, cache: 'no-store', signal: ctl.signal });
       if (!res.ok) { info.cloud = 'LỖI HTTP ' + res.status; return; }
       const rows = await res.json();
-      const row = rows && rows[0];
-      if (!row || !row.data) { info.cloud = 'cloud KHÔNG có dòng client_theme (chưa từng đẩy thành công)'; return; }
+      const row = rows && rows.find(row => row.id === CUSTOMER_THEME_CLOUD_ID);
+      if (!row || !row.data) { info.cloud = 'Chưa có giao diện Dark Industrial tùy chỉnh trên cloud'; return; }
       const str = JSON.stringify(row.data);
       info.cloud = 'OK, ' + Math.round(str.length / 1024) + ' KB, cập nhật ' + row.updated_at;
       const bg = row.data.__pageBg;
@@ -5105,7 +4741,6 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     } finally {
       clearTimeout(timer);
       root.classList.remove('vox-pending');
-      fit();
       paintDebug();
     }
   }
@@ -5124,8 +4759,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       'Cloud, lần tải đầu: ' + info.cloud,
       'Cloud, định kỳ 5s: ' + info.poll,
       'Khung thiết kế: ' + (th.stage ? th.stage.w + '×' + th.stage.h : 'CHƯA CÓ, hãy bấm Lưu giao diện ở Tab 3'),
-      'Cửa sổ khách: ' + root.clientWidth + '×' + window.innerHeight + ', DPR ' + (window.devicePixelRatio || 1).toFixed(2),
-      'Tỉ lệ co: ' + info.scale
+      'Cửa sổ khách: ' + root.clientWidth + '×' + window.innerHeight + ', DPR ' + (window.devicePixelRatio || 1).toFixed(2)
     ].join('\n');
   }
   window.addEventListener('load', paintDebug);
