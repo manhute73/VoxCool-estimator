@@ -281,8 +281,8 @@
   },
   "send": {
     "group": "Liên hệ",
-    "vi": "GỬI BÁO CÁO",
-    "en": "REQUEST REPORT"
+    "vi": "GỬI YÊU CẦU TƯ VẤN",
+    "en": "SEND CONSULTATION REQUEST"
   },
   "capacityph": {
     "group": "Bước 2",
@@ -521,8 +521,8 @@
   },
   "enterpriseLeadCompany": {
     "group": "Giao diện khách hàng",
-    "vi": "Công ty / Kho",
-    "en": "Company / Cold room"
+    "vi": "Công ty / Kho *",
+    "en": "Company / Cold room *"
   },
   "enterpriseLeadContact": {
     "group": "Giao diện khách hàng",
@@ -583,5 +583,35 @@
     "group": "Giao diện khách hàng",
     "vi": "Nhiệt độ cuối dải",
     "en": "Second temperature"
+  },
+  "reportLocation": {
+    "group": "Kết quả",
+    "vi": "Địa điểm lắp đặt *",
+    "en": "Installation location *"
+  },
+  "reportShortCompany": {
+    "group": "Kết quả",
+    "vi": "Tên viết tắt công ty (không bắt buộc)",
+    "en": "Short company name (optional)"
+  },
+  "reportDownload": {
+    "group": "Kết quả",
+    "vi": "TẢI WORD (TIẾNG VIỆT)",
+    "en": "DOWNLOAD WORD (VIETNAMESE)"
+  },
+  "historyEmail": {
+    "group": "Báo cáo",
+    "vi": "Email *",
+    "en": "Email *"
+  },
+  "historyContactNotice": {
+    "group": "Báo cáo",
+    "vi": "Thông tin liên hệ và báo cáo được lưu khi bạn tải Word hoặc gửi yêu cầu.",
+    "en": "Contact details and reports are stored when you download Word or submit a request."
+  },
+  "historyCalcNotice": {
+    "group": "Báo cáo",
+    "vi": "Thông số và kết quả tính toán được lưu theo phiên truy cập, không kèm email khi chưa yêu cầu báo cáo.",
+    "en": "Calculation inputs and results are stored per session, without your email until you request a report."
   }
 }

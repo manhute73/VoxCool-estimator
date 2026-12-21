@@ -352,9 +352,9 @@
                   <div data-vox-idx="v159" class="flex-1">
                     <div data-vox-idx="v160" class="font-bold text-slate-800 text-sm" data-i18n-text="0:industrial">Giá bán lẻ điện Sản xuất công nghiệp</div>
                     <div data-vox-idx="v161" class="text-xs text-slate-600 mt-1 grid grid-cols-3 gap-2">
-                      <span data-vox-idx="v162" data-i18n-text="0:peak">Cao điểm: <strong data-vox-idx="v163">3.640 đ/kWh</strong></span>
-                      <span data-vox-idx="v164" data-i18n-text="0:standard">Bình thường: <strong data-vox-idx="v165">1.997 đ/kWh</strong></span>
-                      <span data-vox-idx="v166" data-i18n-text="0:offpeak">Thấp điểm: <strong data-vox-idx="v167">1.304 đ/kWh</strong></span>
+                      <span data-vox-idx="v162" data-i18n-text="0:peak">Cao điểm: <strong data-vox-idx="v163" id="lbl-cust-industrial-peak">3.640 đ/kWh</strong></span>
+                      <span data-vox-idx="v164" data-i18n-text="0:standard">Bình thường: <strong data-vox-idx="v165" id="lbl-cust-industrial-std">1.997 đ/kWh</strong></span>
+                      <span data-vox-idx="v166" data-i18n-text="0:offpeak">Thấp điểm: <strong data-vox-idx="v167" id="lbl-cust-industrial-off">1.304 đ/kWh</strong></span>
                     </div>
                   </div>
                 </label>
@@ -424,21 +424,27 @@
             <div data-vox-idx="v195" class="vox-lead-form no-print">
               <div class="vox-card-heading" data-vox-idx="lead-title"><svg data-vox-idx="lead-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path data-vox-idx="lead-icon-path" d="M6 3h8l4 4v14H6V3zm8 0v5h4M9 12h6m-6 4h6"/></svg><span data-vox-idx="lead-title-label" data-i18n-text="0:enterpriseLead">Nhận báo cáo kỹ thuật</span></div>
               <div data-vox-idx="v196" class="text-sm font-bold uppercase tracking-wider mb-3" data-i18n-text="0:leadheading">Nhận báo cáo phân tích kỹ thuật chi tiết & Khảo sát miễn phí</div>
-              <div data-vox-idx="v197" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-                <div class="vox-lead-field" data-vox-idx="lead-field-name"><label data-vox-idx="lead-label-name" data-i18n-text="0:enterpriseLeadName" for="lead-name">Họ và tên *</label><input data-vox-idx="v198" type="text" id="lead-name" placeholder="Họ và tên *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
-                <div class="vox-lead-field" data-vox-idx="lead-field-company"><label data-vox-idx="lead-label-company" data-i18n-text="0:enterpriseLeadCompany" for="lead-company">Công ty / Kho</label><input data-vox-idx="v199" type="text" id="lead-company" placeholder="Tên công ty / Kho *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
-                <div class="vox-lead-field" data-vox-idx="lead-field-contact"><label data-vox-idx="lead-label-contact" data-i18n-text="0:enterpriseLeadContact" for="lead-contact">Số điện thoại / Email *</label><input data-vox-idx="v200" type="text" id="lead-contact" placeholder="Số điện thoại / Email *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
+              <div data-vox-idx="v197" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div class="vox-lead-field" data-vox-idx="lead-field-name"><label data-vox-idx="lead-label-name" data-i18n-text="0:enterpriseLeadName" for="lead-name">Họ và tên *</label><input data-vox-idx="v198" type="text" id="lead-name" maxlength="100" autocomplete="name" placeholder="Họ và tên *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
+                <div class="vox-lead-field" data-vox-idx="lead-field-company"><label data-vox-idx="lead-label-company" data-i18n-text="0:enterpriseLeadCompany" for="lead-company">Công ty / Kho *</label><input data-vox-idx="v199" type="text" id="lead-company" maxlength="150" autocomplete="organization" placeholder="Tên công ty / Kho *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
+                <div class="vox-lead-field" data-vox-idx="lead-field-contact"><label data-vox-idx="lead-label-contact" data-i18n-text="0:historyEmail" for="lead-contact">Email *</label><input data-vox-idx="v200" type="email" autocomplete="email" id="lead-contact" maxlength="254" placeholder="Email *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
+                <div class="vox-lead-field" data-vox-idx="lead-field-location"><label data-vox-idx="lead-label-location" data-i18n-text="0:reportLocation" for="lead-location">Địa điểm lắp đặt *</label><input data-vox-idx="lead-input-location" type="text" id="lead-location" maxlength="180" autocomplete="street-address" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
+                <div class="vox-lead-field" data-vox-idx="lead-field-short-company"><label data-vox-idx="lead-label-short-company" data-i18n-text="0:reportShortCompany" for="lead-short-company">Tên viết tắt công ty (không bắt buộc)</label><input data-vox-idx="lead-input-short-company" type="text" id="lead-short-company" maxlength="60" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
+                <button type="button" id="report-download" data-vox-idx="report-download" onclick="downloadCustomerReport()" class="px-4 py-2 bg-slate-900 hover:bg-slate-950 text-white font-bold text-sm rounded transition" data-i18n-text="0:reportDownload">TẢI WORD (TIẾNG VIỆT)</button>
                 <button data-vox-idx="v201" onclick="submitCustomerLead()" class="px-4 py-2 bg-slate-900 hover:bg-slate-950 text-white font-bold text-sm rounded transition" data-i18n-text="0:send">
-                  GỬI BÁO CÁO
+                  GỬI YÊU CẦU TƯ VẤN
                 </button>
               </div>
-              <p data-vox-idx="v202" id="lead-msg" class="text-xs text-emerald-100 mt-2 hidden"></p>
+              <p data-vox-idx="history-contact-notice" data-i18n-text="0:historyContactNotice" class="text-xs mt-2">Thông tin liên hệ và báo cáo được lưu khi bạn tải Word hoặc gửi yêu cầu.</p>
+              <p data-vox-idx="v202" id="lead-msg" role="status" aria-live="polite" class="text-xs text-emerald-100 mt-2 hidden"></p>
             </div>
           </div>
 
         </div>
 
         <!-- BOTTOM BACK / NEXT BUTTONS -->
+          <p data-vox-idx="history-calc-notice" data-i18n-text="0:historyCalcNotice" class="text-xs text-slate-500 mt-2">Thông số và kết quả tính toán được lưu theo phiên truy cập, không kèm email khi chưa yêu cầu báo cáo.</p>
+          <div id="history-save-status" role="status" class="text-xs text-amber-700 hidden"></div>
           <div data-vox-idx="v203" id="wizard-footer" class="no-print">
           <button data-vox-idx="v204" id="btn-prev" onclick="prevStep()" class="bg-[#2e6f40] hover:bg-[#255b34] text-white font-bold tracking-widest text-sm uppercase transition" data-i18n-text="0:back">
             BACK
@@ -518,9 +524,10 @@
       </button>
      <button onclick="switchAdminTab('leads')" id="admin-tab-leads"
         class="py-3 px-4 text-sm font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1.5">
-3. Review &amp; Chỉnh Giao Diện Khách<span id="lead-count-badge" hidden></span>
+3. Review &amp; Chỉnh Giao Diện Khách
       </button>
       <button onclick="switchAdminTab('language')" id="admin-tab-language" class="py-3 px-4 text-sm font-semibold text-slate-500 hover:text-slate-800">4. Quản lý ngôn ngữ VI/EN</button>
+      <button onclick="switchAdminTab('history')" id="admin-tab-history" class="py-3 px-4 text-sm font-semibold text-slate-500 hover:text-slate-800">5. Lịch sử tính toán &amp; báo cáo</button>
     </div>
 
     <!-- ADMIN TAB 1 -->
@@ -1627,7 +1634,6 @@
 
     <!-- ADMIN TAB 3: REVIEW & CHỈNH GIAO DIỆN KHÁCH -->
     <div id="admin-panel-leads" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-      <div id="leads-tbody" hidden></div>
       <div id="vox-review-host" style="display:flex;flex-direction:column;gap:8px;height:85vh;background:#fff;color:#0f172a">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px">
           <span style="font-size:12px;color:#475569;font-weight:600">🎨 Bấm vào khối hoặc chữ bất kỳ để đổi màu nền, màu ô, phông chữ, màu chữ, sửa nội dung, kéo thả vị trí hoặc kéo góc xanh đổi kích thước.</span>
@@ -1650,18 +1656,39 @@
       </div><p id="language-status" role="status" class="text-sm text-slate-600"></p>
       <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-slate-100 text-left"><th class="p-3">Nhóm</th><th class="p-3 w-5/12">Tiếng Việt</th><th class="p-3 w-5/12">Tiếng Anh</th></tr></thead><tbody id="language-rows"></tbody></table></div>
     </div>
+    <div id="admin-panel-history" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 p-6 space-y-4 text-slate-900">
+      <h2 class="font-bold text-lg">Lịch sử tính toán và báo cáo</h2>
+      <p id="history-admin-status" role="status" class="text-sm text-slate-600"></p>
+      <div id="history-admin-data" hidden>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <form id="history-search-form" class="flex flex-wrap gap-2">
+            <input id="history-search" class="border rounded p-2" maxlength="100" placeholder="Mã, công ty, email, địa điểm">
+            <input id="history-from" aria-label="Từ ngày" class="border rounded p-2" type="date">
+            <input id="history-to" aria-label="Đến ngày" class="border rounded p-2" type="date">
+            <button type="submit" class="bg-slate-700 text-white rounded px-3 py-2">Tìm</button>
+          </form>
+          <button type="button" id="history-csv" class="border rounded px-3 py-2">CSV trang này</button>
+          <button type="button" id="history-logout" class="border rounded px-3 py-2">Đăng xuất Admin</button>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-100"><tr>
+          <th class="p-2">Thời điểm / Mã</th><th class="p-2">Kho / PCM</th><th class="p-2">Khách hàng</th><th class="p-2">Trạng thái</th><th class="p-2">Thao tác</th>
+        </tr></thead><tbody id="history-rows"></tbody></table></div>
+        <div class="flex items-center gap-3 mt-3"><button type="button" id="history-prev" class="border rounded px-3 py-1">Trước</button><span id="history-page"></span><button type="button" id="history-next" class="border rounded px-3 py-1">Sau</button></div>
+        <div id="history-detail" class="mt-4"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ADMIN LOGIN MODAL -->
   <div id="admin-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl">
       <h3 class="text-lg font-bold text-slate-900">Đăng nhập Admin / R&D VOX Cool</h3>
-      <input type="password" id="admin-pwd-input" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') verifyAdminLogin()"
+      <input type="password" id="admin-pwd-input" autocomplete="current-password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') verifyAdminLogin()"
         class="w-full mt-4 px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-emerald-500">
       <p id="admin-login-err" class="text-xs text-red-600 mt-1.5 hidden">Mật khẩu không chính xác!</p>
       <div class="mt-5 flex justify-end gap-2">
         <button onclick="closeAdminModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg">Hủy</button>
-        <button onclick="verifyAdminLogin()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">Đăng nhập</button>
+        <button id="admin-login-submit" onclick="verifyAdminLogin()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">Đăng nhập</button>
       </div>
     </div>
   </div>
@@ -1672,6 +1699,8 @@
     <span id="toast-text" class="text-xs font-semibold">Đã lưu cấu hình cố định!</span>
   </div>
 
+  <script src="history-client.js"></script>
+  <script src="history-admin.js"></script>
   <script>
     const STORAGE_KEY_CONFIG = 'voxcool_saved_fixed_config_v2';
     const STORAGE_KEY_ADMIN_DRAFT = STORAGE_KEY_CONFIG + '_admin_draft';
@@ -1715,13 +1744,50 @@
       'adm-penjico-pct': true, 'adm-markup-pct': true
     };
 
+    // Keep independent tariff schedules; all amounts retain the existing VAT convention.
+    const DEFAULT_TARIFFS = Object.freeze({
+      business: Object.freeze({ pPeak: 5964.2, pStd: 3467.2, pOff: 2109.8 }),
+      industrial_lt6: Object.freeze({ pPeak: 3640, pStd: 1997, pOff: 1304 })
+    });
+
+    function tariffPresetKey(preset) {
+      return preset === 'industrial_lt6' ? 'industrial_lt6' : 'business';
+    }
+
+    function normalizeTariffs(source = {}) {
+      const result = {};
+      for (const [key, defaults] of Object.entries(DEFAULT_TARIFFS)) {
+        // Older configs stored only the currently selected Admin preset.
+        const stored = source.tariffs?.[key] ??
+          (tariffPresetKey(source.tariffPreset) === key ? source : {});
+        result[key] = {};
+        for (const [field, fallback] of Object.entries(defaults)) {
+          const value = stored[field];
+          result[key][field] = value !== null && value !== undefined && value !== '' &&
+            Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : fallback;
+        }
+      }
+      return result;
+    }
+
+    let publishedTariffs = normalizeTariffs();
+
+    function loadPublishedTariffs() {
+      try { publishedTariffs = normalizeTariffs(JSON.parse(localStorage.getItem(STORAGE_KEY_CONFIG) || '{}') || {}); }
+      catch (_) { publishedTariffs = normalizeTariffs(); }
+    }
+
+    function getCustomerTariff(preset) {
+      return { ...publishedTariffs[tariffPresetKey(preset)] };
+    }
+
     const DEFAULT_FIXED_CONFIG = {
       pctCooled: 0.15, dTCommodity: 5.0, cpCommodity: 4.0, perspirationRate: 0.0,
       kWallRoof: 0.30, kFloor: 0.28, lightKw: 0.4, lightHrs: 14.0, doorKjFactor: 30.0,
       humanCount: 2, humanHrs: 5, humanKw: 0.27, safetyFactor: 0.10, copBase: 1.6,
       useCustomRules: false, ruleM2PerLight: 10.0, ruleM3PerHuman: 20.0, ruleLightHrs: 14.0,
       ruleHumanHrs: 5.0, ruleDoorKj: 30.0, ruleHumanKw: 0.27, tariffPreset: 'business',
-      pPeak: 5964.2, pStd: 3467.2, pOff: 2109.8, iotCost: 22000000, batShipRate: 3000,
+      ...DEFAULT_TARIFFS.business, tariffs: normalizeTariffs(), iotCost: 22000000, batShipRate: 3000,
       framePricePerKg: 106019.23076923077,
       frameShipFormula: '5000000', penjicoPct: 0.50, markupPct: 0.10,
       includeFrameShip: true, roundUpBat: true, penjicoBaseMode: 'all_capex',
@@ -1756,7 +1822,10 @@
       setValSafe('adm-shift-hrs', config.defaultShiftHours);
       recalcAdmin();
     }
-    let isAdminAuthenticated = false;
+    let isAdminAuthenticated = false, adminSessionToken = null, adminSessionExpires = 0, adminSessionTimer = null, adminLoginSeq = 0, adminLoginBusy = false;
+    function getAdminSessionToken(){return isAdminAuthenticated&&Date.now()<adminSessionExpires?adminSessionToken:null;}
+    function endAdminSession(){isAdminAuthenticated=false;adminSessionToken=null;adminSessionExpires=0;clearTimeout(adminSessionTimer);adminSessionTimer=null;}
+    function expireAdminSession(){switchMode('customer');showToast('Phiên Admin đã hết hạn. Vui lòng đăng nhập lại.');}
     let cashflowChartInstance = null;
     let currentClientLang = 'vi';
     let custHasAirlock = null;      // null = chưa chọn, true = Có, false = Không
@@ -1767,12 +1836,12 @@
     const fmtVND = (n) => Math.round(n).toLocaleString('vi-VN');
 
     let CLIENT_LANGUAGE_DEFAULTS = {};
-    const CLIENT_LANGUAGE_REQUIRED_KEYS = ["battery","heading","restart","delete","back","next","customer","admin","nav1","nav2","nav3","nav5","nav6","roomtype","freezer","airlock","yes","no","dimensions","length","width","height","temperature","to","capacity","product","meat","produce","processed","pharma","door","tons","low","medium","high","lowrange","medrange","highrange","equipment","independent","central","tariff","business","industrial","peak","standard","offpeak","result","solution","saving","costcut","annual","baseline","monthunit","investment","co2shift","co2value","co2note","leadheading","send","capacityph","nameph","companyph","contactph","batteryalt","navtitle1","navtitle2","navtitle3","navtitle5","navtitle6","title1","title2","title3","title5","title6","calculate","pcm","payback","currency","tariffunit","leadmissing","leadsuccess","warn1","warn2","warn3","warn4","warn5","warn6","warn7"];
+    const CLIENT_LANGUAGE_REQUIRED_KEYS = ["historyEmail","historyContactNotice","historyCalcNotice","reportLocation","reportShortCompany","reportDownload","battery","heading","restart","delete","back","next","customer","admin","nav1","nav2","nav3","nav5","nav6","roomtype","freezer","airlock","yes","no","dimensions","length","width","height","temperature","to","capacity","product","meat","produce","processed","pharma","door","tons","low","medium","high","lowrange","medrange","highrange","equipment","independent","central","tariff","business","industrial","peak","standard","offpeak","result","solution","saving","costcut","annual","baseline","monthunit","investment","co2shift","co2value","co2note","leadheading","send","capacityph","nameph","companyph","contactph","batteryalt","navtitle1","navtitle2","navtitle3","navtitle5","navtitle6","title1","title2","title3","title5","title6","calculate","pcm","payback","currency","tariffunit","leadmissing","leadsuccess","warn1","warn2","warn3","warn4","warn5","warn6","warn7"];
     const CLIENT_LANGUAGE_CACHE='voxcool_translation_defaults_v1';
     // Minimal Vietnamese fallback for dynamic labels when both JSON and cache are unavailable.
-    const CLIENT_LANGUAGE_FALLBACK_VI={"co2shift":"CO₂ quy đổi từ cắt tải/năm:","co2value":"{value} tấn CO₂","co2note":"{kwh} kWh/năm · Chưa trừ điện nạp pin","next":"Tiếp theo","title1":"Bước 1: Kích thước & Nhiệt độ vận hành kho","title2":"Bước 2: Quy mô hàng hóa & Tần suất mở cửa","title3":"Bước 3: Cấu hình Hệ thống lạnh hiện hữu","title4":"Bước 4: Thời gian cắt tải cao điểm & Điện mặt trời","title5":"Bước 4: Biểu giá điện áp dụng","title6":"Kết quả Ước tính Tiết kiệm Năng lượng","calculate":"TÍNH TIẾT KIỆM","pcm":"Đề xuất: {name} ({count} viên)","payback":"Hoàn vốn dự kiến: ~{years} năm","currency":"VNĐ","tariffunit":"đ/kWh","leadmissing":"Vui lòng nhập Họ tên và Số điện thoại / Email để nhận báo cáo.","leadsuccess":"Đã ghi nhận thông tin! Đội ngũ kỹ thuật VOX Cool sẽ gửi báo cáo chi tiết cho bạn.","warnshift":"Vui lòng chọn thời gian cắt tải ở bước 4 trước!","warn1":"Vui lòng chọn trạng thái Phòng đệm (Có hoặc Không) trước khi tiếp tục!","warn2":"Vui lòng nhập đầy đủ kích thước Dài, Rộng, Cao (> 0) của kho!","warn3":"Vui lòng nhập đầy đủ dải nhiệt độ vận hành kho (°C)!","warn4":"Vui lòng nhập sức chứa hàng hóa của kho (tấn)!","warn5":"Vui lòng chọn tần suất mở cửa kho mỗi ngày (Thấp, Trung bình hoặc Cao)!","warn6":"Vui lòng điền đầy đủ tất cả thông tin ở bước hiện tại trước khi bấm NEXT!","warn7":"Vui lòng chọn đầy đủ các tùy chọn ở bước hiện tại trước khi bấm NEXT!","warn8":"Vui lòng chọn thời gian cắt tải trước khi bấm NEXT!"};
+    const CLIENT_LANGUAGE_FALLBACK_VI={"historyEmail":"Email *","historyContactNotice":"Thông tin liên hệ và báo cáo được lưu khi bạn tải Word hoặc gửi yêu cầu.","historyCalcNotice":"Thông số và kết quả tính toán được lưu theo phiên truy cập, không kèm email khi chưa yêu cầu báo cáo.","reportLocation":"Địa điểm lắp đặt *","reportShortCompany":"Tên viết tắt công ty (không bắt buộc)","reportDownload":"TẢI WORD (TIẾNG VIỆT)","co2shift":"CO₂ quy đổi từ cắt tải/năm:","co2value":"{value} tấn CO₂","co2note":"{kwh} kWh/năm · Chưa trừ điện nạp pin","next":"Tiếp theo","title1":"Bước 1: Kích thước & Nhiệt độ vận hành kho","title2":"Bước 2: Quy mô hàng hóa & Tần suất mở cửa","title3":"Bước 3: Cấu hình Hệ thống lạnh hiện hữu","title4":"Bước 4: Thời gian cắt tải cao điểm & Điện mặt trời","title5":"Bước 4: Biểu giá điện áp dụng","title6":"Kết quả Ước tính Tiết kiệm Năng lượng","calculate":"TÍNH TIẾT KIỆM","pcm":"Đề xuất: {name} ({count} viên)","payback":"Hoàn vốn dự kiến: ~{years} năm","currency":"VNĐ","tariffunit":"đ/kWh","leadmissing":"Vui lòng nhập Họ tên và Số điện thoại / Email để nhận báo cáo.","leadsuccess":"Đã ghi nhận thông tin! Đội ngũ kỹ thuật VOX Cool sẽ gửi báo cáo chi tiết cho bạn.","warnshift":"Vui lòng chọn thời gian cắt tải ở bước 4 trước!","warn1":"Vui lòng chọn trạng thái Phòng đệm (Có hoặc Không) trước khi tiếp tục!","warn2":"Vui lòng nhập đầy đủ kích thước Dài, Rộng, Cao (> 0) của kho!","warn3":"Vui lòng nhập đầy đủ dải nhiệt độ vận hành kho (°C)!","warn4":"Vui lòng nhập sức chứa hàng hóa của kho (tấn)!","warn5":"Vui lòng chọn tần suất mở cửa kho mỗi ngày (Thấp, Trung bình hoặc Cao)!","warn6":"Vui lòng điền đầy đủ tất cả thông tin ở bước hiện tại trước khi bấm NEXT!","warn7":"Vui lòng chọn đầy đủ các tùy chọn ở bước hiện tại trước khi bấm NEXT!","warn8":"Vui lòng chọn thời gian cắt tải trước khi bấm NEXT!"};
     let languageDefaultsReady=false,pendingCloudTranslations=null,pendingCloudReceived=false;
-    const CLIENT_LANGUAGE_ATTRIBUTES = [["#cust-capacity","placeholder","capacityph"],["#lead-name","placeholder","nameph"],["#lead-company","placeholder","companyph"],["#lead-contact","placeholder","contactph"],["#view-customer img[src='vox-battery.jpg']","alt","batteryalt"],["#nav-step-1","title","navtitle1"],["#nav-step-2","title","navtitle2"],["#nav-step-3","title","navtitle3"],["#nav-step-5","title","navtitle5"],["#nav-step-6","title","navtitle6"]];
+    const CLIENT_LANGUAGE_ATTRIBUTES = [["#cust-capacity","placeholder","capacityph"],["#lead-name","placeholder","nameph"],["#lead-company","placeholder","companyph"],["#lead-contact","placeholder","historyEmail"],["#view-customer img[src='vox-battery.jpg']","alt","batteryalt"],["#nav-step-1","title","navtitle1"],["#nav-step-2","title","navtitle2"],["#nav-step-3","title","navtitle3"],["#nav-step-5","title","navtitle5"],["#nav-step-6","title","navtitle6"]];
     const CLIENT_LANGUAGE_KEY='voxcool_client_translations_v1';
     let clientTranslations={},languageDraft=null,languageSaving=false,languageCloudReady=false,languageDirty=false;
     function normalizeTranslations(data){
@@ -1843,8 +1912,7 @@
       CLIENT_LANGUAGE_ATTRIBUTES.forEach(([selector,attr,key])=>document.querySelectorAll(selector).forEach(el=>el.setAttribute(attr,clientText(key))));
       document.getElementById('step-title').textContent=clientText('title'+currentStep);
       syncTariffLabelsToCustomer();
-      document.querySelectorAll('#step-5 strong:not([id])').forEach(el=>{const n=el.textContent.match(/^[\d.,]+/);if(n)el.textContent=n[0]+' '+clientText('tariffunit');});
-      const msg=document.getElementById('lead-msg');if(msg.dataset.i18nMessage)msg.textContent=clientText(msg.dataset.i18nMessage);
+      const msg=document.getElementById('lead-msg');if(msg.dataset.i18nMessage)msg.textContent=leadStatusText(msg.dataset.i18nMessage);
       if(lastCustomerResult){
         renderCustomerResult(lastCustomerResult.res, lastCustomerResult.displayBatCount);
       }else{
@@ -2151,23 +2219,19 @@
     }
 
     function applyAdminTariffPreset(preset) {
-      config.tariffPreset = preset;
-      if (preset === 'industrial_lt6') {
-        setValSafe('adm-p-peak', 3640);
-        setValSafe('adm-p-std', 1997);
-        setValSafe('adm-p-off', 1304);
-      } else {
-        setValSafe('adm-p-peak', 5964.2);
-        setValSafe('adm-p-std', 3467.2);
-        setValSafe('adm-p-off', 2109.8);
-      }
-      updateAdminTariffButtonsUI(preset);
+      config.tariffPreset = tariffPresetKey(preset);
+      const tariff = config.tariffs[config.tariffPreset];
+      setValSafe('adm-p-peak', tariff.pPeak);
+      setValSafe('adm-p-std', tariff.pStd);
+      setValSafe('adm-p-off', tariff.pOff);
+      updateAdminTariffButtonsUI(config.tariffPreset);
       recalcAdmin();
     }
 
     function loadSavedFixedConfig() {
       if (!pcmCatalogReady) return;
       loadPublishedShiftHours();
+      loadPublishedTariffs();
       let raw = null;
       try {
         raw = localStorage.getItem(STORAGE_KEY_ADMIN_DRAFT) || localStorage.getItem(STORAGE_KEY_CONFIG);
@@ -2178,6 +2242,7 @@
           config = {
             ...DEFAULT_FIXED_CONFIG,
             ...parsed,
+            tariffs: normalizeTariffs(parsed),
             lockedFields: { ...DEFAULT_LOCKED_FIELDS, ...(parsed.lockedFields || {}) },
             pcmCatalog: (parsed.pcmCatalog && parsed.pcmCatalog.length > 0) ? migratePcmNames(parsed.pcmCatalog) : JSON.parse(JSON.stringify(DEFAULT_PCM_CATALOG))
           };
@@ -2186,6 +2251,8 @@
         }
       }
       config.defaultShiftHours = normalizedShiftHours(config.defaultShiftHours);
+      config.tariffPreset = tariffPresetKey(config.tariffPreset);
+      Object.assign(config, config.tariffs[config.tariffPreset]);
       applyConfigToAdminInputs();
       restoreLockedValues();
       renderPcmCatalogTable();
@@ -2246,9 +2313,13 @@
     }
 
     function syncTariffLabelsToCustomer() {
-      document.getElementById('lbl-cust-peak').textContent = config.pPeak.toLocaleString('vi-VN') + ' ' + clientText('tariffunit');
-      document.getElementById('lbl-cust-std').textContent = config.pStd.toLocaleString('vi-VN') + ' ' + clientText('tariffunit');
-      document.getElementById('lbl-cust-off').textContent = config.pOff.toLocaleString('vi-VN') + ' ' + clientText('tariffunit');
+      for (const [preset, prefix] of [['business', 'lbl-cust-'], ['industrial_lt6', 'lbl-cust-industrial-']]) {
+        const tariff = getCustomerTariff(preset);
+        for (const [suffix, field] of [['peak', 'pPeak'], ['std', 'pStd'], ['off', 'pOff']]) {
+          document.getElementById(prefix + suffix).textContent =
+            formatCustomerNumber(tariff[field], 0, 3) + ' ' + clientText('tariffunit');
+        }
+      }
     }
 
 let lastRestartBackup = null;
@@ -2291,6 +2362,7 @@ let lastRestartBackup = null;
       localStorage.setItem(STORAGE_KEY_ADMIN_DRAFT, JSON.stringify(config));
       localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(config));
       publishedShiftHours = config.defaultShiftHours;
+      publishedTariffs = normalizeTariffs(config);
       syncTariffLabelsToCustomer();
       showToast('Đã cập nhật cấu hình khách hàng trên máy này.');
       return true;
@@ -2635,6 +2707,7 @@ if (getNumSafe('cust-temp', null) === null || getNumSafe('cust-temp-to', null) =
     }
 
   function resetCustomerForm() {
+      lastCustomerResult = null;
       ['cust-length', 'cust-width', 'cust-height', 'cust-temp', 'cust-temp-to', 'cust-capacity'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -2779,16 +2852,14 @@ function highlightRadioGroup(name) {
       const cpCommodity = getNumSafe(`rule-prod-${prodType}-cp`, config.cpCommodity);
       const perspirationRate = getNumSafe(`rule-prod-${prodType}-persp`, config.perspirationRate);
 
-      const tariffOverride = (custTariffMode === 'industrial_lt6')
-        ? { pPeak: 3640.0, pStd: 1997.0, pOff: 1304.0 }
-        : { pPeak: config.pPeak, pStd: config.pStd, pOff: config.pOff };
+      const tariffOverride = getCustomerTariff(custTariffMode);
 
 const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.value || 'independent';
   const centralCop = Number(config.copCentral) > 0 ? Number(config.copCentral) : 1.2;
   const independentCop = Number(config.copBase) > 0 ? Number(config.copBase) : 1.6;
   const effectiveCop = custEquip === 'central' ? centralCop : independentCop;
 
-  const res = runEngineeringCalculation({
+  const calculationParams = {
     ...config,
     ...tariffOverride,
     dTCommodity,
@@ -2798,46 +2869,178 @@ const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.va
     shiftHours: selectedShiftHours,
     cop: effectiveCop,
     doorShield: custHasAirlock ? 'airlock' : 'pvc'
-  });
+  };
+  const res = runEngineeringCalculation(calculationParams);
 
       lastCustomerResult = { L, W, H, roomTemp, dT, capacity, doorOpenings, shiftHours: selectedShiftHours, res };
 
       lastCustomerResult.displayBatCount = config.roundUpBat ? res.batCount : res.batCount.toFixed(2);
-      renderCustomerResult(res, lastCustomerResult.displayBatCount);
+      // Separate Word snapshot; the existing engineering and Admin results remain unchanged.
+      lastCustomerResult.report = {
+        count: res.batCount, mass: res.batWeight,
+        unitKg: Number(res.selectedPcm.weight) || 2.6, price: Number(res.selectedPcm.price) || 140800,
+        iot: res.c2_iotCost, shipping: res.c3_shipBat, penjico: res.c6_penjicoFee,
+        heat: res.qTotal, day: res.eDay, month: res.eMonth, baseline: res.costBaseYear,
+        pPeak: Number(tariffOverride.pPeak), pOff: Number(tariffOverride.pOff),
+        opex: getNumSafe('adm-opex-pct', 0) / 100,
+        inflation: getNumSafe('adm-inf-pct', 0) / 100,
+        discount: getNumSafe('adm-disc-pct', 0) / 100
+      };
 
+      const details = customerReportPayload();
+      lastCustomerResult.history = VoxHistory.make({
+        schema: 1,
+        inputs: {tempFrom:t1,tempTo:t2,airlock:custHasAirlock,doorFrequency:custDoorFreqLevel,
+          productType:prodType,equipment:custEquip,tariff:tariffPresetKey(custTariffMode)},
+        config: calculationParams, estimate: details.estimate, report: details.report, results:res
+      });
+      renderCustomerResult(res, lastCustomerResult.displayBatCount);
       goToStep(6);
+      VoxHistory.save(lastCustomerResult.history);
     }
 
-    function submitCustomerLead() {
-      const name = document.getElementById('lead-name').value.trim();
-      const company = document.getElementById('lead-company').value.trim();
-      const contact = document.getElementById('lead-contact').value.trim();
-      const msgEl = document.getElementById('lead-msg');
+    const leadStatuses = {
+      missing: ['Nhập họ tên, công ty, địa điểm và email hợp lệ.', 'Enter your name, company, location and a valid email address.'],
+      report_missing: ['Nhập email, công ty và địa điểm lắp đặt để tải báo cáo.', 'Enter your email, company and installation location to download the report.'],
+      history_unavailable: ['Chưa lưu được báo cáo. Vui lòng thử lại sau.', 'The report could not be archived. Please try again later.'],
+      delivery_unknown: ['Chưa xác nhận được trạng thái gửi email. Liên hệ VOX Cool để kiểm tra trước khi gửi lại.', 'Email delivery is unconfirmed. Contact VOX Cool before retrying.'],
+      report_creating: ['Đang tạo báo cáo Word…', 'Generating the Vietnamese Word report…'],
+      report_downloaded: ['Đã tạo báo cáo Word tiếng Việt.', 'The Vietnamese Word report is ready.'],
+      report_failed: ['Chưa tạo được báo cáo Word. Kiểm tra thông tin hoặc thử lại.', 'Could not generate the Word report. Check the inputs or try again.'],
+      sending: ['Đang gửi yêu cầu…', 'Sending your request…'],
+      accepted: ['VOX Cool đã tiếp nhận yêu cầu tư vấn. Nếu cung cấp email, báo cáo Word tiếng Việt sẽ được đính kèm email xác nhận.', 'VOX Cool has received your request. If you provided an email, the Vietnamese Word report is attached to the confirmation.'],
+      accepted_without_confirmation: ['VOX Cool đã nhận yêu cầu. Email xác nhận chưa gửi được.', 'VOX Cool received your request. We could not send the confirmation email.'],
+      rate_limited: ['Có quá nhiều yêu cầu. Vui lòng thử lại sau.', 'Too many requests. Please try again later.'],
+      preview_recipient: ['Bản thử nghiệm chỉ gửi đến địa chỉ đã được cấu hình.', 'This preview only sends to configured test addresses.'],
+      unavailable: ['Tính năng gửi yêu cầu hiện chưa sẵn sàng. Vui lòng liên hệ sales@voxcool.com.vn.', 'The form is currently unavailable. Contact sales@voxcool.com.vn.'],
+      failed: ['Chưa xác nhận được yêu cầu. Thử lại hoặc liên hệ sales@voxcool.com.vn.', 'Could not confirm your request. Try again or contact sales@voxcool.com.vn.'],
+      editor: ['Bản xem trước giao diện không gửi email.', 'The visual editor preview does not send email.']
+    };
 
-      if (!name || !contact) {
-        msgEl.dataset.i18nMessage = 'leadmissing';
-      msgEl.textContent = clientText('leadmissing');
-        msgEl.classList.remove('hidden');
+    function leadStatusText(status) {
+      return leadStatuses[status][currentClientLang === 'en' ? 1 : 0];
+    }
+
+    function customerReportPayload() {
+      if (!lastCustomerResult?.report) return null;
+      const { L, W, H, roomTemp, capacity, shiftHours, displayBatCount, res, report } = lastCustomerResult;
+      return {
+        company: document.getElementById('lead-company').value.trim(),
+        location: document.getElementById('lead-location').value.trim(),
+        shortCompany: document.getElementById('lead-short-company').value.trim(),
+        estimate: {
+          length: L, width: W, height: H, temperature: roomTemp, capacity, shiftHours,
+          pcm: res.selectedPcm.name, count: Number(displayBatCount), savings: res.savingsYear,
+          savingsRatio: res.pctSavings, co2: res.shiftCO2Year
+        },
+        report
+      };
+    }
+
+    async function downloadCustomerReport() {
+      const button = document.getElementById('report-download');
+      const message = document.getElementById('lead-msg');
+      const showStatus = status => {
+        message.dataset.i18nMessage = status;
+        message.textContent = leadStatusText(status);
+        message.classList.remove('hidden');
+      };
+      if (button.disabled) return;
+      if (new URLSearchParams(location.search).get('preview') === '1') { showStatus('editor'); return; }
+      const payload = customerReportPayload();
+      if (!payload) { showStatus('report_failed'); return; }
+      const email = document.getElementById('lead-contact');
+      if (!payload.company || !payload.location || !VoxHistory.validEmail(email.value)) { showStatus('report_missing'); return; }
+      payload.contact = email.value.trim();
+      payload.name = document.getElementById('lead-name').value.trim();
+      payload.history = lastCustomerResult.history;
+      payload.requestId = VoxHistory.requestId();
+      button.disabled = true;
+      showStatus('report_creating');
+      try {
+        const response = await fetch('/api/word-report', {
+          method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        });
+        if (!response.ok) {const error=await response.json().catch(()=>({}));showStatus(response.status === 429 ? 'rate_limited' : error.code==='history_unavailable'?'history_unavailable':'report_failed'); return;}
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'VOX_Cool_Thuyet_minh_Du_toan_VI.docx';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showStatus('report_downloaded');
+      } catch { showStatus('report_failed'); }
+      finally { button.disabled = false; }
+    }
+
+    let previousLeadSubmission = null;
+    async function submitCustomerLead() {
+      const button = document.querySelector('[data-vox-idx="v201"]');
+      const message = document.getElementById('lead-msg');
+      const showStatus = status => {
+        message.dataset.i18nMessage = status;
+        message.textContent = leadStatusText(status);
+        message.classList.remove('hidden');
+      };
+      if (button.disabled) return;
+      if (new URLSearchParams(location.search).get('preview') === '1') {
+        showStatus('editor');
         return;
       }
 
-      if (!lastCustomerResult) calculateAndShowResult();
+      const name = document.getElementById('lead-name').value.trim();
+      const details = customerReportPayload();
+      const contact = document.getElementById('lead-contact').value.trim();
+      if (!name || !VoxHistory.validEmail(contact) || !details?.company || !details?.location) {
+        showStatus('missing');
+        return;
+      }
+      if (!lastCustomerResult || !globalThis.crypto?.randomUUID) {
+        showStatus('unavailable');
+        return;
+      }
 
-      const leads = JSON.parse(localStorage.getItem('voxcool_leads') || '[]');
-      leads.unshift({
-        id: Date.now(), time: new Date().toLocaleString('vi-VN'),
-        name, company: company || 'Chưa cung cấp', contact, data: lastCustomerResult
-      });
-      localStorage.setItem('voxcool_leads', JSON.stringify(leads));
-      renderLeadsTable();
+      const lead = { name, contact, ...details, history:lastCustomerResult.history };
+      const signature = JSON.stringify(lead);
+      if (previousLeadSubmission?.signature !== signature) {
+        previousLeadSubmission = {
+          signature,
+          payload: { ...lead, id: crypto.randomUUID(), language: currentClientLang }
+        };
+      }
+      if (previousLeadSubmission.status) {
+        showStatus(previousLeadSubmission.status);
+        return;
+      }
 
-      msgEl.dataset.i18nMessage = 'leadsuccess';
-      msgEl.textContent = clientText('leadsuccess');
-      msgEl.classList.remove('hidden');
+      button.disabled = true;
+      showStatus('sending');
+      try {
+        const response = await fetch('/api/customer-lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(previousLeadSubmission.payload)
+        });
+        const { code } = await response.json();
+        if (response.ok && (code === 'accepted' || code === 'accepted_without_confirmation')) {
+          previousLeadSubmission.status = code;
+          showStatus(code);
+        } else if (response.status === 400 && code === 'invalid') {
+          showStatus('missing');
+        } else if (response.status === 503) {
+          showStatus('unavailable');
+        } else {
+          showStatus(['rate_limited', 'preview_recipient', 'report_failed','history_unavailable','delivery_unknown'].includes(code) ? code : 'failed');
+        }
+      } catch {
+        showStatus('failed');
+      } finally {
+        button.disabled = false;
+      }
     }
 
     function openAdminModal() {
-      if (isAdminAuthenticated) {
+      if (getAdminSessionToken()) {
         switchMode('admin');
         return;
       }
@@ -2846,29 +3049,41 @@ const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.va
     }
 
     function closeAdminModal() {
+      adminLoginSeq++;
+      document.getElementById('admin-pwd-input').value='';
       document.getElementById('admin-modal').classList.add('hidden');
       document.getElementById('admin-login-err').classList.add('hidden');
     }
 
-    function verifyAdminLogin() {
+    async function verifyAdminLogin() {
       if (!pcmCatalogReady) { showToast('Danh mục PCM chưa sẵn sàng. Vui lòng tải lại trang nếu lỗi tiếp diễn.'); return; }
-      const pwd = document.getElementById('admin-pwd-input').value;
-      if (pwd === 'voxcool2026' || pwd === 'DUCMANH') {
-        isAdminAuthenticated = true;
-        closeAdminModal();
-        switchMode('admin');
-        recalcAdmin();
-        renderLeadsTable();
-      } else {
-        document.getElementById('admin-login-err').classList.remove('hidden');
-      }
+      if(adminLoginBusy)return;
+      const input=document.getElementById('admin-pwd-input'), button=document.getElementById('admin-login-submit'), err=document.getElementById('admin-login-err');
+      const password=input.value; input.value='';
+      if(!password){err.textContent='Vui lòng nhập mật khẩu.';err.classList.remove('hidden');return;}
+      const seq=++adminLoginSeq;adminLoginBusy=true;button.disabled=true;err.classList.add('hidden');
+      try{
+        const response=await fetch('/api/admin-history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'login',password}),cache:'no-store'});
+        const result=await response.json();
+        if(seq!==adminLoginSeq)return;
+        if(!response.ok||!result.accessToken||!Number.isFinite(result.expiresAt)||result.expiresAt<=Date.now()){
+          err.textContent=response.status===429?'Đã thử quá nhiều lần. Vui lòng thử lại sau 15 phút.':response.status===401?'Mật khẩu không chính xác!':'Không thể xác thực Admin. Vui lòng thử lại.';
+          err.classList.remove('hidden');return;
+        }
+        endAdminSession();adminSessionToken=result.accessToken;adminSessionExpires=result.expiresAt;isAdminAuthenticated=true;
+        adminSessionTimer=setTimeout(expireAdminSession,Math.max(0,adminSessionExpires-Date.now()));
+        closeAdminModal();switchMode('admin');switchAdminTab('calc');recalcAdmin();
+      }catch{if(seq===adminLoginSeq){err.textContent='Không thể kết nối backend xác thực.';err.classList.remove('hidden');}}
+      finally{adminLoginBusy=false;button.disabled=false;}
     }
 
     function switchMode(mode) {
       const isCust = mode === 'customer';
+      if(!isCust&&!getAdminSessionToken()){openAdminModal();return;}
+      if(isCust)endAdminSession();
       document.getElementById('view-customer').classList.toggle('hidden', !isCust);
       document.getElementById('view-admin').classList.toggle('hidden', isCust);
-      if(isCust)refreshCustomerPresentation();
+      if(isCust){VoxHistoryAdmin.close();refreshCustomerPresentation();}
 
       document.getElementById('btn-switch-customer').className = isCust
         ? 'px-3.5 py-1.5 rounded-md text-sm font-semibold bg-emerald-500 text-slate-950 shadow transition'
@@ -2880,7 +3095,8 @@ const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.va
     }
 
     function switchAdminTab(tab) {
-      ['calc', 'cashflow', 'leads', 'language'].forEach(t => {
+      if(!getAdminSessionToken()){expireAdminSession();return;}
+      ['calc', 'cashflow', 'leads', 'language','history'].forEach(t => {
         document.getElementById(`admin-panel-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`admin-tab-${t}`);
         btn.className = (t === tab)
@@ -2889,6 +3105,7 @@ const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.va
       });
       if (tab === 'cashflow') recalcAdmin();
       if (tab === 'language') openLanguageEditor();
+      if(tab === 'history') VoxHistoryAdmin.open(); else VoxHistoryAdmin.close();
     }
 
 function recalcAdmin() {
@@ -2953,6 +3170,7 @@ function recalcAdmin() {
       config.pPeak = getNumSafe('adm-p-peak', 0);
       config.pStd = getNumSafe('adm-p-std', 0);
       config.pOff = getNumSafe('adm-p-off', 0);
+      config.tariffs[tariffPresetKey(config.tariffPreset)] = { pPeak: config.pPeak, pStd: config.pStd, pOff: config.pOff };
 
       config.iotCost = getNumSafe('adm-iot-cost', 0);
       config.batShipRate = getNumSafe('adm-bat-ship-rate', 0);
@@ -3200,47 +3418,6 @@ const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.v
       });
     }
 
-    function renderLeadsTable() {
-      const leads = JSON.parse(localStorage.getItem('voxcool_leads') || '[]');
-      document.getElementById('lead-count-badge').textContent = leads.length;
-      const tbody = document.getElementById('leads-tbody');
-      if (leads.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">Chưa có khách hàng nào gửi yêu cầu.</td></tr>';
-        return;
-      }
-      tbody.innerHTML = leads.map((l, idx) => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-2.5 text-slate-500">${l.time}</td>
-          <td class="p-2.5 font-semibold text-slate-800">${l.name} <span class="block text-[11px] font-normal text-slate-500">${l.company}</span></td>
-          <td class="p-2.5">${l.contact}</td>
-          <td class="p-2.5">${l.data.L}m × ${l.data.W}m × ${l.data.H}m @ ${l.data.roomTemp ?? -18}°C <span class="block text-[11px] font-bold text-sky-700">${l.data.res.selectedPcm ? l.data.res.selectedPcm.name : 'PCM -18'}</span></td>
-          <td class="p-2.5 text-right text-emerald-700 font-bold">${fmtVND(l.data.res.savingsYear)} đ</td>
-          <td class="p-2.5 text-right font-bold">${fmtVND(l.data.res.finalQuote)} đ</td>
-          <td class="p-2.5 text-center">
-            <button onclick="loadLeadIntoAdmin(${idx})" class="px-2.5 py-1 bg-sky-600 hover:bg-sky-700 text-white rounded text-[11px] font-semibold">
-              Nạp vào bảng tính
-            </button>
-          </td>
-        </tr>
-      `).join('');
-    }
-
-    function loadLeadIntoAdmin(idx) {
-      const leads = JSON.parse(localStorage.getItem('voxcool_leads') || '[]');
-      const l = leads[idx];
-      if (!l) return;
-      setValSafe('adm-L', l.data.L);
-      setValSafe('adm-W', l.data.W);
-      setValSafe('adm-H', l.data.H);
-      if (l.data.roomTemp !== undefined) setValSafe('adm-room-temp', l.data.roomTemp);
-      setValSafe('adm-dT', l.data.dT);
-      setValSafe('adm-cap', l.data.capacity);
-      setValSafe('adm-door-cnt', l.data.doorOpenings);
-      setValSafe('adm-shift-hrs', l.data.shiftHours ?? normalizedShiftHours(config.defaultShiftHours));
-      switchAdminTab('calc');
-      recalcAdmin();
-    }
-
     function setAdminBg(color) {
       const panel = document.getElementById('admin-bg-panel');
       if (!panel) return;
@@ -3275,7 +3452,6 @@ const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.v
 if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     resetCustomerForm();
     recalcAdmin();
-    renderLeadsTable();
     }
     initializePcmConfig();
   </script>
@@ -4377,14 +4553,15 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
 <script>
 (() => {
-  const SB_URL = 'https://mpjeonfkdhnimuaazxog.supabase.co/rest/v1/voxcool_settings';
-  const SB_KEY = 'sb_publishable_rfTySRdDFPTnh3UT-vJ-uw_SJ9-RbAP';
-  const HEADERS = {
-    'apikey': SB_KEY,
-    'Authorization': 'Bearer ' + SB_KEY,
-    'Content-Type': 'application/json',
-    'Prefer': 'resolution=merge-duplicates,return=minimal'
-  };
+  const SB_URL = '/api/settings';
+  function settingsWriteHeaders() {
+    let token = getAdminSessionToken();
+    // The same-origin Visual Editor iframe uses its parent Admin session.
+    if(!token && window.self!==window.top) {
+      try { token=window.parent.getAdminSessionToken(); } catch (_) {}
+    }
+    return {'Content-Type':'application/json', ...(token?{Authorization:'Bearer '+token}:{})};
+  }
 
   // --- 1. ĐỔI MÀU NỀN TOÀN TRANG ---
   function applyGlobalPageBg(color) {
@@ -4415,21 +4592,21 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   // --- 3. ĐỒNG BỘ SUPABASE ---
   async function sbUpsert(id, data) {
     try {
-      await fetch(SB_URL + '?on_conflict=id', {
+      await fetch(SB_URL, {
         method: 'POST',
-        headers: HEADERS,
+        headers: settingsWriteHeaders(),
         body: JSON.stringify({ id, data, updated_at: new Date().toISOString() })
       });
     } catch (e) {}
   }
 
   window.saveClientTranslationsCloud = async function(data) {
-    const res=await fetch(SB_URL+'?on_conflict=id',{method:'POST',headers:HEADERS,body:JSON.stringify({id:'client_translations',data,updated_at:new Date().toISOString()})});
+    const res=await fetch(SB_URL,{method:'POST',headers:settingsWriteHeaders(),body:JSON.stringify({id:'client_translations',data,updated_at:new Date().toISOString()})});
     if(!res.ok)throw new Error('HTTP '+res.status);
   };
   async function sbFetchAll() {
     try {
-      const res = await fetch(SB_URL + '?select=id,data,updated_at&id=in.(fixed_config,client_translations,' + CUSTOMER_THEME_CLOUD_ID + ')', { headers: HEADERS });
+      const res = await fetch(SB_URL, { cache: 'no-store' });
       return res.ok ? await res.json() : null;
     } catch (e) { return null; }
   }
@@ -4441,7 +4618,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       const saved = localStorage.getItem('voxcool_saved_fixed_config_v2');
       if (saved) {
         try {
-          const res = await fetch(SB_URL + '?on_conflict=id', {method:'POST', headers:HEADERS, body:JSON.stringify({id:'fixed_config',data:JSON.parse(saved),updated_at:new Date().toISOString()})});
+          const res = await fetch(SB_URL, {method:'POST', headers:settingsWriteHeaders(), body:JSON.stringify({id:'fixed_config',data:JSON.parse(saved),updated_at:new Date().toISOString()})});
           if (!res.ok) throw new Error('HTTP '+res.status);
           showToast('Đã đồng bộ cấu hình khách hàng lên Supabase.');
         } catch (_) { showToast('Đã lưu trên máy này, nhưng đồng bộ Supabase thất bại. Vui lòng thử lại.'); }
@@ -4478,6 +4655,8 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
       lastFixedStamp = cfgRow.updated_at;
       localStorage.setItem('voxcool_saved_fixed_config_v2', JSON.stringify(cfgRow.data));
       loadPublishedShiftHours();
+      loadPublishedTariffs();
+      syncTariffLabelsToCustomer();
       if (typeof loadSavedFixedConfig === 'function') loadSavedFixedConfig();
       if (typeof recalcAdmin === 'function') recalcAdmin();
     }
@@ -4642,8 +4821,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
 
 <script>
 (() => {
-  const SB_URL = 'https://mpjeonfkdhnimuaazxog.supabase.co/rest/v1/voxcool_settings';
-  const SB_KEY = 'sb_publishable_rfTySRdDFPTnh3UT-vJ-uw_SJ9-RbAP';
+  const SB_URL = '/api/settings';
   const KEY = CUSTOMER_THEME_STORAGE_KEY;
   const qs = new URLSearchParams(location.search);
   const isPreview = qs.has('preview') && window.self !== window.top;
@@ -4678,7 +4856,7 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
   }
   window.fetch = async function (input, init) {
     const url = typeof input === 'string' ? input : ((input && input.url) || '');
-    if (url.indexOf('/rest/v1/voxcool_settings') < 0) return _fetch(input, init);
+    if (new URL(url, location.href).pathname !== SB_URL) return _fetch(input, init);
     const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     const size = init && typeof init.body === 'string' ? init.body.length : 0;
     try {
@@ -4716,8 +4894,8 @@ if (!config.lockedFields['adm-room-temp']) setValSafe('adm-room-temp-to', '');
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 4000);
     try {
-      const res = await _fetch(SB_URL + '?select=id,data,updated_at&id=eq.' + CUSTOMER_THEME_CLOUD_ID,
-        { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }, cache: 'no-store', signal: ctl.signal });
+      const res = await _fetch(SB_URL + '?id=' + encodeURIComponent(CUSTOMER_THEME_CLOUD_ID),
+        { cache: 'no-store', signal: ctl.signal });
       if (!res.ok) { info.cloud = 'LỖI HTTP ' + res.status; return; }
       const rows = await res.json();
       const row = rows && rows.find(row => row.id === CUSTOMER_THEME_CLOUD_ID);

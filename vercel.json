@@ -1,0 +1,21 @@
+{
+  "functions": {
+    "api/word-report.js": {
+      "includeFiles": "report/**",
+      "maxDuration": 30
+    },
+    "api/customer-lead.js": {
+      "includeFiles": "report/**",
+      "maxDuration": 30
+    },
+    "api/calculation-history.js": {
+      "maxDuration": 30
+    },
+    "api/admin-history.js": {
+      "maxDuration": 30
+    },
+    "api/settings.js": {
+      "maxDuration": 30
+    }
+  }
+}

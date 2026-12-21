@@ -1,0 +1,14 @@
+{
+  "name": "voxcool-estimator",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "docxtemplater": "3.71.3",
+    "nodemailer": "10.6.7",
+    "pizzip": "3.3.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
