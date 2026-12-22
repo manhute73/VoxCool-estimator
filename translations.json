@@ -604,14 +604,9 @@
     "vi": "Email *",
     "en": "Email *"
   },
-  "historyContactNotice": {
+  "historyContactAutoLabel": {
     "group": "Báo cáo",
-    "vi": "Thông tin liên hệ và báo cáo được lưu khi bạn tải Word hoặc gửi yêu cầu.",
-    "en": "Contact details and reports are stored when you download Word or submit a request."
-  },
-  "historyCalcNotice": {
-    "group": "Báo cáo",
-    "vi": "Thông số và kết quả tính toán được lưu theo phiên truy cập, không kèm email khi chưa yêu cầu báo cáo.",
-    "en": "Calculation inputs and results are stored per session, without your email until you request a report."
+    "vi": "Liên hệ tự động lưu",
+    "en": "Contact details auto-saved"
   }
 }

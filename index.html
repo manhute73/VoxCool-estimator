@@ -422,7 +422,7 @@
 
             <!-- Lead Capture Form -->
             <div data-vox-idx="v195" class="vox-lead-form no-print">
-              <div class="vox-card-heading" data-vox-idx="lead-title"><svg data-vox-idx="lead-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path data-vox-idx="lead-icon-path" d="M6 3h8l4 4v14H6V3zm8 0v5h4M9 12h6m-6 4h6"/></svg><span data-vox-idx="lead-title-label" data-i18n-text="0:enterpriseLead">Nhận báo cáo kỹ thuật</span></div>
+              <div class="vox-card-heading" data-vox-idx="lead-title"><svg data-vox-idx="lead-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path data-vox-idx="lead-icon-path" d="M6 3h8l4 4v14H6V3zm8 0v5h4M9 12h6m-6 4h6"/></svg><span data-vox-idx="lead-title-label" data-i18n-text="0:enterpriseLead">Nhận báo cáo kỹ thuật</span><span data-vox-idx="contact-autosave-label" data-i18n-text="0:historyContactAutoLabel" class="ml-auto text-[11px] font-normal normal-case tracking-normal">Liên hệ tự động lưu</span></div>
               <div data-vox-idx="v196" class="text-sm font-bold uppercase tracking-wider mb-3" data-i18n-text="0:leadheading">Nhận báo cáo phân tích kỹ thuật chi tiết & Khảo sát miễn phí</div>
               <div data-vox-idx="v197" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div class="vox-lead-field" data-vox-idx="lead-field-name"><label data-vox-idx="lead-label-name" data-i18n-text="0:enterpriseLeadName" for="lead-name">Họ và tên *</label><input data-vox-idx="v198" type="text" id="lead-name" maxlength="100" autocomplete="name" placeholder="Họ và tên *" class="px-3 py-2 rounded bg-white text-slate-800 text-sm focus:outline-none"></div>
@@ -435,7 +435,6 @@
                   GỬI YÊU CẦU TƯ VẤN
                 </button>
               </div>
-              <p data-vox-idx="history-contact-notice" data-i18n-text="0:historyContactNotice" class="text-xs mt-2">Thông tin liên hệ và báo cáo được lưu khi bạn tải Word hoặc gửi yêu cầu.</p>
               <p data-vox-idx="v202" id="lead-msg" role="status" aria-live="polite" class="text-xs text-emerald-100 mt-2 hidden"></p>
             </div>
           </div>
@@ -443,7 +442,6 @@
         </div>
 
         <!-- BOTTOM BACK / NEXT BUTTONS -->
-          <p data-vox-idx="history-calc-notice" data-i18n-text="0:historyCalcNotice" class="text-xs text-slate-500 mt-2">Thông số và kết quả tính toán được lưu theo phiên truy cập, không kèm email khi chưa yêu cầu báo cáo.</p>
           <div id="history-save-status" role="status" class="text-xs text-amber-700 hidden"></div>
           <div data-vox-idx="v203" id="wizard-footer" class="no-print">
           <button data-vox-idx="v204" id="btn-prev" onclick="prevStep()" class="bg-[#2e6f40] hover:bg-[#255b34] text-white font-bold tracking-widest text-sm uppercase transition" data-i18n-text="0:back">
@@ -1836,10 +1834,10 @@
     const fmtVND = (n) => Math.round(n).toLocaleString('vi-VN');
 
     let CLIENT_LANGUAGE_DEFAULTS = {};
-    const CLIENT_LANGUAGE_REQUIRED_KEYS = ["historyEmail","historyContactNotice","historyCalcNotice","reportLocation","reportShortCompany","reportDownload","battery","heading","restart","delete","back","next","customer","admin","nav1","nav2","nav3","nav5","nav6","roomtype","freezer","airlock","yes","no","dimensions","length","width","height","temperature","to","capacity","product","meat","produce","processed","pharma","door","tons","low","medium","high","lowrange","medrange","highrange","equipment","independent","central","tariff","business","industrial","peak","standard","offpeak","result","solution","saving","costcut","annual","baseline","monthunit","investment","co2shift","co2value","co2note","leadheading","send","capacityph","nameph","companyph","contactph","batteryalt","navtitle1","navtitle2","navtitle3","navtitle5","navtitle6","title1","title2","title3","title5","title6","calculate","pcm","payback","currency","tariffunit","leadmissing","leadsuccess","warn1","warn2","warn3","warn4","warn5","warn6","warn7"];
+    const CLIENT_LANGUAGE_REQUIRED_KEYS = ["historyEmail","historyContactAutoLabel","reportLocation","reportShortCompany","reportDownload","battery","heading","restart","delete","back","next","customer","admin","nav1","nav2","nav3","nav5","nav6","roomtype","freezer","airlock","yes","no","dimensions","length","width","height","temperature","to","capacity","product","meat","produce","processed","pharma","door","tons","low","medium","high","lowrange","medrange","highrange","equipment","independent","central","tariff","business","industrial","peak","standard","offpeak","result","solution","saving","costcut","annual","baseline","monthunit","investment","co2shift","co2value","co2note","leadheading","send","capacityph","nameph","companyph","contactph","batteryalt","navtitle1","navtitle2","navtitle3","navtitle5","navtitle6","title1","title2","title3","title5","title6","calculate","pcm","payback","currency","tariffunit","leadmissing","leadsuccess","warn1","warn2","warn3","warn4","warn5","warn6","warn7"];
     const CLIENT_LANGUAGE_CACHE='voxcool_translation_defaults_v1';
     // Minimal Vietnamese fallback for dynamic labels when both JSON and cache are unavailable.
-    const CLIENT_LANGUAGE_FALLBACK_VI={"historyEmail":"Email *","historyContactNotice":"Thông tin liên hệ và báo cáo được lưu khi bạn tải Word hoặc gửi yêu cầu.","historyCalcNotice":"Thông số và kết quả tính toán được lưu theo phiên truy cập, không kèm email khi chưa yêu cầu báo cáo.","reportLocation":"Địa điểm lắp đặt *","reportShortCompany":"Tên viết tắt công ty (không bắt buộc)","reportDownload":"TẢI WORD (TIẾNG VIỆT)","co2shift":"CO₂ quy đổi từ cắt tải/năm:","co2value":"{value} tấn CO₂","co2note":"{kwh} kWh/năm · Chưa trừ điện nạp pin","next":"Tiếp theo","title1":"Bước 1: Kích thước & Nhiệt độ vận hành kho","title2":"Bước 2: Quy mô hàng hóa & Tần suất mở cửa","title3":"Bước 3: Cấu hình Hệ thống lạnh hiện hữu","title4":"Bước 4: Thời gian cắt tải cao điểm & Điện mặt trời","title5":"Bước 4: Biểu giá điện áp dụng","title6":"Kết quả Ước tính Tiết kiệm Năng lượng","calculate":"TÍNH TIẾT KIỆM","pcm":"Đề xuất: {name} ({count} viên)","payback":"Hoàn vốn dự kiến: ~{years} năm","currency":"VNĐ","tariffunit":"đ/kWh","leadmissing":"Vui lòng nhập Họ tên và Số điện thoại / Email để nhận báo cáo.","leadsuccess":"Đã ghi nhận thông tin! Đội ngũ kỹ thuật VOX Cool sẽ gửi báo cáo chi tiết cho bạn.","warnshift":"Vui lòng chọn thời gian cắt tải ở bước 4 trước!","warn1":"Vui lòng chọn trạng thái Phòng đệm (Có hoặc Không) trước khi tiếp tục!","warn2":"Vui lòng nhập đầy đủ kích thước Dài, Rộng, Cao (> 0) của kho!","warn3":"Vui lòng nhập đầy đủ dải nhiệt độ vận hành kho (°C)!","warn4":"Vui lòng nhập sức chứa hàng hóa của kho (tấn)!","warn5":"Vui lòng chọn tần suất mở cửa kho mỗi ngày (Thấp, Trung bình hoặc Cao)!","warn6":"Vui lòng điền đầy đủ tất cả thông tin ở bước hiện tại trước khi bấm NEXT!","warn7":"Vui lòng chọn đầy đủ các tùy chọn ở bước hiện tại trước khi bấm NEXT!","warn8":"Vui lòng chọn thời gian cắt tải trước khi bấm NEXT!"};
+    const CLIENT_LANGUAGE_FALLBACK_VI={"historyEmail":"Email *","historyContactAutoLabel":"Liên hệ tự động lưu","reportLocation":"Địa điểm lắp đặt *","reportShortCompany":"Tên viết tắt công ty (không bắt buộc)","reportDownload":"TẢI WORD (TIẾNG VIỆT)","co2shift":"CO₂ quy đổi từ cắt tải/năm:","co2value":"{value} tấn CO₂","co2note":"{kwh} kWh/năm · Chưa trừ điện nạp pin","next":"Tiếp theo","title1":"Bước 1: Kích thước & Nhiệt độ vận hành kho","title2":"Bước 2: Quy mô hàng hóa & Tần suất mở cửa","title3":"Bước 3: Cấu hình Hệ thống lạnh hiện hữu","title4":"Bước 4: Thời gian cắt tải cao điểm & Điện mặt trời","title5":"Bước 4: Biểu giá điện áp dụng","title6":"Kết quả Ước tính Tiết kiệm Năng lượng","calculate":"TÍNH TIẾT KIỆM","pcm":"Đề xuất: {name} ({count} viên)","payback":"Hoàn vốn dự kiến: ~{years} năm","currency":"VNĐ","tariffunit":"đ/kWh","leadmissing":"Vui lòng nhập Họ tên và Số điện thoại / Email để nhận báo cáo.","leadsuccess":"Đã ghi nhận thông tin! Đội ngũ kỹ thuật VOX Cool sẽ gửi báo cáo chi tiết cho bạn.","warnshift":"Vui lòng chọn thời gian cắt tải ở bước 4 trước!","warn1":"Vui lòng chọn trạng thái Phòng đệm (Có hoặc Không) trước khi tiếp tục!","warn2":"Vui lòng nhập đầy đủ kích thước Dài, Rộng, Cao (> 0) của kho!","warn3":"Vui lòng nhập đầy đủ dải nhiệt độ vận hành kho (°C)!","warn4":"Vui lòng nhập sức chứa hàng hóa của kho (tấn)!","warn5":"Vui lòng chọn tần suất mở cửa kho mỗi ngày (Thấp, Trung bình hoặc Cao)!","warn6":"Vui lòng điền đầy đủ tất cả thông tin ở bước hiện tại trước khi bấm NEXT!","warn7":"Vui lòng chọn đầy đủ các tùy chọn ở bước hiện tại trước khi bấm NEXT!","warn8":"Vui lòng chọn thời gian cắt tải trước khi bấm NEXT!"};
     let languageDefaultsReady=false,pendingCloudTranslations=null,pendingCloudReceived=false;
     const CLIENT_LANGUAGE_ATTRIBUTES = [["#cust-capacity","placeholder","capacityph"],["#lead-name","placeholder","nameph"],["#lead-company","placeholder","companyph"],["#lead-contact","placeholder","historyEmail"],["#view-customer img[src='vox-battery.jpg']","alt","batteryalt"],["#nav-step-1","title","navtitle1"],["#nav-step-2","title","navtitle2"],["#nav-step-3","title","navtitle3"],["#nav-step-5","title","navtitle5"],["#nav-step-6","title","navtitle6"]];
     const CLIENT_LANGUAGE_KEY='voxcool_client_translations_v1';
@@ -2897,6 +2895,7 @@ const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.va
       renderCustomerResult(res, lastCustomerResult.displayBatCount);
       goToStep(6);
       VoxHistory.save(lastCustomerResult.history);
+      scheduleContactAutosave();
     }
 
     const leadStatuses = {
@@ -2936,6 +2935,58 @@ const custEquip = document.querySelector('input[name="cust-equip"]:checked')?.va
         report
       };
     }
+
+    // Save only a complete, valid contact form, after a pause in editing.
+    // This runs independently of Word/email and never runs in the visual editor.
+    const autoContactIds = ['lead-name','lead-company','lead-contact','lead-location','lead-short-company'];
+    const autoContactSaved = new WeakMap();
+    let autoContactTimer = null, autoContactBusy = false;
+    function autoContactPayload() {
+      if (currentStep !== 6 || document.getElementById('view-customer').classList.contains('hidden') ||
+          document.body.classList.contains('vox-editing') || new URLSearchParams(location.search).get('preview') === '1') return null;
+      const history = lastCustomerResult?.history;
+      if (!history) return null;
+      const [name,company,contact,locationName,shortCompany] = autoContactIds.map(id => document.getElementById(id).value.trim());
+      if (!name || !company || !locationName || !VoxHistory.validEmail(contact)) return null;
+      return {action:'autosave_contact',history,name,company,contact,location:locationName,shortCompany};
+    }
+    function autoContactSignature(payload) {
+      return JSON.stringify([payload.name,payload.company,payload.contact.toLowerCase(),payload.location,payload.shortCompany]);
+    }
+    function scheduleContactAutosave(delay=1500) {
+      clearTimeout(autoContactTimer);
+      autoContactTimer = setTimeout(flushContactAutosave,delay);
+    }
+    async function flushContactAutosave() {
+      if(autoContactBusy)return;
+      const payload=autoContactPayload();
+      if(!payload)return;
+      const signature=autoContactSignature(payload);
+      if(autoContactSaved.get(payload.history)===signature)return;
+      autoContactBusy=true;
+      try {
+        const response=await fetch('/api/calculation-history',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify(payload),keepalive:true
+        });
+        const result=await response.json();
+        if(response.ok&&result.code==='contact_saved')autoContactSaved.set(payload.history,signature);
+      } catch { /* A subsequent edit or blur retries the save; never claim success. */ }
+      finally {
+        autoContactBusy=false;
+        const latest=autoContactPayload();
+        if(latest&&(latest.history!==payload.history||autoContactSignature(latest)!==signature))scheduleContactAutosave();
+      }
+    }
+    for(const id of autoContactIds){
+      const field=document.getElementById(id);
+      field.addEventListener('input',()=>scheduleContactAutosave());
+      field.addEventListener('change',()=>scheduleContactAutosave(500));
+      field.addEventListener('blur',()=>scheduleContactAutosave(500));
+    }
+    // Try to flush a complete form before the tab is closed. keepalive permits
+    // the request to finish after navigation, but delivery is not guaranteed.
+    window.addEventListener('pagehide',()=>{clearTimeout(autoContactTimer);flushContactAutosave();});
 
     async function downloadCustomerReport() {
       const button = document.getElementById('report-download');
